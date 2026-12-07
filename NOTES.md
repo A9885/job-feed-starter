@@ -7,3 +7,4 @@
 - Threw away: frameworks (Flask/FastAPI) - not needed for one endpoint.
 - Also added `docs/` (static page + `jobs.json` built from `search(load())`); task said ONE track, backend is the main one. Not done: deploy, both local only. Freshers judged on experience field alone; titles like "Senior ... / Fresher" are trusted as data.
 - Limits: dedupe keeps first seen, not newest; no pagination; unparseable experience strings are excluded.
+- Live feed: see LIVE_FEED.md (`livefeed/`, `docs/live_jobs.json`, Actions cron). Real ATS data; `jobs.json` stays the fictional demo.
