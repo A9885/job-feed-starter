@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresher Jobs</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d23;--mute:#667085;--line:#e4e7ec;--accent:#4f46e5}
+  @media(prefers-color-scheme:dark){:root{--bg:#101218;--card:#181b22;--ink:#eef0f4;--mute:#98a2b3;--line:#2a2e38;--accent:#818cf8}}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line)}
+  h1{font-size:1.15rem;margin:0 0 10px}
+  .row{display:flex;gap:8px}
+  input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
+  input{flex:1}
+  #count{color:var(--mute);font-size:.85rem;margin:8px 0 0}
+  main{padding:12px 16px 32px;max-width:720px;margin:auto;display:grid;gap:10px}
+  a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:inherit}
+  a.card:active,a.card:hover{border-color:var(--accent)}
+  .t{font-weight:600}
+  .m{color:var(--mute);font-size:.9rem;margin-top:2px}
+  .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:.8rem}
+  .tags span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+  #empty{text-align:center;color:var(--mute);padding:40px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fresher jobs</h1>
+  <div class="row">
+    <input id="q" type="search" placeholder="Search role, e.g. analyst" aria-label="Search role">
+    <select id="city" aria-label="City"><option value="">All cities</option></select>
+  </div>
+  <p id="count"></p>
+</header>
+<main id="list"></main>
+<script>
+const $ = id => document.getElementById(id);
+let jobs = [];
+fetch('jobs.json').then(r => r.json()).then(d => {
+  jobs = d;
+  [...new Set(jobs.map(j => j.city))].sort().forEach(c => $('city').add(new Option(c, c)));
+  render();
+}).catch(() => $('count').textContent = 'Could not load jobs.');
+
+function render() {
+  const q = $('q').value.trim().toLowerCase(), city = $('city').value;
+  const rows = jobs.filter(j => (!city || j.city === city) && (!q || j.title.toLowerCase().includes(q)));
+  $('count').textContent = rows.length + ' job' + (rows.length === 1 ? '' : 's');
+  const list = $('list'); list.replaceChildren();
+  if (!rows.length) { list.innerHTML = '<p id="empty">No jobs match.</p>'; return; }
+  for (const j of rows) {
+    const a = document.createElement('a');
+    a.className = 'card'; a.href = j.url; a.target = '_blank'; a.rel = 'noopener';
+    const add = (cls, text, parent = a) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; parent.append(e); return e; };
+    add('t', j.title); add('m', j.company + ' · ' + j.city);
+    const tags = add('tags', ''); for (const t of [j.experience, 'Posted ' + j.posted_on]) { const s = document.createElement('span'); s.textContent = t; tags.append(s); }
+    list.append(a);
+  }
+}
+$('q').addEventListener('input', render);
+$('city').addEventListener('change', render);
+</script>
+</body>
+</html>
