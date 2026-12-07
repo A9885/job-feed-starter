@@ -3,64 +3,257 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Fresher Jobs</title>
 <style>
-  :root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d23;--mute:#667085;--line:#e4e7ec;--accent:#4f46e5}
-  @media(prefers-color-scheme:dark){:root{--bg:#101218;--card:#181b22;--ink:#eef0f4;--mute:#98a2b3;--line:#2a2e38;--accent:#818cf8}}
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d23;--mute:#566070;--line:#d0d5dd;--accent:#4338ca;--on-accent:#fff;
+    --warn-bg:#fff4d6;--warn-fg:#7a4b00;--err-bg:#fde8e8;--err-fg:#9b1c1c;--info-bg:#eef2ff;--info-fg:#3730a3}
+  @media(prefers-color-scheme:dark){:root{--bg:#101218;--card:#181b22;--ink:#eef0f4;--mute:#a4adbb;--line:#2a2e38;--accent:#a5b4fc;--on-accent:#101218;
+    --warn-bg:#3a2a08;--warn-fg:#fcd98a;--err-bg:#3b1414;--err-fg:#fecaca;--info-bg:#1e2140;--info-fg:#c7d2fe}}
   *{box-sizing:border-box}
   body{margin:0;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-  header{position:sticky;top:0;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line)}
-  h1{font-size:1.15rem;margin:0 0 10px}
-  .row{display:flex;gap:8px}
-  input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
-  input{flex:1}
-  #count{color:var(--mute);font-size:.85rem;margin:8px 0 0}
-  main{padding:12px 16px 32px;max-width:720px;margin:auto;display:grid;gap:10px}
-  a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:inherit}
-  a.card:active,a.card:hover{border-color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  header{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line)}
+  .wrap{max-width:720px;margin:auto;padding:0 16px}
+  header .wrap{padding-top:12px}
+  h1{font-size:1.15rem;margin:0 0 4px}
+  #updated{margin:0;font-size:.9rem}
+  #updated.warn{color:var(--warn-fg);background:var(--warn-bg);display:inline-block;padding:0 8px;border-radius:6px}
+  .note{color:var(--mute);font-size:.85rem;margin:2px 0 8px}
+  [role=tablist]{display:flex;margin:0 -16px}
+  [role=tab]{flex:1;min-height:44px;font:inherit;background:none;color:var(--mute);border:0;border-bottom:3px solid transparent;cursor:pointer;padding:6px 8px}
+  [role=tab][aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+  .filters{padding-top:10px;padding-bottom:4px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input,select{font:inherit;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
+  input{flex:1 1 100%}
+  select{flex:1 1 120px}
+  @media(min-width:480px){input{flex:1 1 0}select{flex:0 0 auto}}
+  #count{color:var(--mute);font-size:.85rem;margin:8px 0 8px}
+  main{padding:4px 16px 32px;max-width:720px;margin:auto;display:grid;gap:10px}
+  .banner{padding:12px;border-radius:10px;border:1px solid;font-size:.9rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .banner.err{background:var(--err-bg);color:var(--err-fg)}
+  .banner.warn{background:var(--warn-bg);color:var(--warn-fg)}
+  .banner.info{background:var(--info-bg);color:var(--info-fg)}
+  button{font:inherit;min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
+  button:disabled{opacity:.7;cursor:default}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:.9rem}
+  summary{min-height:44px;padding:10px 12px;cursor:pointer}
+  details ul{margin:0;padding:0 12px 12px 28px;color:var(--mute)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card.demo{border-style:dashed}
   .t{font-weight:600}
   .m{color:var(--mute);font-size:.9rem;margin-top:2px}
   .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:.8rem}
   .tags span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
-  #empty{text-align:center;color:var(--mute);padding:40px 0}
+  .tags .warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-fg)}
+  .tags .info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-fg)}
+  .foot{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;font-size:.85rem;color:var(--mute)}
+  .apply{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 20px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;text-decoration:none}
+  @media(min-width:480px){.foot{flex-direction:row;align-items:center;justify-content:space-between}}
+  .sk{height:96px;border-radius:12px;background:var(--line);opacity:.5;animation:p 1.2s ease-in-out infinite alternate}
+  @keyframes p{to{opacity:.2}}
+  @media(prefers-reduced-motion:reduce){.sk{animation:none}}
+  #empty{text-align:center;color:var(--mute);padding:32px 0;display:grid;gap:12px;justify-items:center}
 </style>
 </head>
 <body>
 <header>
-  <h1>Fresher jobs</h1>
+  <div class="wrap">
+    <h1>Fresher jobs</h1>
+    <p id="updated"></p>
+    <p class="note">A snapshot refreshed about every 30 minutes, not real-time. Open the posting to confirm it is still open.</p>
+    <div role="tablist" aria-label="Job source">
+      <button role="tab" id="tab-live" aria-controls="panel" data-tab="live">Live jobs</button>
+      <button role="tab" id="tab-demo" aria-controls="panel" data-tab="demo">Demo jobs (fictional)</button>
+    </div>
+  </div>
+</header>
+<div class="wrap filters">
   <div class="row">
     <input id="q" type="search" placeholder="Search role, e.g. analyst" aria-label="Search role">
     <select id="city" aria-label="City"><option value="">All cities</option></select>
   </div>
-  <p id="count"></p>
-</header>
-<main id="list"></main>
+  <p id="count" aria-live="polite"></p>
+</div>
+<main id="panel" role="tabpanel" aria-labelledby="tab-live">
+  <div id="banners" role="status" style="display:grid;gap:10px"></div>
+  <div id="failed"></div>
+  <div id="list" style="display:grid;gap:10px"></div>
+</main>
 <script>
 const $ = id => document.getElementById(id);
-let jobs = [];
-fetch('jobs.json').then(r => r.json()).then(d => {
-  jobs = d;
-  [...new Set(jobs.map(j => j.city))].sort().forEach(c => $('city').add(new Option(c, c)));
+const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.append(e); return e; };
+const STALE_MS = 2 * 3600e3;
+let tab = 'live', live = null, liveErr = false, loading = true, retrying = false, demo = null, demoErr = false;
+
+const pt = s => { const t = Date.parse(s); return isNaN(t) ? null : t; };
+const rel = ms => {
+  const m = Math.round((Date.now() - ms) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min ago';
+  if (m < 1440) return Math.floor(m / 60) + ' h ago';
+  const d = Math.floor(m / 1440); return d + ' day' + (d === 1 ? '' : 's') + ' ago';
+};
+const fmtDate = s => { const t = pt(s); return t == null ? String(s) : new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}); };
+const safeUrl = u => { try { const x = new URL(u); return x.protocol === 'http:' || x.protocol === 'https:' ? x.href : null; } catch { return null; } };
+const timeEl = (parent, prefix, iso) => {
+  const t = pt(iso); if (t == null) return;
+  const e = el('time', null, prefix + rel(t), parent); e.dateTime = new Date(t).toISOString(); e.title = new Date(t).toLocaleString();
+};
+const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby'};
+
+async function loadLive() {
+  loading = true; liveErr = false; render();
+  try {
+    const r = await fetch('live_jobs.json', {cache: 'no-store'});
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    if (!d || !Array.isArray(d.jobs)) throw 0;
+    live = d;
+  } catch { live = null; liveErr = true; }
+  loading = false; retrying = false;
+}
+async function loadDemo() {
+  try {
+    const r = await fetch('jobs.json'); if (!r.ok) throw 0;
+    const d = await r.json(); if (!Array.isArray(d)) throw 0;
+    demo = d;
+  } catch { demoErr = true; }
+}
+
+const data = () => tab === 'live' ? (live ? live.jobs : []) : (demo || []);
+const cityOf = j => String(j && j.city || '');
+
+function setTab(t, focus) {
+  tab = t;
+  if (focus) $('tab-' + t).focus();
+  const city = $('city').value; // keep filters; rebuild city list from the active tab
+  const cities = [...new Set(data().map(cityOf).filter(Boolean))].sort();
+  $('city').replaceChildren(new Option('All cities', ''));
+  cities.forEach(c => $('city').add(new Option(c, c)));
+  $('city').value = cities.includes(city) ? city : '';
   render();
-}).catch(() => $('count').textContent = 'Could not load jobs.');
+}
 
 function render() {
-  const q = $('q').value.trim().toLowerCase(), city = $('city').value;
-  const rows = jobs.filter(j => (!city || j.city === city) && (!q || j.title.toLowerCase().includes(q)));
-  $('count').textContent = rows.length + ' job' + (rows.length === 1 ? '' : 's');
-  const list = $('list'); list.replaceChildren();
-  if (!rows.length) { list.innerHTML = '<p id="empty">No jobs match.</p>'; return; }
-  for (const j of rows) {
-    const a = document.createElement('a');
-    a.className = 'card'; a.href = j.url; a.target = '_blank'; a.rel = 'noopener';
-    const add = (cls, text, parent = a) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; parent.append(e); return e; };
-    add('t', j.title); add('m', j.company + ' · ' + j.city);
-    const tags = add('tags', ''); for (const t of [j.experience, 'Posted ' + j.posted_on]) { const s = document.createElement('span'); s.textContent = t; tags.append(s); }
-    list.append(a);
+  const isLive = tab === 'live';
+  for (const b of document.querySelectorAll('[role=tab]')) {
+    const sel = b.dataset.tab === tab;
+    b.setAttribute('aria-selected', sel); b.tabIndex = sel ? 0 : -1;
   }
+  $('tab-live').textContent = 'Live jobs' + (live ? ' (' + live.jobs.length + ')' : '');
+  $('panel').setAttribute('aria-labelledby', 'tab-' + tab);
+  $('panel').setAttribute('aria-busy', isLive && loading);
+
+  // header time
+  const u = $('updated'); u.className = ''; u.textContent = '';
+  const gen = live && pt(live.generated_at);
+  const stale = gen != null && Date.now() - gen > STALE_MS;
+  if (gen != null) {
+    u.textContent = 'Feed updated ' + new Date(gen).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'}) + ' (' + rel(gen) + ')' + (stale ? ' - out of date' : '');
+    if (stale) u.className = 'warn';
+  }
+
+  // banners
+  const bn = $('banners'); bn.replaceChildren();
+  const failed = $('failed'); failed.replaceChildren();
+  const list = $('list'); list.replaceChildren();
+  const banner = (kind, text) => el('div', 'banner ' + kind, text, bn);
+  if (!isLive) banner('info', 'Sample data, not real vacancies. These companies and roles are fictional.');
+  if (liveErr && (!isLive || !loading)) {
+    const b = banner('err', isLive ? 'Live jobs could not be loaded.' : 'Live jobs could not be loaded. Showing sample data instead.');
+    const rb = el('button', null, retrying ? 'Retrying...' : 'Retry', b); rb.disabled = retrying;
+    rb.onclick = () => { retrying = true; render(); loadLive().then(() => { if (live) setTab('live'); else render(); }); };
+  }
+  if (isLive && live && stale) {
+    const h = Math.floor((Date.now() - gen) / 3600e3);
+    banner('warn', 'This feed is over ' + h + ' hours old. Some roles may be closed.');
+  }
+  if (isLive && live) {
+    const bad = (Array.isArray(live.sources) ? live.sources : []).filter(s => s && s.status === 'failed');
+    if (bad.length) {
+      const d = el('details', null, null, failed);
+      el('summary', null, bad.length + (bad.length === 1 ? ' company' : ' companies') + ' could not be refreshed', d);
+      const ul = el('ul', null, null, d);
+      for (const s of bad) {
+        const t = pt(s.last_ok);
+        el('li', null, String(s.company) + ': ' + (t == null ? 'never fetched' : 'showing roles last verified ' + rel(t)), ul);
+      }
+    }
+  }
+
+  // list
+  if (isLive && loading) {
+    $('count').textContent = 'Loading live jobs...';
+    for (let i = 0; i < 3; i++) el('div', 'sk', null, list);
+    return;
+  }
+  if (isLive && liveErr) { $('count').textContent = ''; return; }
+  if (!isLive && demoErr) { $('count').textContent = 'Could not load demo jobs.'; return; }
+  if (!isLive && !demo) { $('count').textContent = 'Loading...'; return; }
+
+  const q = $('q').value.trim().toLowerCase(), city = $('city').value;
+  const all = data();
+  const rows = all.filter(j => j && (!city || cityOf(j) === city) && (!q || String(j.title || '').toLowerCase().includes(q)));
+  $('count').textContent = rows.length + ' job' + (rows.length === 1 ? '' : 's');
+  if (!rows.length) {
+    const e = el('div', null, null, list); e.id = 'empty';
+    const filtered = q || city;
+    el('p', null, !all.length ? 'No live jobs right now. Check back after the next refresh.' : (isLive ? 'No live jobs match.' : 'No jobs match.'), e);
+    if (filtered) { const b = el('button', null, 'Clear filters', e); b.onclick = () => { $('q').value = ''; $('city').value = ''; render(); }; }
+    return;
+  }
+  for (const j of rows) list.append(isLive ? liveCard(j) : demoCard(j));
 }
+
+function liveCard(j) {
+  const c = el('article', 'card');
+  el('div', 't', String(j.title), c);
+  el('div', 'm', String(j.company) + ' · ' + String(j.location || j.city || ''), c);
+  const tags = el('div', 'tags', null, c);
+  if (SRC[j.source]) el('span', null, SRC[j.source], tags);
+  if (j.experience) el('span', null, String(j.experience), tags);
+  if (j.posted_at) el('span', null, 'Posted ' + fmtDate(j.posted_at), tags);
+  if (j.experience_ambiguous) { const w = el('span', 'warn', null, tags); el('span', null, '!', w).setAttribute('aria-hidden', 'true'); w.firstChild.style.cssText = 'border:0;padding:0;background:none'; w.append(' Experience not stated - check posting'); }
+  const foot = el('div', 'foot', null, c);
+  const left = el('span', null, null, foot);
+  timeEl(left, 'verified ', j.last_verified);
+  const url = safeUrl(j.apply_url);
+  if (url) {
+    const a = el('a', 'apply', 'Apply', foot);
+    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', 'Apply to ' + j.title + ' at ' + j.company);
+  }
+  return c;
+}
+
+function demoCard(j) {
+  const c = el('article', 'card demo');
+  el('div', 't', String(j.title), c);
+  el('div', 'm', String(j.company) + ' · ' + cityOf(j), c);
+  const tags = el('div', 'tags', null, c);
+  el('span', 'info', 'SAMPLE', tags);
+  el('span', null, String(j.experience), tags);
+  el('span', null, 'Posted ' + fmtDate(j.posted_on), tags);
+  return c;
+}
+
+// tab interaction
+const tabs = [...document.querySelectorAll('[role=tab]')];
+tabs.forEach((b, i) => {
+  b.onclick = () => setTab(b.dataset.tab);
+  b.onkeydown = e => {
+    const n = {ArrowRight: (i + 1) % 2, ArrowLeft: (i + 1) % 2, Home: 0, End: 1}[e.key];
+    if (n == null) return;
+    e.preventDefault(); setTab(tabs[n].dataset.tab, true);
+  };
+});
 $('q').addEventListener('input', render);
 $('city').addEventListener('change', render);
+
+render();
+Promise.all([loadLive(), loadDemo()]).then(() => setTab(live ? 'live' : 'demo'));
 </script>
 </body>
 </html>
