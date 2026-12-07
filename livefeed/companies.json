@@ -1,0 +1,22 @@
+[
+  {"name": "Databricks", "ats": "greenhouse", "id": "databricks"},
+  {"name": "Okta", "ats": "greenhouse", "id": "okta"},
+  {"name": "GitLab", "ats": "greenhouse", "id": "gitlab"},
+  {"name": "Elastic", "ats": "greenhouse", "id": "elastic"},
+  {"name": "Twilio", "ats": "greenhouse", "id": "twilio"},
+  {"name": "New Relic", "ats": "greenhouse", "id": "newrelic"},
+  {"name": "Sumo Logic", "ats": "greenhouse", "id": "sumologic"},
+  {"name": "Groww", "ats": "greenhouse", "id": "groww"},
+  {"name": "InMobi", "ats": "greenhouse", "id": "inmobi"},
+  {"name": "Airbnb", "ats": "greenhouse", "id": "airbnb"},
+  {"name": "Coinbase", "ats": "greenhouse", "id": "coinbase"},
+  {"name": "Datadog", "ats": "greenhouse", "id": "datadog"},
+  {"name": "Paytm", "ats": "lever", "id": "paytm"},
+  {"name": "Meesho", "ats": "lever", "id": "meesho"},
+  {"name": "CRED", "ats": "lever", "id": "cred"},
+  {"name": "Mindtickle", "ats": "lever", "id": "mindtickle"},
+  {"name": "Zeta", "ats": "lever", "id": "zeta"},
+  {"name": "Sarvam", "ats": "ashby", "id": "sarvam"},
+  {"name": "OpenAI", "ats": "ashby", "id": "openai"},
+  {"name": "Notion", "ats": "ashby", "id": "notion"}
+]
