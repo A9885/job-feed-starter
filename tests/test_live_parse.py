@@ -15,8 +15,9 @@ def test_greenhouse_real_fixture_keeps_india_drops_us():
     jobs, name = PARSERS["greenhouse"](fx("greenhouse.json"))
     assert name in ("Groww", "Stripe")
     titles = {j["title"] for j in jobs}
-    assert "Content - Intern" in titles and "Software Engineer, New Grad" in titles
-    assert len(jobs) == 3  # the San Francisco job is dropped
+    assert "Content - Intern" in titles
+    # the fixture's stripe.com apply URL is not an allow-listed host -> skipped (counted); San Francisco job dropped
+    assert len(jobs) == 2 and jobs.skipped == 1 and jobs.listed == 4
     j = next(j for j in jobs if j["title"] == "Content - Intern")
     assert j["city"] == "Bengaluru" and j["apply_url"].startswith("https://")
     assert j["posted_at"].endswith("Z") and "<" not in j["desc"] and "&lt;" not in j["desc"]

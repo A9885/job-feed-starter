@@ -1,21 +1,26 @@
 """Fetch all companies, classify, merge with the previous file, write atomically."""
 import argparse, json, os, sys, tempfile
 from datetime import datetime, timezone
-from jobfeed.feed import normalize_city
 from livefeed.classify import classify
+from livefeed.dedupe import dedupe_live
 from livefeed.fetch import build_url, fetch_all, fetch_json
 from livefeed.parse import PARSERS
 
 FMT = "%Y-%m-%dT%H:%M:%SZ"
+SCHEMA = 2
+SUSPICIOUS_EMPTY_MIN = 5  # a board that listed >= this many jobs last time and now returns [] is not trusted (kept, flagged)
+EXCLUSION_STAT = {"senior": "excluded_senior_title", "years": "excluded_years", "closed": "excluded_closed",
+                  "negated": "excluded_not_fresher"}
 
 
 def load_previous(path):
     try:
         with open(path) as f:
             d = json.load(f)
-        if d.get("schema") == 1 and isinstance(d.get("jobs"), list) and isinstance(d.get("sources"), list):
+        if d.get("schema") in (1, 2) and isinstance(d.get("jobs"), list) and isinstance(d.get("sources"), list):
             keys = ("id", "company", "title", "city", "source", "apply_url")
-            d["jobs"] = [j for j in d["jobs"] if isinstance(j, dict) and all(isinstance(j.get(k), str) for k in keys)]
+            d["jobs"] = [dict(j, cities=j.get("cities") or [j["city"]], country="IN") for j in d["jobs"]
+                         if isinstance(j, dict) and all(isinstance(j.get(k), str) for k in keys)]
             return d
     except (OSError, ValueError, AttributeError):
         pass
@@ -45,53 +50,57 @@ def build(companies, previous, now, fetch=fetch_json):
     prev_src = {(s.get("ats"), s.get("id")): s for s in previous["sources"] if isinstance(s, dict)}
     results = fetch_all(companies, fetch)
     jobs, sources = [], []
-    stats = {"india_jobs": 0, "excluded_senior_title": 0, "excluded_years": 0, "excluded_no_signal": 0}
+    stats = {"india_jobs": 0, "excluded_senior_title": 0, "excluded_years": 0, "excluded_no_signal": 0,
+             "excluded_closed": 0, "excluded_not_fresher": 0, "skipped_malformed": 0, "duplicates_merged": 0}
     for c, (data, err) in zip(companies, results):
         prefix = f"{c['ats']}:{c['id']}:"
-        name, new = c["name"], []
+        name, new, listed, skipped = c["name"], [], 0, 0
+        old_src = prev_src.get((c["ats"], c["id"]), {})
         if err is None:
             try:
                 parsed, api_name = PARSERS[c["ats"]](data)
                 name = api_name or name
+                listed, skipped = parsed.listed, parsed.skipped
+                if listed == 0 and old_src.get("listed", 0) >= SUSPICIOUS_EMPTY_MIN:
+                    raise ValueError(f"suspicious empty response (previously {old_src['listed']} listed); keeping previous jobs")
             except Exception as e:
                 err = f"bad response: {e}"[:200]
         if err is None:
+            stats["skipped_malformed"] += skipped
+            stats["excluded_closed"] += parsed.closed
             for p in parsed:
                 stats["india_jobs"] += 1
                 kind, label = classify(p["title"], p["desc"])
                 if kind in ("fresher", "ambiguous"):
                     old = prev_jobs.get(prefix + p["native_id"])
                     new.append({"id": prefix + p["native_id"], "company": name, "title": p["title"],
-                                "city": p["city"], "location": p["location"], "source": c["ats"],
+                                "city": p["city"], "cities": p["cities"], "country": "IN", "location": p["location"], "source": c["ats"],
                                 "experience": label, "experience_ambiguous": kind == "ambiguous",
                                 "apply_url": p["apply_url"], "posted_at": p["posted_at"],
                                 "first_seen": (old or {}).get("first_seen") or ts, "last_verified": ts})
                 else:
-                    stats[{"senior": "excluded_senior_title", "years": "excluded_years"}.get(kind, "excluded_no_signal")] += 1
+                    stats[EXCLUSION_STAT.get(kind, "excluded_no_signal")] += 1
             last_ok = ts  # jobs no longer listed are expired: dropped, not kept
         else:  # keep previous jobs untouched
             new = [j for j in prev_jobs.values() if str(j.get("id", "")).startswith(prefix)]
-            last_ok = prev_src.get((c["ats"], c["id"]), {}).get("last_ok")
+            last_ok = old_src.get("last_ok")
+            listed, skipped = old_src.get("listed", 0), old_src.get("skipped", 0)
         jobs += new
         sources.append({"company": name, "ats": c["ats"], "id": c["id"], "status": "failed" if err else "ok",
-                        "count": len(new), "error": err, "last_ok": last_ok})
+                        "count": len(new), "listed": listed, "skipped": skipped, "error": err, "last_ok": last_ok})
     ok = sum(s["status"] == "ok" for s in sources)
     if ok == 0:
         return None
     jobs.sort(key=lambda j: j.get("posted_at") or "", reverse=True)
     jobs.sort(key=lambda j: j.get("posted_at") is None)  # stable: nulls last
-    seen, final = set(), []
-    for j in jobs:
-        k = (j["company"].strip().lower(), j["title"].strip().lower(), normalize_city(j["city"]).lower())
-        if k not in seen:
-            seen.add(k)
-            final.append(j)
+    final, merged = dedupe_live(jobs)  # same requisition id or canonical URL; same title+city alone is NOT a duplicate
+    stats["duplicates_merged"] = merged
     counts = {a: 0 for a in ("greenhouse", "lever", "ashby")}
     for j in final:
         counts[j["source"]] += 1
     for s in sources:  # count = jobs actually listed after dedupe
         s["count"] = sum(j["id"].startswith(f"{s['ats']}:{s['id']}:") for j in final)
-    return {"schema": 1, "generated_at": ts, "last_verified": ts, "sources": sources,
+    return {"schema": SCHEMA, "generated_at": ts, "last_verified": ts, "sources": sources,
             "totals": {"jobs": len(final), "fresher": sum(not j["experience_ambiguous"] for j in final),
                        "ambiguous": sum(j["experience_ambiguous"] for j in final), "sources_ok": ok,
                        "sources_failed": len(sources) - ok, "by_source": counts},

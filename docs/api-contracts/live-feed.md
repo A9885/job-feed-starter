@@ -4,22 +4,27 @@ North star: an Indian fresher opens one page and trusts every listed role is rea
 
 ```jsonc
 {
-  "schema": 1,
+  "schema": 2,   // v2: adds job.cities/country, sources[].listed/skipped, stats.excluded_closed/not_fresher/skipped_malformed. v1 files are rejected by the frontend.
   "generated_at": "2026-12-08T10:00:00Z",   // UTC ISO, end of the run that wrote the file
   "last_verified": "2026-12-08T10:00:00Z",  // newest time at least one board was fetched OK
   "sources": [                              // one per companies.json entry
     {"company":"Groww","ats":"greenhouse","id":"groww",
      "status":"ok|failed","count":3,        // count = jobs listed from this company in this file
+     "listed":120,                          // raw jobs the board returned (any country); 0 = genuinely empty board
+     "skipped":0,                           // entries dropped as malformed / non-https / untrusted host
      "error":null,                          // string when failed
      "last_ok":"2026-12-08T10:00:00Z"}      // last successful fetch (null if never)
   ],
   "totals": {"jobs":0,"fresher":0,"ambiguous":0,"sources_ok":0,"sources_failed":0,
              "by_source":{"greenhouse":0,"lever":0,"ashby":0}},
-  "stats": {"india_jobs":0,"excluded_senior_title":0,"excluded_years":0,"excluded_no_signal":0},  // this run's counts, informational only
+  "stats": {"india_jobs":0,"excluded_senior_title":0,"excluded_years":0,"excluded_no_signal":0,
+            "excluded_closed":0,"excluded_not_fresher":0,"skipped_malformed":0,"duplicates_merged":0},  // this run's counts, informational only
   "jobs": [{
     "id":"greenhouse:groww:4970739101",     // ats:board id:native id
     "company":"Groww","title":"...",
-    "city":"Bengaluru",                     // normalized (jobfeed.feed.normalize_city) or "India"/"Remote (India)" if no city
+    "city":"Bengaluru",                     // PRIMARY city (== cities[0]); normalized or "India"/"Remote (India)" if no city
+    "cities":["Bengaluru","Pune"],          // NEW v2: every Indian city of the vacancy, non-empty, unique, cities[0]==city
+    "country":"IN",                         // NEW v2: always "IN" (only India jobs are listed)
     "location":"Bengaluru-VTP, India",      // raw text from ATS
     "source":"greenhouse|lever|ashby",
     "experience":"Internship",              // human label; never invented
@@ -31,3 +36,12 @@ North star: an Indian fresher opens one page and trusts every listed role is rea
 }
 ```
 Rules: jobs no longer listed by a successfully fetched board are expired (dropped). A failed board keeps its previous jobs unchanged (status failed, last_ok preserved). Every `jobs[]` item is India-located and either explicit-fresher or ambiguous-junior (see LIVE_FEED.md). Jobs sorted newest `posted_at` first (nulls last). Frontend must treat all strings as untrusted (textContent only) and render only http(s) apply URLs. Missing/invalid file => frontend falls back to Demo view.
+
+
+## v2 additions (QA remediation)
+- City filter: a job matches city C if `C in job.cities`. One requisition is ONE entry (same `id`), never one per city.
+- Frontend validation: `schema === 2`; each job needs string id/company/title/city/apply_url/last_verified, `cities` array of strings (fall back to `[city]`), boolean experience_ambiguous. Drop (console.warn + visible "N entries skipped") otherwise.
+- Apply URL: https only AND exact host in the trusted list `livefeed/hosts.py` TRUSTED_HOSTS (mirrored by the `TRUSTED_HOSTS` constant in docs/index.html; a test keeps them equal). The backend already drops off-list URLs, the frontend re-checks.
+- Dedupe (backend): same `id` (ats:board:native id) OR same canonical apply URL (host lowercased, utm_*/gclid/fbclid/ref/gh_src/lever-source etc. and fragment stripped) = same job. Same title+city with different id/URL = different requisitions, both kept.
+- Staleness: banner "feed is over N hours old" when generated_at is older than 2 h, re-evaluated every 60 s while the page is open.
+- Empty board guard: a board returning a valid but empty list keeps its previous jobs if it previously listed >=5 jobs (source status "failed", error "suspicious empty response"); otherwise empty = genuinely empty, its jobs expire.

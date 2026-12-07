@@ -1,14 +1,42 @@
-"""Per-ATS parsers -> common dicts (India jobs only). Raise ValueError on unexpected shape."""
+"""Per-ATS parsers -> common dicts (India jobs only). Raise ValueError on unexpected shape.
+
+Response schemas (checked before a fetch counts as successful):
+  greenhouse: dict with list `jobs`;  lever: bare list;  ashby: dict with list `jobs`.
+  Each entry needs an id, a title and an apply URL; malformed entries are counted (`Result.bad`), and if more
+  than half of a non-empty list is malformed the whole response is rejected (ValueError -> board treated as failed).
+  A correct-shape empty list is a genuinely empty board (Result.listed == 0).
+Country: explicit metadata (Lever `country`, Ashby address country) beats city-name matching; an explicit
+  non-India country word in the text ("Hyderabad, Pakistan") beats a city token. A vacancy may list several
+  cities (`cities`, primary first); only India-accepted location segments contribute cities.
+"""
 import html, re
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
 from jobfeed.feed import normalize_city
+from livefeed.hosts import TRUSTED_HOSTS
 
 CITIES = ("bengaluru|bangalore|mumbai|pune|hyderabad|gurugram|gurgaon|new delhi|delhi|noida|chennai|"
           "kolkata|ahmedabad|kochi|jaipur|chandigarh|thiruvananthapuram|coimbatore|indore|mysuru|mysore|"
           "bhubaneswar|lucknow|nagpur|vadodara|navi mumbai|gandhinagar|visakhapatnam")
 INDIA_RE = re.compile(rf"\b(india|{CITIES})\b", re.I)
 CITY_RE = re.compile(rf"\b({CITIES})\b", re.I)
+WORD_INDIA = re.compile(r"\bindia\b", re.I)
+OTHER_COUNTRY = re.compile(
+    r"\b(?i:pakistan|united states|usa|u\.s\.a?|united kingdom|england|scotland|canada|germany|france|singapore|"
+    r"australia|uae|united arab emirates|bangladesh|nepal|sri lanka|ireland|netherlands|spain|brazil|mexico|japan|"
+    r"china|indonesia|philippines|poland|israel|italy|sweden|switzerland|south africa|malaysia|thailand|vietnam|"
+    r"saudi arabia|new zealand|portugal|romania|ukraine|turkey|egypt|nigeria|kenya|argentina|colombia|chile|"
+    r"hong kong|korea|taiwan|denmark|norway|finland|austria|belgium|czech\w*|hungary|greece)\b|\b(?:US|UK)\b")
+SPLIT_RE = re.compile(r"[;|\n]| / | or ")
 MAXLEN = 200
+
+
+class Result(list):
+    """List of parsed India jobs + response diagnostics (unpacks like the old (jobs, name) tuple's first item)."""
+    listed = 0   # entries the board returned (any country)
+    bad = 0      # structurally malformed entries
+    skipped = 0  # bad + non-https + untrusted-host entries
+    closed = 0   # explicitly closed/unlisted/past-deadline entries
 
 
 def html_to_text(s):
@@ -17,15 +45,47 @@ def html_to_text(s):
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
 
 
+def _seg_india(seg, override=None):
+    if override is not None:
+        return override
+    if WORD_INDIA.search(seg):
+        return True
+    if OTHER_COUNTRY.search(seg):
+        return False
+    return bool(CITY_RE.search(seg))
+
+
 def is_india(text):
-    return bool(text and INDIA_RE.search(text))
+    return bool(text) and any(_seg_india(x) for x in SPLIT_RE.split(text))
+
+
+def india_cities(pairs):
+    """pairs: [(text, is_india_override|None)] -> (cities, location_text); cities empty if no India segment."""
+    cities, texts, found = [], [], False
+    for text, ov in pairs:
+        text = text or ""
+        if any(_seg_india(x, ov) for x in SPLIT_RE.split(text)):
+            found = True
+            texts.append(text)
+            for x in SPLIT_RE.split(text):
+                if _seg_india(x, ov):
+                    for m in CITY_RE.finditer(x):
+                        c = normalize_city(m.group(1))
+                        if c not in cities:
+                            cities.append(c)
+    if not found:
+        return [], ""
+    loc = "; ".join(dict.fromkeys(t for t in texts if t))[:MAXLEN]
+    if not cities:
+        cities = ["Remote (India)" if "remote" in loc.lower() else "India"]
+    if not WORD_INDIA.search(loc) and not CITY_RE.search(loc):
+        loc = f"{loc}, India".strip(", ")
+    return cities, loc
 
 
 def city_of(text):
-    m = CITY_RE.search(text or "")
-    if m:
-        return normalize_city(m.group(1))
-    return "Remote (India)" if "remote" in (text or "").lower() else "India"
+    c = india_cities([(text, True)])[0]
+    return c[0] if c else "India"
 
 
 def iso(v):
@@ -42,70 +102,105 @@ def iso(v):
         return None
 
 
-def _job(native_id, title, location, url, posted, desc):
-    if not (native_id and isinstance(title, str) and title.strip() and isinstance(url, str) and url.startswith("https://")):
+def _job(native_id, title, cities, location, url, posted, desc):
+    u = urlsplit(url) if isinstance(url, str) else None
+    if not (u and u.scheme == "https" and u.hostname in TRUSTED_HOSTS and not u.username and not u.port):
         return None
-    location = str(location)[:MAXLEN]
     return {"native_id": str(native_id), "title": re.sub(r"\s+", " ", title).strip()[:MAXLEN], "location": location,
-            "city": city_of(location), "apply_url": url, "posted_at": iso(posted), "desc": desc}
+            "city": cities[0], "cities": cities, "country": "IN", "apply_url": url, "posted_at": iso(posted), "desc": desc}
 
 
-def _list(data, key):
-    items = data.get(key) if isinstance(data, dict) else data
-    if not isinstance(items, list):
+def _items(data, key):
+    items = (data.get(key) if isinstance(data, dict) else None) if key else data
+    if (key and not isinstance(data, dict)) or (not key and not isinstance(data, list)) or not isinstance(items, list):
         raise ValueError("unexpected shape: no job list")
-    return [j for j in items if isinstance(j, dict)]
+    res = Result()
+    res.listed = len(items)
+    return items, res
+
+
+def _valid(j, id_k, title_k, *url_ks):
+    return (isinstance(j, dict) and j.get(id_k) not in (None, "") and isinstance(j.get(title_k), str) and j[title_k].strip()
+            and any(isinstance(j.get(k), str) and j[k] for k in url_ks))
+
+
+def _finish(res):
+    if res.listed and res.bad * 2 > res.listed:
+        raise ValueError(f"malformed response: {res.bad}/{res.listed} entries invalid")
+    return res
+
+
+def _add(res, job):
+    if job:
+        res.append(job)
+    else:
+        res.skipped += 1
 
 
 def parse_greenhouse(data):
-    out, name = [], None
-    for j in _list(data, "jobs"):
+    items, res = _items(data, "jobs")
+    name = None
+    for j in items:
+        if not _valid(j, "id", "title", "absolute_url"):
+            res.bad += 1; res.skipped += 1
+            continue
         name = name or (j.get("company_name") or "").strip() or None
         loc = (j.get("location") or {}).get("name") or ""
-        if is_india(loc):
-            r = _job(j.get("id"), j.get("title"), loc, j.get("absolute_url"),
-                     j.get("first_published") or j.get("updated_at"), html_to_text(j.get("content")))
-            if r:
-                out.append(r)
-    return out, name
+        pairs = [(loc, None)] + [(o.get("location") or o.get("name"), None) for o in j.get("offices") or [] if isinstance(o, dict)]
+        cities, location = india_cities(pairs)
+        if not cities:
+            continue
+        if _deadline_passed(j.get("application_deadline")):
+            res.closed += 1
+            continue
+        _add(res, _job(j["id"], j["title"], cities, location, j["absolute_url"],
+                       j.get("first_published") or j.get("updated_at"), html_to_text(j.get("content"))))
+    return _finish(res), name
+
+
+def _deadline_passed(v):
+    t = iso(v) if v else None
+    return bool(t) and t < datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def parse_lever(data):
-    out = []
-    for j in _list(data, None):
+    items, res = _items(data, None)
+    for j in items:
+        if not _valid(j, "id", "text", "hostedUrl", "applyUrl"):
+            res.bad += 1; res.skipped += 1
+            continue
         cat = j.get("categories") or {}
         loc = cat.get("location") or ""
         country = j.get("country")
-        if not (country == "IN" if country else is_india(loc)):
+        ov = (str(country).upper() == "IN") if country else None
+        extra = [x for x in cat.get("allLocations") or [] if isinstance(x, str) and x != loc]
+        cities, location = india_cities([(loc, ov)] + [(x, None) for x in extra])
+        if not cities:
             continue
-        if not is_india(loc):  # country says IN but text has no city/India
-            loc = f"{loc}, India".strip(", ")
         desc = " ".join([j.get("descriptionPlain") or ""] + [html_to_text(x.get("text", "") + " " + x.get("content", ""))
                         for x in j.get("lists") or [] if isinstance(x, dict)] + [j.get("additionalPlain") or ""])
-        r = _job(j.get("id"), j.get("text"), loc, j.get("hostedUrl") or j.get("applyUrl"), j.get("createdAt"), desc)
-        if r:
-            out.append(r)
-    return out, None
+        _add(res, _job(j["id"], j["text"], cities, location, j.get("hostedUrl") or j.get("applyUrl"), j.get("createdAt"), desc))
+    return _finish(res), None
 
 
 def parse_ashby(data):
-    out = []
-    for j in _list(data, "jobs"):
+    items, res = _items(data, "jobs")
+    for j in items:
+        if not _valid(j, "id", "title", "jobUrl", "applyUrl"):
+            res.bad += 1; res.skipped += 1
+            continue
         if j.get("isListed") is False:
+            res.closed += 1
             continue
-        locs = [j.get("location") or ""] + [s.get("location", "") if isinstance(s, dict) else str(s)
-                                            for s in j.get("secondaryLocations") or []]
         country = ((j.get("address") or {}).get("postalAddress") or {}).get("addressCountry") or ""
-        loc = next((x for x in locs if is_india(x)), None)
-        if loc is None and country.strip().lower() == "india":
-            loc = f"{locs[0]}, India".strip(", ")
-        if loc is None:
+        ov = (country.strip().lower() in ("india", "in")) if country.strip() else None
+        sec = [s.get("location", "") if isinstance(s, dict) else str(s) for s in j.get("secondaryLocations") or []]
+        cities, location = india_cities([(j.get("location") or "", ov)] + [(x, None) for x in sec])
+        if not cities:
             continue
-        r = _job(j.get("id"), j.get("title"), loc, j.get("jobUrl") or j.get("applyUrl"),
-                 j.get("publishedAt"), j.get("descriptionPlain") or "")
-        if r:
-            out.append(r)
-    return out, None
+        _add(res, _job(j["id"], j["title"], cities, location, j.get("jobUrl") or j.get("applyUrl"),
+                       j.get("publishedAt"), j.get("descriptionPlain") or ""))
+    return _finish(res), None
 
 
 PARSERS = {"greenhouse": parse_greenhouse, "lever": parse_lever, "ashby": parse_ashby}

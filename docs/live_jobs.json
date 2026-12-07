@@ -1,7 +1,7 @@
 {
- "schema": 1,
- "generated_at": "2026-12-07T20:55:54Z",
- "last_verified": "2026-12-07T20:55:54Z",
+ "schema": 2,
+ "generated_at": "2026-12-07T21:59:05Z",
+ "last_verified": "2026-12-07T21:59:05Z",
  "sources": [
   {
    "company": "Databricks",
@@ -9,8 +9,10 @@
    "id": "databricks",
    "status": "ok",
    "count": 0,
+   "listed": 838,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Okta",
@@ -18,8 +20,10 @@
    "id": "okta",
    "status": "ok",
    "count": 0,
+   "listed": 350,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "GitLab",
@@ -27,8 +31,10 @@
    "id": "gitlab",
    "status": "ok",
    "count": 0,
+   "listed": 227,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Elastic",
@@ -36,8 +42,10 @@
    "id": "elastic",
    "status": "ok",
    "count": 1,
+   "listed": 372,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Twilio",
@@ -45,8 +53,10 @@
    "id": "twilio",
    "status": "ok",
    "count": 0,
+   "listed": 105,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "New Relic",
@@ -54,8 +64,10 @@
    "id": "newrelic",
    "status": "ok",
    "count": 0,
+   "listed": 39,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Sumo Logic",
@@ -63,8 +75,10 @@
    "id": "sumologic",
    "status": "ok",
    "count": 0,
+   "listed": 26,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Groww",
@@ -72,8 +86,10 @@
    "id": "groww",
    "status": "ok",
    "count": 2,
+   "listed": 8,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "InMobi",
@@ -81,8 +97,10 @@
    "id": "inmobi",
    "status": "ok",
    "count": 0,
+   "listed": 66,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Airbnb",
@@ -90,8 +108,10 @@
    "id": "airbnb",
    "status": "ok",
    "count": 0,
+   "listed": 193,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Coinbase",
@@ -99,8 +119,10 @@
    "id": "coinbase",
    "status": "ok",
    "count": 0,
+   "listed": 256,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Datadog",
@@ -108,17 +130,21 @@
    "id": "datadog",
    "status": "ok",
    "count": 0,
+   "listed": 388,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Paytm",
    "ats": "lever",
    "id": "paytm",
    "status": "ok",
-   "count": 18,
+   "count": 19,
+   "listed": 187,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Meesho",
@@ -126,8 +152,10 @@
    "id": "meesho",
    "status": "ok",
    "count": 1,
+   "listed": 60,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "CRED",
@@ -135,8 +163,10 @@
    "id": "cred",
    "status": "ok",
    "count": 1,
+   "listed": 11,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Mindtickle",
@@ -144,8 +174,10 @@
    "id": "mindtickle",
    "status": "ok",
    "count": 1,
+   "listed": 17,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Zeta",
@@ -153,8 +185,10 @@
    "id": "zeta",
    "status": "ok",
    "count": 1,
+   "listed": 37,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Sarvam",
@@ -162,8 +196,10 @@
    "id": "sarvam",
    "status": "ok",
    "count": 0,
+   "listed": 47,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "OpenAI",
@@ -171,8 +207,10 @@
    "id": "openai",
    "status": "ok",
    "count": 0,
+   "listed": 887,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   },
   {
    "company": "Notion",
@@ -180,34 +218,62 @@
    "id": "notion",
    "status": "ok",
    "count": 0,
+   "listed": 173,
+   "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T20:55:54Z"
+   "last_ok": "2026-12-07T21:59:05Z"
   }
  ],
  "totals": {
-  "jobs": 25,
-  "fresher": 12,
+  "jobs": 26,
+  "fresher": 13,
   "ambiguous": 13,
   "sources_ok": 20,
   "sources_failed": 0,
   "by_source": {
    "greenhouse": 3,
-   "lever": 22,
+   "lever": 23,
    "ashby": 0
   }
  },
  "stats": {
-  "india_jobs": 672,
-  "excluded_senior_title": 457,
-  "excluded_years": 148,
-  "excluded_no_signal": 42
+  "india_jobs": 673,
+  "excluded_senior_title": 458,
+  "excluded_years": 146,
+  "excluded_no_signal": 43,
+  "excluded_closed": 0,
+  "excluded_not_fresher": 0,
+  "skipped_malformed": 0,
+  "duplicates_merged": 0
  },
  "jobs": [
+  {
+   "id": "lever:paytm:c42f8700-4d2f-4278-9046-328c1a5ae923",
+   "company": "Paytm",
+   "title": "Content - Telco (Business Development)",
+   "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
+   "location": "Noida, Uttar Pradesh",
+   "source": "lever",
+   "experience": "Entry level (stated in description)",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/paytm/c42f8700-4d2f-4278-9046-328c1a5ae923",
+   "posted_at": "2026-12-07T10:15:56Z",
+   "first_seen": "2026-12-07T21:59:05Z",
+   "last_verified": "2026-12-07T21:59:05Z"
+  },
   {
    "id": "lever:meesho:4699e2bb-8067-46dd-8be7-e8f94e5b476c",
    "company": "Meesho",
    "title": "Trainee - Recruitment Coordinator",
    "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
    "location": "Bangalore, Karnataka",
    "source": "lever",
    "experience": "Trainee (stated in title)",
@@ -215,13 +281,17 @@
    "apply_url": "https://jobs.lever.co/meesho/4699e2bb-8067-46dd-8be7-e8f94e5b476c",
    "posted_at": "2026-12-02T06:00:36Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:7da888f0-9a71-4941-a0c9-db906eb89447",
    "company": "Paytm",
    "title": "Talent Acquisition Intern",
    "city": "Gurugram",
+   "cities": [
+    "Gurugram"
+   ],
+   "country": "IN",
    "location": "Gurugram, Haryana",
    "source": "lever",
    "experience": "Internship",
@@ -229,13 +299,17 @@
    "apply_url": "https://jobs.lever.co/paytm/7da888f0-9a71-4941-a0c9-db906eb89447",
    "posted_at": "2026-12-01T05:00:24Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:c6b86cd8-7f07-4469-992b-8968ed92739e",
    "company": "Paytm",
    "title": "Talent Acquisition Internship",
    "city": "Gurugram",
+   "cities": [
+    "Gurugram"
+   ],
+   "country": "IN",
    "location": "Gurugram, Haryana",
    "source": "lever",
    "experience": "Internship",
@@ -243,27 +317,35 @@
    "apply_url": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e",
    "posted_at": "2026-11-26T12:25:25Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "greenhouse:groww:5049076101",
    "company": "Groww",
    "title": "Content - Intern",
    "city": "Bengaluru",
-   "location": "Bengaluru, India",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru, India; Bengaluru-VTP, India",
    "source": "greenhouse",
    "experience": "Internship",
    "experience_ambiguous": false,
    "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5049076101",
    "posted_at": "2026-11-26T12:19:15Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:zeta:331526ff-cb2d-4b93-a812-ff37ebb7edc2",
    "company": "Zeta",
    "title": "Intern - People Partner",
    "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
    "location": "Bangalore - DD",
    "source": "lever",
    "experience": "Internship",
@@ -271,13 +353,17 @@
    "apply_url": "https://jobs.lever.co/zeta/331526ff-cb2d-4b93-a812-ff37ebb7edc2",
    "posted_at": "2026-11-26T06:40:13Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:088a2cf3-101d-4ce8-91a7-880551d9cfd1",
    "company": "Paytm",
    "title": "Talent Acquisition Intern- Product hiring",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "Internship",
@@ -285,13 +371,17 @@
    "apply_url": "https://jobs.lever.co/paytm/088a2cf3-101d-4ce8-91a7-880551d9cfd1",
    "posted_at": "2026-11-25T07:07:37Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:c8886602-f1b7-4c08-b181-f4d36b2d0e80",
    "company": "Paytm",
    "title": "Learning Experience Design Intern",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "Internship",
@@ -299,13 +389,17 @@
    "apply_url": "https://jobs.lever.co/paytm/c8886602-f1b7-4c08-b181-f4d36b2d0e80",
    "posted_at": "2026-11-24T09:57:00Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:7da6d28a-6f4b-4d70-975b-5e358f1b3af0",
    "company": "Paytm",
    "title": "Customer Support Associate- Paytm Money",
    "city": "Mumbai",
+   "cities": [
+    "Mumbai"
+   ],
+   "country": "IN",
    "location": "Mumbai, Maharashtra",
    "source": "lever",
    "experience": "Junior-level title, years not stated",
@@ -313,27 +407,35 @@
    "apply_url": "https://jobs.lever.co/paytm/7da6d28a-6f4b-4d70-975b-5e358f1b3af0",
    "posted_at": "2026-11-16T11:06:13Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "greenhouse:elastic:8337068",
    "company": "Elastic",
    "title": "Associate, Marketing Technology",
    "city": "Bengaluru",
-   "location": "Bangalore, India",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bangalore, India; India",
    "source": "greenhouse",
    "experience": "Junior-level title, years not stated",
    "experience_ambiguous": true,
    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=8337068&gh_jid=8337068",
    "posted_at": "2026-11-11T05:44:14Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:cred:913a6616-78c9-4ca3-8c92-67ddea8a80df",
    "company": "CRED",
    "title": "fraud analytics engineer",
    "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
    "location": "bengaluru",
    "source": "lever",
    "experience": "1–2 years (stated, not clearly entry level)",
@@ -341,13 +443,17 @@
    "apply_url": "https://jobs.lever.co/cred/913a6616-78c9-4ca3-8c92-67ddea8a80df",
    "posted_at": "2026-11-05T08:36:05Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:95eadc2b-27bf-40fe-b6e6-93aaeadd08f7",
    "company": "Paytm",
    "title": "Talent Acquisition Intern - IT Recruitment",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "Internship",
@@ -355,13 +461,17 @@
    "apply_url": "https://jobs.lever.co/paytm/95eadc2b-27bf-40fe-b6e6-93aaeadd08f7",
    "posted_at": "2026-10-20T06:18:18Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:6d7551f7-34c3-46a2-a4e4-18b29f15338c",
    "company": "Paytm",
    "title": "Talent Acquisition Intern",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "Internship",
@@ -369,27 +479,35 @@
    "apply_url": "https://jobs.lever.co/paytm/6d7551f7-34c3-46a2-a4e4-18b29f15338c",
    "posted_at": "2026-10-19T05:47:40Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "greenhouse:groww:5000706101",
    "company": "Groww",
    "title": "Finance Content Creator",
    "city": "Bengaluru",
-   "location": "Bengaluru, India",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru, India; Bengaluru-VTP, India",
    "source": "greenhouse",
    "experience": "1 - 2 years (stated, not clearly entry level)",
    "experience_ambiguous": true,
    "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5000706101",
    "posted_at": "2026-10-09T07:18:37Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:7261405f-4ba8-48b9-9e9d-6dc4e4c1d3be",
    "company": "Paytm",
    "title": "SG Grade- HR Onboarding",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "1-3 years (stated, not clearly entry level)",
@@ -397,41 +515,63 @@
    "apply_url": "https://jobs.lever.co/paytm/7261405f-4ba8-48b9-9e9d-6dc4e4c1d3be",
    "posted_at": "2026-10-08T05:58:40Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:426a6834-1397-4e65-94af-69874c790805",
    "company": "Paytm",
    "title": "Intern - Talent Acquisition",
    "city": "Gurugram",
-   "location": "Gurugram, Haryana",
+   "cities": [
+    "Gurugram",
+    "Noida"
+   ],
+   "country": "IN",
+   "location": "Gurugram, Haryana; Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "Internship",
    "experience_ambiguous": false,
    "apply_url": "https://jobs.lever.co/paytm/426a6834-1397-4e65-94af-69874c790805",
    "posted_at": "2026-10-07T12:58:47Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:df935f72-9721-414e-9a3b-e20a679fef07",
    "company": "Paytm",
    "title": "Associate - User Growth (Field Marketing)",
    "city": "Noida",
-   "location": "Noida, Uttar Pradesh",
+   "cities": [
+    "Noida",
+    "Bengaluru",
+    "Pune",
+    "Chennai",
+    "Hyderabad",
+    "Ahmedabad",
+    "Jaipur",
+    "New Delhi",
+    "Mumbai",
+    "Kolkata"
+   ],
+   "country": "IN",
+   "location": "Noida, Uttar Pradesh; Bangalore, Karnataka; Pune, Maharashtra; Chennai, Tamil Nadu; Hyderabad, Telangana; Ahmedabad, Gujarat; Jaipur, Rajasthan; Delhi-NCR; Mumbai, Maharashtra; Kolkata, West Bengal",
    "source": "lever",
    "experience": "Junior-level title, years not stated",
    "experience_ambiguous": true,
    "apply_url": "https://jobs.lever.co/paytm/df935f72-9721-414e-9a3b-e20a679fef07",
    "posted_at": "2026-10-03T10:16:54Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:9f059149-ed57-4539-9e06-0855096e7842",
    "company": "Paytm",
    "title": "Campaign Management- User Growth- Offrole",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "1+ years (stated, not clearly entry level)",
@@ -439,13 +579,17 @@
    "apply_url": "https://jobs.lever.co/paytm/9f059149-ed57-4539-9e06-0855096e7842",
    "posted_at": "2026-09-22T10:31:10Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:36f0fe45-a771-4f97-aac1-0a9ca1d73f18",
    "company": "Paytm",
    "title": "Talent Acquisition Intern - Noida",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "Internship",
@@ -453,13 +597,17 @@
    "apply_url": "https://jobs.lever.co/paytm/36f0fe45-a771-4f97-aac1-0a9ca1d73f18",
    "posted_at": "2026-09-09T05:46:39Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:88e8b698-8f03-4e09-9581-168f831fb3af",
    "company": "Paytm",
    "title": "Talent Acquisition Intern - Bangalore",
    "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
    "location": "Bangalore, Karnataka",
    "source": "lever",
    "experience": "Internship",
@@ -467,13 +615,17 @@
    "apply_url": "https://jobs.lever.co/paytm/88e8b698-8f03-4e09-9581-168f831fb3af",
    "posted_at": "2026-09-08T11:48:10Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:mindtickle:d62b36db-b088-48c7-a606-4ed458e30208",
    "company": "Mindtickle",
    "title": "Security and Automation Engineer",
    "city": "Pune",
+   "cities": [
+    "Pune"
+   ],
+   "country": "IN",
    "location": "Pune, Maharashtra",
    "source": "lever",
    "experience": "1-3 years (stated, not clearly entry level)",
@@ -481,13 +633,17 @@
    "apply_url": "https://jobs.lever.co/mindtickle/d62b36db-b088-48c7-a606-4ed458e30208",
    "posted_at": "2026-08-21T13:36:26Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:271d28ce-e61c-4216-b7d4-adddd79eefa6",
    "company": "Paytm",
    "title": "CST - Associate - Bill Payments CST",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "1+ years (stated, not clearly entry level)",
@@ -495,13 +651,17 @@
    "apply_url": "https://jobs.lever.co/paytm/271d28ce-e61c-4216-b7d4-adddd79eefa6",
    "posted_at": "2026-08-18T11:18:55Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:715e52dd-0a51-4ff7-be68-855112e56b99",
    "company": "Paytm",
    "title": "CST - Associate - Email CST",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "1–3 years (stated, not clearly entry level)",
@@ -509,13 +669,17 @@
    "apply_url": "https://jobs.lever.co/paytm/715e52dd-0a51-4ff7-be68-855112e56b99",
    "posted_at": "2026-08-03T09:54:47Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:84ffd393-c82b-484c-9a88-9f9ddef1b720",
    "company": "Paytm",
    "title": "CST - Associate - Social CST",
    "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
    "experience": "1+ years (stated, not clearly entry level)",
@@ -523,13 +687,17 @@
    "apply_url": "https://jobs.lever.co/paytm/84ffd393-c82b-484c-9a88-9f9ddef1b720",
    "posted_at": "2026-08-03T07:49:52Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:74ce5d90-26b5-41b5-81dc-2ba5b862da60",
    "company": "Paytm",
    "title": "CST - Executive/Associate - Paytm Travel (Flights)",
    "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
    "location": "Bengaluru, Karnataka",
    "source": "lever",
    "experience": "Junior-level title, years not stated",
@@ -537,13 +705,17 @@
    "apply_url": "https://jobs.lever.co/paytm/74ce5d90-26b5-41b5-81dc-2ba5b862da60",
    "posted_at": "2026-04-21T08:05:56Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   },
   {
    "id": "lever:paytm:552ba2c8-ffb8-4342-8d8c-ca1903800a68",
    "company": "Paytm",
    "title": "Tele caller - Associate",
    "city": "Mumbai",
+   "cities": [
+    "Mumbai"
+   ],
+   "country": "IN",
    "location": "Mumbai, Maharashtra",
    "source": "lever",
    "experience": "1 year (stated, not clearly entry level)",
@@ -551,7 +723,7 @@
    "apply_url": "https://jobs.lever.co/paytm/552ba2c8-ffb8-4342-8d8c-ca1903800a68",
    "posted_at": "2026-04-08T11:13:19Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T20:55:54Z"
+   "last_verified": "2026-12-07T21:59:05Z"
   }
  ]
 }
