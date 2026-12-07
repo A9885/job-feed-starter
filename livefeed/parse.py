@@ -103,8 +103,11 @@ def iso(v):
 
 
 def _job(native_id, title, cities, location, url, posted, desc):
-    u = urlsplit(url) if isinstance(url, str) else None
-    if not (u and u.scheme == "https" and u.hostname in TRUSTED_HOSTS and not u.username and not u.port):
+    try:  # urlsplit/.port raise ValueError on garbage like "https://[x" or ":abc"; that must not fail the whole board
+        u = urlsplit(url) if isinstance(url, str) else None
+        if not (u and u.scheme == "https" and u.hostname in TRUSTED_HOSTS and not u.username and not u.port):
+            return None
+    except ValueError:
         return None
     return {"native_id": str(native_id), "title": re.sub(r"\s+", " ", title).strip()[:MAXLEN], "location": location,
             "city": cities[0], "cities": cities, "country": "IN", "apply_url": url, "posted_at": iso(posted), "desc": desc}

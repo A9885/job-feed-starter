@@ -225,3 +225,9 @@ def test_version_unknown_without_env(monkeypatch):
     monkeypatch.delenv("RENDER_GIT_COMMIT", raising=False)
     from jobfeed.server import version_info
     assert version_info()["commit"] == "unknown"
+
+
+@pytest.mark.parametrize("url", ["https://jobs.lever.co:abc/x", "https://[x/y", "https://u:p@jobs.lever.co/x"])
+def test_garbage_apply_url_skips_entry_not_board(url):
+    out = run([lv("a1"), lv("a2"), lv("a3"), lv("a4", hostedUrl=url)])
+    assert len(out["jobs"]) == 4 - 1 and out["sources"][0]["status"] == "ok"

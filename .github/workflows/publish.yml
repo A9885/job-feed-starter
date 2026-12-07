@@ -54,7 +54,7 @@ jobs:
 
   refresh:
     needs: test
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -142,13 +142,8 @@ jobs:
             echo "::warning::no live-data branch yet; deploying the committed seed"
             cp docs/live_jobs.json "$F"
           fi
-          if grep -q '"schema": *2' "$F"; then
-            python scripts/validate_snapshot.py "$F" $AGE | tee "$RUNNER_TEMP/v.txt"
-          else
-            echo "::warning::snapshot is not schema 2 (seed fallback); frontend will show Demo"
-            printf 'sha256 %s\ngenerated_at %s\n' "$(sha256sum "$F" | cut -d' ' -f1)" \
-              "$(python -c 'import json,sys;print(json.load(open(sys.argv[1])).get("generated_at"))' "$F")" > "$RUNNER_TEMP/v.txt"
-          fi
+          # always validate (seed on main is schema 2 since the QA remediation)
+          python scripts/validate_snapshot.py "$F" $AGE | tee "$RUNNER_TEMP/v.txt"
           echo "sha256=$(awk '$1=="sha256"{print $2}' "$RUNNER_TEMP/v.txt")" >> "$GITHUB_OUTPUT"
           echo "generated_at=$(awk '$1=="generated_at"{print $2}' "$RUNNER_TEMP/v.txt")" >> "$GITHUB_OUTPUT"
           rm -rf _site && cp -r docs _site && cp "$F" _site/live_jobs.json
