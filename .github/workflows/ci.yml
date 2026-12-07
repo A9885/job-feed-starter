@@ -1,18 +1,21 @@
+# PRs and non-main branches only; main is tested by the `test` job in publish.yml.
 name: ci
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['docs/live_jobs.json']
   pull_request:
+  push:
+    branches-ignore: [main, live-data]
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
       - run: pip install pytest
       - run: python -m pytest -q

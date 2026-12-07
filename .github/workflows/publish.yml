@@ -1,0 +1,197 @@
+# Test -> (refresh data) -> deploy GitHub Pages -> verify. See docs/DEPLOY.md.
+#
+# main stays code-only: the previous snapshot lives on the orphan branch `live-data`
+# (single force-pushed commit holding only live_jobs.json), Pages is deployed from an
+# artifact, so bot data never lands on main and never triggers a Render redeploy.
+name: publish
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # best-effort on GitHub's side; see docs/DEPLOY.md (UNVERIFIED until a schedule run shows up)
+  workflow_dispatch:
+  push:
+    branches: [main]         # no paths filter: every main push republishes site + docs
+  # deliberately NO pull_request trigger: PRs are covered by ci.yml and must never reach refresh/deploy.
+
+# Workflow-wide default is read-only; each job escalates only what it needs.
+permissions:
+  contents: read
+
+# One publish at a time. cancel-in-progress:false lets a running deploy finish.
+# GitHub semantics: at most ONE run waits per group; if a newer run queues while one is
+# pending, the older pending run is cancelled. Acceptable: the newer run publishes the
+# freshest data and code anyway. (Side effect: a dropped push run skips its verify-render;
+# re-run `scripts/verify_render.py` by hand if needed.)
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  PAGES_URL: https://a9885.github.io/job-feed-starter
+  RENDER_URL: https://job-feed-starter.onrender.com
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install pytest
+      - run: python -m pytest -q
+      # The committed seed is only a fallback; v1 seeds are tolerated (frontend shows Demo for them).
+      - name: Validate seed if schema 2
+        run: |
+          if grep -q '"schema": *2' docs/live_jobs.json; then
+            python scripts/validate_snapshot.py docs/live_jobs.json
+          else
+            echo "seed is not schema 2; skipping"
+          fi
+
+  refresh:
+    needs: test
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write        # push to live-data only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load previous snapshot (live-data branch, else seed)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if git fetch --no-tags origin live-data:refs/remotes/origin/live-data 2>/dev/null; then
+            git show origin/live-data:live_jobs.json > "$RUNNER_TEMP/out/live_jobs.json"
+            echo "LEASE=live-data:$(git rev-parse origin/live-data)" >> "$GITHUB_ENV"
+          else
+            echo "live-data missing; falling back to docs/live_jobs.json seed"
+            cp docs/live_jobs.json "$RUNNER_TEMP/out/live_jobs.json"
+            echo "LEASE=live-data:" >> "$GITHUB_ENV"   # empty expected value = branch must not exist
+          fi
+      # livefeed reads the previous snapshot from --out (merge/expiry) and rewrites it.
+      # Exits non-zero if every source failed, which stops the job before anything is pushed.
+      - run: python -m livefeed --out "$RUNNER_TEMP/out/live_jobs.json"
+      - name: Validate refreshed snapshot
+        run: python scripts/validate_snapshot.py "$RUNNER_TEMP/out/live_jobs.json" --max-age-hours 1 --min-sources-ok 10
+      # One orphan commit, force-pushed: history of 30-min data commits is worthless and would
+      # grow the repo forever. --force-with-lease (pinned to the sha we fetched) instead of a
+      # bare force so we never clobber a branch somebody else moved meanwhile.
+      # GITHUB_TOKEN pushes trigger no workflows, so this cannot loop.
+      - name: Publish to live-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan live-data-new
+          git rm -rf -q --cached .
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp "$RUNNER_TEMP/out/live_jobs.json" live_jobs.json
+          git add live_jobs.json
+          git commit -q -m "live data $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force-with-lease="$LEASE" origin live-data-new:refs/heads/live-data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snapshot
+          path: ${{ runner.temp }}/out/live_jobs.json
+          if-no-files-found: error
+
+  deploy:
+    needs: [test, refresh]
+    # refresh is skipped on push; a failed refresh blocks the deploy (stale data is not republished as fresh); we only
+    # deploy when it succeeded or was skipped. A failure of a previous RUN never gates this one.
+    if: ${{ !cancelled() && needs.test.result == 'success' && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      sha256: ${{ steps.snap.outputs.sha256 }}
+      generated_at: ${{ steps.snap.outputs.generated_at }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        if: needs.refresh.result == 'success'
+        with:
+          name: snapshot
+          path: ${{ runner.temp }}/snap
+      - name: Pick freshest snapshot (artifact > live-data > seed)
+        id: snap
+        run: |
+          mkdir -p "$RUNNER_TEMP/snap"
+          F="$RUNNER_TEMP/snap/live_jobs.json"
+          AGE=""
+          if [ "${{ needs.refresh.result }}" = "success" ]; then
+            AGE="--max-age-hours 1"
+          elif git fetch --no-tags origin live-data:refs/remotes/origin/live-data 2>/dev/null; then
+            git show origin/live-data:live_jobs.json > "$F"
+          else
+            echo "::warning::no live-data branch yet; deploying the committed seed"
+            cp docs/live_jobs.json "$F"
+          fi
+          if grep -q '"schema": *2' "$F"; then
+            python scripts/validate_snapshot.py "$F" $AGE | tee "$RUNNER_TEMP/v.txt"
+          else
+            echo "::warning::snapshot is not schema 2 (seed fallback); frontend will show Demo"
+            printf 'sha256 %s\ngenerated_at %s\n' "$(sha256sum "$F" | cut -d' ' -f1)" \
+              "$(python -c 'import json,sys;print(json.load(open(sys.argv[1])).get("generated_at"))' "$F")" > "$RUNNER_TEMP/v.txt"
+          fi
+          echo "sha256=$(awk '$1=="sha256"{print $2}' "$RUNNER_TEMP/v.txt")" >> "$GITHUB_OUTPUT"
+          echo "generated_at=$(awk '$1=="generated_at"{print $2}' "$RUNNER_TEMP/v.txt")" >> "$GITHUB_OUTPUT"
+          rm -rf _site && cp -r docs _site && cp "$F" _site/live_jobs.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # Success only when the PUBLIC URL serves the exact bytes we deployed (CDN lag is why we poll).
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Poll Pages until checksum matches
+        env:
+          WANT_SHA: ${{ needs.deploy.outputs.sha256 }}
+          WANT_GEN: ${{ needs.deploy.outputs.generated_at }}
+        run: |
+          for i in $(seq 1 10); do
+            curl -fsS -H 'Cache-Control: no-cache' "$PAGES_URL/live_jobs.json?cb=$(date +%s)-$i" -o got.json || true
+            GOT_SHA=$(sha256sum got.json 2>/dev/null | cut -d' ' -f1)
+            echo "attempt $i: got=$GOT_SHA want=$WANT_SHA"
+            [ "$GOT_SHA" = "$WANT_SHA" ] && break
+            sleep 15
+          done
+          GOT_GEN=$(python3 -c 'import json;print(json.load(open("got.json")).get("generated_at"))' 2>/dev/null || echo none)
+          echo "generated_at: served=$GOT_GEN deployed=$WANT_GEN"
+          [ "$GOT_SHA" = "$WANT_SHA" ] || { echo "::error::Pages never served the deployed checksum"; exit 1; }
+          [ "$GOT_GEN" = "$WANT_GEN" ] || { echo "::error::generated_at mismatch"; exit 1; }
+
+  # Only for code pushes: Render redeploys from main, so wait until /version reports this commit.
+  # Needs Render Auto-Deploy = "After CI Checks Pass" (docs/DEPLOY.md) or it simply deploys on push.
+  verify-render:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/verify_render.py --url "$RENDER_URL" --commit "$GITHUB_SHA" --timeout-min 12

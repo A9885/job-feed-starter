@@ -1,7 +1,14 @@
+# DOCUMENTATION ONLY unless the owner syncs it: the service was created by hand in the
+# Render dashboard, so this file is not applied automatically.
+# autoDeployTrigger: checksPass exists in the newer blueprint spec, but I could not verify it
+# against current docs, so it is left commented. Set the same thing in the dashboard:
+# Settings > Build & Deploy > Auto-Deploy > "After CI Checks Pass".
 services:
   - type: web
     name: job-feed-starter
     runtime: python
     plan: free
+    buildCommand: pip install -r requirements.txt
     startCommand: python -m jobfeed.server
-    healthCheckPath: /jobs
+    healthCheckPath: /health
+    # autoDeployTrigger: checksPass
