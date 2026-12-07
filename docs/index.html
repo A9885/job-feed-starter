@@ -23,14 +23,18 @@
   [role=tablist]{display:flex;margin:0 -16px}
   [role=tab]{flex:1;min-height:44px;font:inherit;background:none;color:var(--mute);border:0;border-bottom:3px solid transparent;cursor:pointer;padding:6px 8px}
   [role=tab][aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
-  .filters{padding-top:10px;padding-bottom:4px}
   .row{display:flex;gap:8px;flex-wrap:wrap}
   input,select{font:inherit;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
   input{flex:1 1 100%}
   select{flex:1 1 120px}
   @media(min-width:480px){input{flex:1 1 0}select{flex:0 0 auto}}
   #count{color:var(--mute);font-size:.85rem;margin:8px 0 8px}
-  main{padding:4px 16px 32px;max-width:720px;margin:auto;display:grid;gap:10px}
+  main{padding:0 16px 32px;max-width:720px;margin:auto}
+  .filters{padding:10px 0 4px}
+  #panel{display:grid;gap:10px;min-width:0}
+  #panel:focus{outline:none}
+  #banners,#stale,#list{display:grid;gap:10px}
+  #stale:empty,#banners:empty,#failed:empty{display:none}
   .banner{padding:12px;border-radius:10px;border:1px solid;font-size:.9rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .banner.err{background:var(--err-bg);color:var(--err-fg)}
   .banner.warn{background:var(--warn-bg);color:var(--warn-fg)}
@@ -69,139 +73,187 @@
     </div>
   </div>
 </header>
-<div class="wrap filters">
-  <div class="row">
-    <input id="q" type="search" placeholder="Search role, e.g. analyst" aria-label="Search role">
-    <select id="city" aria-label="City"><option value="">All cities</option></select>
+<main>
+  <div class="filters">
+    <div class="row">
+      <input id="q" type="search" placeholder="Search role, e.g. analyst" aria-label="Search role">
+      <select id="city" aria-label="City"><option value="">All cities</option></select>
+    </div>
+    <p id="count" aria-live="polite"></p>
   </div>
-  <p id="count" aria-live="polite"></p>
-</div>
-<main id="panel" role="tabpanel" aria-labelledby="tab-live">
-  <div id="banners" role="status" style="display:grid;gap:10px"></div>
-  <div id="failed"></div>
-  <div id="list" style="display:grid;gap:10px"></div>
+  <div id="panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-live">
+    <div id="stale" role="status"></div>
+    <div id="banners"></div>
+    <div id="failed"></div>
+    <div id="list"></div>
+  </div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.append(e); return e; };
-const STALE_MS = 2 * 3600e3;
-let tab = 'live', live = null, liveErr = false, loading = true, retrying = false, demo = null, demoErr = false;
 
-const pt = s => { const t = Date.parse(s); return isNaN(t) ? null : t; };
+// Staleness thresholds: the feed is refreshed ~every 30 min. If generated_at is older than STALE_MS (2 h) the header
+// time turns into a warning and a banner appears. Re-evaluated every TICK_MS (60 s) while the page is open.
+const STALE_MS = 2 * 3600e3, TICK_MS = 60e3, FETCH_TIMEOUT_MS = 10e3;
+// Must equal livefeed/hosts.py TRUSTED_HOSTS (tests/test_frontend_static.py checks it).
+const TRUSTED_HOSTS = ["jobs.lever.co", "boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io", "jobs.ashbyhq.com", "www.okta.com", "databricks.com", "jobs.elastic.co", "careers.airbnb.com", "www.coinbase.com", "careers.datadoghq.com"];
+const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby'};
+
+// Each dataset loads and fails independently. state: loading | ok | error
+const DS = {
+  live: {file: 'live_jobs.json', name: 'Live jobs', state: 'loading', jobs: [], skipped: 0, meta: null, err: ''},
+  demo: {file: 'jobs.json', name: 'Demo jobs', state: 'loading', jobs: [], skipped: 0, meta: null, err: ''},
+};
+let tab = 'live';
+
+const pt = s => { if (typeof s !== 'string') return null; const t = Date.parse(s); return isNaN(t) ? null : t; };
 const rel = ms => {
-  const m = Math.round((Date.now() - ms) / 60000);
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
   if (m < 1) return 'just now';
   if (m < 60) return m + ' min ago';
   if (m < 1440) return Math.floor(m / 60) + ' h ago';
   const d = Math.floor(m / 1440); return d + ' day' + (d === 1 ? '' : 's') + ' ago';
 };
-const fmtDate = s => { const t = pt(s); return t == null ? String(s) : new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}); };
-const safeUrl = u => { try { const x = new URL(u); return x.protocol === 'http:' || x.protocol === 'https:' ? x.href : null; } catch { return null; } };
-const timeEl = (parent, prefix, iso) => {
-  const t = pt(iso); if (t == null) return;
-  const e = el('time', null, prefix + rel(t), parent); e.dateTime = new Date(t).toISOString(); e.title = new Date(t).toLocaleString();
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
+const str = v => typeof v === 'string' && v.trim() !== '';
+const safeUrl = u => {
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' && TRUSTED_HOSTS.includes(x.hostname) && !x.username && !x.password && x.port === '' ? x.href : null;
+  } catch { return null; }
 };
-const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby'};
+const timeEl = (parent, prefix, t) => {
+  const e = el('time', null, prefix + rel(t), parent); e.dateTime = new Date(t).toISOString(); e.title = new Date(t).toLocaleString();
+  e.dataset.ts = t; e.dataset.prefix = prefix;
+};
 
-async function loadLive() {
-  loading = true; liveErr = false; render();
+async function fetchJson(url) {
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);
   try {
-    const r = await fetch('live_jobs.json', {cache: 'no-store'});
-    if (!r.ok) throw 0;
-    const d = await r.json();
-    if (!d || !Array.isArray(d.jobs)) throw 0;
-    live = d;
-  } catch { live = null; liveErr = true; }
-  loading = false; retrying = false;
-}
-async function loadDemo() {
-  try {
-    const r = await fetch('jobs.json'); if (!r.ok) throw 0;
-    const d = await r.json(); if (!Array.isArray(d)) throw 0;
-    demo = d;
-  } catch { demoErr = true; }
+    const r = await fetch(url, {cache: 'no-store', signal: ac.signal});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } catch (e) {
+    throw ac.signal.aborted ? new Error('timed out after ' + FETCH_TIMEOUT_MS / 1000 + ' s') : e;
+  } finally { clearTimeout(timer); }
 }
 
-const data = () => tab === 'live' ? (live ? live.jobs : []) : (demo || []);
-const cityOf = j => String(j && j.city || '');
+function cleanLive(j) {
+  if (!j || ![j.id, j.company, j.title, j.city].every(str) || typeof j.apply_url !== 'string' || typeof j.last_verified !== 'string' || typeof j.experience_ambiguous !== 'boolean') return null;
+  const cities = Array.isArray(j.cities) ? [...new Set(j.cities.filter(str))] : [];
+  return {...j, cities: cities.length ? cities : [j.city]};
+}
+function cleanDemo(j) {
+  if (!j || ![j.title, j.company, j.city, j.experience, j.posted_on].every(str) || pt(j.posted_on) == null) return null;
+  return {...j, cities: [j.city]};
+}
+function validate(k, d) {
+  let raw, clean = k === 'live' ? cleanLive : cleanDemo;
+  if (k === 'live') {
+    if (!d || typeof d !== 'object') throw new Error('unexpected file format');
+    if (d.schema !== 2) throw new Error('unsupported data version');
+    if (!Array.isArray(d.jobs)) throw new Error('unexpected file format');
+    if (pt(d.generated_at) == null) throw new Error('missing or invalid generated_at');
+    raw = d.jobs;
+  } else {
+    if (!Array.isArray(d)) throw new Error('unexpected file format');
+    raw = d;
+  }
+  const jobs = [];
+  raw.forEach((j, i) => { const c = clean(j); if (c) jobs.push(c); else console.warn('Skipping malformed ' + k + ' entry #' + i, j); });
+  return {jobs, skipped: raw.length - jobs.length};
+}
 
-function setTab(t, focus) {
-  tab = t;
-  if (focus) $('tab-' + t).focus();
-  const city = $('city').value; // keep filters; rebuild city list from the active tab
-  const cities = [...new Set(data().map(cityOf).filter(Boolean))].sort();
-  $('city').replaceChildren(new Option('All cities', ''));
-  cities.forEach(c => $('city').add(new Option(c, c)));
-  $('city').value = cities.includes(city) ? city : '';
+async function load(k) {
+  const d = DS[k]; d.state = 'loading'; render();
+  try {
+    const raw = await fetchJson(d.file), v = validate(k, raw);
+    Object.assign(d, v, {meta: k === 'live' ? raw : null, state: 'ok', err: ''});
+  } catch (e) { Object.assign(d, {state: 'error', jobs: [], skipped: 0, meta: null, err: e && e.message || 'failed'}); }
+  if (k === tab) buildCities();
   render();
 }
 
+function buildCities() {
+  const sel = $('city'), keep = sel.value;
+  const cities = [...new Set(DS[tab].jobs.flatMap(j => j.cities))].sort();
+  sel.replaceChildren(new Option('All cities', ''));
+  cities.forEach(c => sel.add(new Option(c, c)));
+  sel.value = cities.includes(keep) ? keep : '';
+}
+
+function setTab(t, focusTab) {
+  tab = t; buildCities(); render();
+  if (focusTab) $('tab-' + t).focus();
+}
+
+const liveGen = () => DS.live.state === 'ok' ? pt(DS.live.meta.generated_at) : null;
+const isStale = g => g != null && Date.now() - g > STALE_MS;
+
+function updateHeader() {
+  const u = $('updated'), gen = liveGen(), stale = isStale(gen);
+  u.className = stale ? 'warn' : '';
+  u.textContent = gen == null ? '' : 'Feed updated ' + new Date(gen).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'}) + ' (' + rel(gen) + ')' + (stale ? ' - out of date' : '');
+}
+function updateStale() {
+  const s = $('stale'), gen = liveGen(); s.replaceChildren();
+  if (tab === 'live' && isStale(gen)) el('div', 'banner warn', 'This feed is over ' + Math.floor((Date.now() - gen) / 3600e3) + ' hours old. Some roles may be closed.', s);
+}
+// Periodic refresh touches only text/banners, never the inputs or the list DOM, so focus and filters survive.
+function tick() {
+  updateHeader(); updateStale();
+  for (const t of document.querySelectorAll('time[data-ts]')) t.textContent = t.dataset.prefix + rel(+t.dataset.ts);
+}
+
 function render() {
-  const isLive = tab === 'live';
+  const isLive = tab === 'live', d = DS[tab];
   for (const b of document.querySelectorAll('[role=tab]')) {
     const sel = b.dataset.tab === tab;
     b.setAttribute('aria-selected', sel); b.tabIndex = sel ? 0 : -1;
   }
-  $('tab-live').textContent = 'Live jobs' + (live ? ' (' + live.jobs.length + ')' : '');
+  $('tab-live').textContent = 'Live jobs' + (DS.live.state === 'ok' ? ' (' + DS.live.jobs.length + ')' : '');
   $('panel').setAttribute('aria-labelledby', 'tab-' + tab);
-  $('panel').setAttribute('aria-busy', isLive && loading);
+  $('panel').setAttribute('aria-busy', d.state === 'loading');
+  updateHeader(); updateStale();
 
-  // header time
-  const u = $('updated'); u.className = ''; u.textContent = '';
-  const gen = live && pt(live.generated_at);
-  const stale = gen != null && Date.now() - gen > STALE_MS;
-  if (gen != null) {
-    u.textContent = 'Feed updated ' + new Date(gen).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'}) + ' (' + rel(gen) + ')' + (stale ? ' - out of date' : '');
-    if (stale) u.className = 'warn';
-  }
+  const bn = $('banners'), failed = $('failed'), list = $('list');
+  bn.replaceChildren(); failed.replaceChildren(); list.replaceChildren();
+  if (!isLive) el('div', 'banner info', 'Sample data, not real vacancies. These companies and roles are fictional.', bn);
 
-  // banners
-  const bn = $('banners'); bn.replaceChildren();
-  const failed = $('failed'); failed.replaceChildren();
-  const list = $('list'); list.replaceChildren();
-  const banner = (kind, text) => el('div', 'banner ' + kind, text, bn);
-  if (!isLive) banner('info', 'Sample data, not real vacancies. These companies and roles are fictional.');
-  if (liveErr && (!isLive || !loading)) {
-    const b = banner('err', isLive ? 'Live jobs could not be loaded.' : 'Live jobs could not be loaded. Showing sample data instead.');
-    const rb = el('button', null, retrying ? 'Retrying...' : 'Retry', b); rb.disabled = retrying;
-    rb.onclick = () => { retrying = true; render(); loadLive().then(() => { if (live) setTab('live'); else render(); }); };
+  if (d.state === 'loading') {
+    $('count').textContent = 'Loading ' + d.name.toLowerCase() + '...';
+    for (let i = 0; i < 3; i++) el('div', 'sk', null, list);
+    return;
   }
-  if (isLive && live && stale) {
-    const h = Math.floor((Date.now() - gen) / 3600e3);
-    banner('warn', 'This feed is over ' + h + ' hours old. Some roles may be closed.');
+  if (d.state === 'error') {
+    $('count').textContent = '';
+    const b = el('div', 'banner err', null, bn);
+    el('span', null, d.name + ' could not be loaded (' + d.err + ').' + (isLive ? ' You can try the Demo jobs tab meanwhile.' : ''), b);
+    el('button', null, 'Retry', b).onclick = () => { $('panel').focus(); load(tab); };
+    return;
   }
-  if (isLive && live) {
-    const bad = (Array.isArray(live.sources) ? live.sources : []).filter(s => s && s.status === 'failed');
+  if (d.skipped > 0) el('div', 'banner warn', d.skipped + (d.skipped === 1 ? ' entry' : ' entries') + ' skipped (malformed)', bn);
+  if (isLive) {
+    const bad = (Array.isArray(d.meta.sources) ? d.meta.sources : []).filter(s => s && s.status === 'failed');
     if (bad.length) {
-      const d = el('details', null, null, failed);
-      el('summary', null, bad.length + (bad.length === 1 ? ' company' : ' companies') + ' could not be refreshed', d);
-      const ul = el('ul', null, null, d);
+      const dt = el('details', null, null, failed);
+      el('summary', null, bad.length + (bad.length === 1 ? ' company' : ' companies') + ' could not be refreshed', dt);
+      const ul = el('ul', null, null, dt);
       for (const s of bad) {
         const t = pt(s.last_ok);
-        el('li', null, String(s.company) + ': ' + (t == null ? 'never fetched' : 'showing roles last verified ' + rel(t)), ul);
+        el('li', null, (str(s.company) ? s.company : 'Unknown company') + ': ' + (t == null ? 'never fetched' : 'showing roles last verified ' + rel(t)), ul);
       }
     }
   }
 
-  // list
-  if (isLive && loading) {
-    $('count').textContent = 'Loading live jobs...';
-    for (let i = 0; i < 3; i++) el('div', 'sk', null, list);
-    return;
-  }
-  if (isLive && liveErr) { $('count').textContent = ''; return; }
-  if (!isLive && demoErr) { $('count').textContent = 'Could not load demo jobs.'; return; }
-  if (!isLive && !demo) { $('count').textContent = 'Loading...'; return; }
-
   const q = $('q').value.trim().toLowerCase(), city = $('city').value;
-  const all = data();
-  const rows = all.filter(j => j && (!city || cityOf(j) === city) && (!q || String(j.title || '').toLowerCase().includes(q)));
+  const rows = d.jobs.filter(j => (!city || j.cities.includes(city)) && (!q || j.title.toLowerCase().includes(q)));
   $('count').textContent = rows.length + ' job' + (rows.length === 1 ? '' : 's');
   if (!rows.length) {
     const e = el('div', null, null, list); e.id = 'empty';
     const filtered = q || city;
-    el('p', null, !all.length ? 'No live jobs right now. Check back after the next refresh.' : (isLive ? 'No live jobs match.' : 'No jobs match.'), e);
-    if (filtered) { const b = el('button', null, 'Clear filters', e); b.onclick = () => { $('q').value = ''; $('city').value = ''; render(); }; }
+    el('p', null, isLive ? (filtered ? 'No live fresher roles match your search' : 'No live fresher roles right now, check after the next refresh') : (filtered ? 'No sample jobs match' : 'No sample jobs available'), e);
+    if (filtered) el('button', null, 'Clear filters', e).onclick = () => { $('q').value = ''; $('city').value = ''; render(); $('q').focus(); };
     return;
   }
   for (const j of rows) list.append(isLive ? liveCard(j) : demoCard(j));
@@ -209,40 +261,42 @@ function render() {
 
 function liveCard(j) {
   const c = el('article', 'card');
-  el('div', 't', String(j.title), c);
-  el('div', 'm', String(j.company) + ' · ' + String(j.location || j.city || ''), c);
+  el('div', 't', j.title, c);
+  el('div', 'm', j.company + ' \u00b7 ' + (j.cities.length > 1 ? j.cities.join(', ') : j.city) , c);
   const tags = el('div', 'tags', null, c);
   if (SRC[j.source]) el('span', null, SRC[j.source], tags);
-  if (j.experience) el('span', null, String(j.experience), tags);
-  if (j.posted_at) el('span', null, 'Posted ' + fmtDate(j.posted_at), tags);
-  if (j.experience_ambiguous) { const w = el('span', 'warn', null, tags); el('span', null, '!', w).setAttribute('aria-hidden', 'true'); w.firstChild.style.cssText = 'border:0;padding:0;background:none'; w.append(' Experience not stated - check posting'); }
+  if (str(j.experience)) el('span', null, j.experience, tags);
+  const pa = pt(j.posted_at);
+  if (pa != null) el('span', null, 'Posted ' + fmtDate(pa), tags);
+  if (j.experience_ambiguous) { const w = el('span', 'warn', null, tags); const x = el('span', null, '!', w); x.setAttribute('aria-hidden', 'true'); x.style.cssText = 'border:0;padding:0;background:none'; w.append(' Experience not stated - check posting'); }
   const foot = el('div', 'foot', null, c);
   const left = el('span', null, null, foot);
-  timeEl(left, 'verified ', j.last_verified);
+  const lv = pt(j.last_verified);
+  if (lv != null) timeEl(left, 'verified ', lv);
   const url = safeUrl(j.apply_url);
   if (url) {
     const a = el('a', 'apply', 'Apply', foot);
     a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.setAttribute('aria-label', 'Apply to ' + j.title + ' at ' + j.company);
-  }
+  } else el('span', null, 'Link unavailable', foot);
   return c;
 }
 
 function demoCard(j) {
   const c = el('article', 'card demo');
-  el('div', 't', String(j.title), c);
-  el('div', 'm', String(j.company) + ' · ' + cityOf(j), c);
+  el('div', 't', j.title, c);
+  el('div', 'm', j.company + ' \u00b7 ' + j.city, c);
   const tags = el('div', 'tags', null, c);
   el('span', 'info', 'SAMPLE', tags);
-  el('span', null, String(j.experience), tags);
-  el('span', null, 'Posted ' + fmtDate(j.posted_on), tags);
+  el('span', null, j.experience, tags);
+  el('span', null, 'Posted ' + fmtDate(pt(j.posted_on)), tags);
   return c;
 }
 
-// tab interaction
+// tab interaction: arrows/Home/End move + activate and keep focus on the tab; Enter/Space (click with detail 0) moves focus to the panel
 const tabs = [...document.querySelectorAll('[role=tab]')];
 tabs.forEach((b, i) => {
-  b.onclick = () => setTab(b.dataset.tab);
+  b.onclick = e => { setTab(b.dataset.tab); if (e.detail === 0) $('panel').focus(); };
   b.onkeydown = e => {
     const n = {ArrowRight: (i + 1) % 2, ArrowLeft: (i + 1) % 2, Home: 0, End: 1}[e.key];
     if (n == null) return;
@@ -253,7 +307,8 @@ $('q').addEventListener('input', render);
 $('city').addEventListener('change', render);
 
 render();
-Promise.all([loadLive(), loadDemo()]).then(() => setTab(live ? 'live' : 'demo'));
+load('live'); load('demo');
+setInterval(tick, TICK_MS);
 </script>
 </body>
 </html>
