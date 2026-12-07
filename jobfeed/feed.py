@@ -35,11 +35,13 @@ def dedupe(jobs):
     return out
 
 def fresher_feed(jobs):
-    return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if is_fresher(j)]
+    # Filter BEFORE dedupe: a non-fresher post listed first must not shadow a fresher twin (QA fix).
+    return [dict(j, city=normalize_city(j["city"])) for j in dedupe([j for j in jobs if is_fresher(j)])]
 
 def search(jobs, city=None, role_contains=None, fresher_only=True):
     """Cleaned jobs, newest first. city is alias/case-insensitive; role_contains matches the title."""
-    out = [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if not fresher_only or is_fresher(j)]
+    pool = [j for j in jobs if is_fresher(j)] if fresher_only else jobs  # filter before dedupe (see fresher_feed)
+    out = [dict(j, city=normalize_city(j["city"])) for j in dedupe(pool)]
     if city:
         c = normalize_city(city)
         out = [j for j in out if j["city"] == c]
