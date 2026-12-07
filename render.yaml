@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: job-feed-api
+    runtime: python
+    plan: free
+    startCommand: python -m jobfeed.server
+    healthCheckPath: /jobs
