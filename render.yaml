@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: job-feed-api
+    name: job-feed-starter
     runtime: python
     plan: free
     startCommand: python -m jobfeed.server
