@@ -41,8 +41,9 @@ PREFERRED = re.compile(r"\b(?:preferred|prefer|nice[- ]to[- ]have|good[- ]to[- ]
 MANDATORY = re.compile(r"\b(?:requires?d?|requirements?\s*:|mandatory|must|minimum|min\.?|at least|needs?|needed|essential|compulsory)", re.I)
 NOT_REQUIRED = re.compile(r"\b(?:not|n't|no)\s+(?:\w+\s+){0,2}?(?:required|needed|necessary|mandatory|essential|compulsory)\b", re.I)
 CONTRACT = re.compile(r"\b(?:contract\w*|tenure|duration|period|stipend|probation|notice)\b", re.I)
-# A sentence can hold opposite statements ("3 years not required, but 2 years of experience required"): each clause is judged alone.
-CLAUSE = re.compile(r",?\s+(?:but|however|although|though|whereas|while|yet)\b\s*|,\s*(?=\d)", re.I)
+# Connectors that separate two experience statements in one sentence; each years expression takes its modifier
+# (required / preferred / not required) only from its OWN span, i.e. the text between the nearest connectors around it.
+CONNECTOR = re.compile(r"\s*(?:[;,]|\b(?:and|but|however|though|although|while|whereas|yet)\b)\s*", re.I)
 EXPWORD = re.compile(r"\b(?:experience|exposure|background|working|work|industry|professional|hands[- ]on|track record)\b", re.I)
 # qualification requirements worth preserving on the card ("Qualified CA", "MBA", ...); CA is case-sensitive (not "ca")
 QUAL = re.compile(r"\b(?:(?:newly |recently )?qualified (?:(?-i:CA)|chartered accountants?|CMA|(?-i:CS)|company secretary)|(?-i:CA)[- ]qualified|"
@@ -88,9 +89,9 @@ REQ = re.compile(r"\b(?:requires?d?|requirements?|must|should|needs?|needed|mini
 class _Req:
     """One years/months phrase in a requirement sentence, in years (lo..hi). mandatory = the sentence says
     required/must/minimum/at least and does not negate it."""
-    def __init__(self, m, mandatory):
+    def __init__(self, m, mandatory, unclear=False):
         unit = 1 / 12 if m.group(3).lower().startswith("m") else 1
-        self.text, self.mandatory = m.group(0), mandatory
+        self.text, self.mandatory, self.unclear = m.group(0), mandatory, unclear
         self.lo = float(m.group(1)) * unit
         self.hi = float(m.group(2) or m.group(1)) * unit
         self.plus = "+" in m.group(0)
@@ -100,23 +101,40 @@ class _Req:
     zero = property(lambda r: r.lo < 1)                     # 0..<1 year (0-2 yrs, 6 months): fresher-compatible
 
 
+def _span(sent, ms, i):
+    """Text that modifies the i-th years expression: from the nearest connector before it (not before the previous
+    expression) to the nearest connector after it (not past the next expression)."""
+    m = ms[i]
+    lo = ms[i - 1].end() if i else 0
+    hi = ms[i + 1].start() if i + 1 < len(ms) else len(sent)
+    before = [c for c in CONNECTOR.finditer(sent, lo, m.start()) if c.end() <= m.start()]
+    after = next((c for c in CONNECTOR.finditer(sent, m.end(), hi)), None)
+    return sent[before[-1].end() if before else lo: after.start() if after else hi]
+
+
 def _year_reqs(desc):
-    """All years/months phrases that state a REQUIREMENT -> [_Req].
-    Skipped: company age / team statistics (ORG without requirement words), clauses that only say 'preferred / nice
-    to have / a plus', and clauses that NEGATE the requirement ('3 years of experience is not required'). Clauses are
-    judged separately: '3 years not required, but 2 years of experience required' -> a mandatory 2 years."""
+    """All years/months phrases that state a requirement -> [_Req], each judged by its OWN modifier span:
+    negated ('3 years not required') and preferred-only ('3 years preferred') expressions are dropped; the rest are
+    mandatory (required/must/minimum/at least) or merely stated. A span that is both negated and mandatory
+    ('minimum 3 years ... is not required') is unclear: the expression is kept with unclear=True and the classifier
+    never confirms a fresher on that evidence. Company age / team statistics (ORG without requirement words) are skipped."""
     out = []
     for sent in SENTENCE.split(desc):
         if ORG.search(sent) and not REQ.search(sent):
             continue
-        for clause in CLAUSE.split(sent):
-            if NOT_REQUIRED.search(clause) or (PREFERRED.search(clause) and not MANDATORY.search(clause)):
+        ms = list(YEARS.finditer(sent))
+        for i, y in enumerate(ms):
+            span = _span(sent, ms, i)
+            neg = NOT_REQUIRED.search(span)
+            mand = MANDATORY.search(NOT_REQUIRED.sub(" ", span))
+            if neg and not mand:
                 continue
-            for y in YEARS.finditer(clause):
-                # "6 months contractual" is a contract length, not experience: months count only in an experience sentence
-                if y.group(3).lower().startswith("m") and (not EXPWORD.search(sent) or CONTRACT.search(sent)):
-                    continue
-                out.append(_Req(y, bool(MANDATORY.search(clause))))
+            if not neg and PREFERRED.search(span) and not mand:
+                continue
+            # "6 months contractual" is a contract length, not experience: months count only in an experience sentence
+            if y.group(3).lower().startswith("m") and (not EXPWORD.search(sent) or CONTRACT.search(sent)):
+                continue
+            out.append(_Req(y, bool(mand), unclear=bool(neg and mand)))
     return out
 
 
@@ -139,7 +157,16 @@ def classify(title, desc):
         return "closed", None
     if NEGATED.search(title) or NEGATED.search(desc) or NEGATED2.search(title) or NEGATED2.search(desc):
         return "negated", None
-    reqs = _year_reqs(desc)
+    allreqs = _year_reqs(desc)
+    reqs = [r for r in allreqs if not r.unclear]
+    kind, label = _decide(title, desc, reqs)
+    unclear = next((r for r in allreqs if r.unclear), None)
+    if unclear and kind == "fresher":  # conflicting wording that cannot be resolved: flag, never confirm
+        return "ambiguous", f"{unclear.text}: conflicting experience wording"
+    return kind, label
+
+
+def _decide(title, desc, reqs):
     m = TITLE_FRESHER.search(title)
     if m:
         # A MANDATORY experience requirement beats an internship/entry-level title ("Data Intern ... 3 years required").

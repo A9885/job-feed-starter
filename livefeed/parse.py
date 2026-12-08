@@ -13,6 +13,7 @@ import html, re
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from jobfeed.feed import normalize_city
+from livefeed.classify import CLOSED
 from livefeed.hosts import TRUSTED_HOSTS
 
 CITIES = ("bengaluru|bangalore|mumbai|pune|hyderabad|gurugram|gurgaon|new delhi|delhi|noida|chennai|"
@@ -214,19 +215,36 @@ def _add(res, job):
         res.skipped += 1
 
 
+def _safe(f, *a):
+    try:
+        return bool(f(*a))
+    except Exception:
+        return False
+
+
+def _text_closed(j, title_key, keys):
+    """Stage A text evidence: title/description says filled/closed/expired. Best-effort over whatever strings exist (a
+    malformed field is skipped, never fatal); independent of URL, location and every other publication field."""
+    parts = [j.get(title_key)]
+    for k in keys:
+        v = j.get(k)
+        for x in (v if isinstance(v, list) else [v]):
+            parts += [x.get("text"), x.get("content")] if isinstance(x, dict) else [x]
+    return any(isinstance(p, str) and _safe(lambda p=p: CLOSED.search(re.sub(r"\s+", " ", to_paragraphs(p)))) for p in parts)
+
+
 def _each(items, res, evidence, valid, one):
-    """Per record: (1) record explicit closure evidence FIRST (needs only an id), (2) validate, (3) parse, each guarded so
-    any exception (malformed nested field, wrong type) counts that record as bad and moves on."""
+    """Two stages per record.
+    Stage A (identity + lifecycle): needs only the provider requisition id. Records authoritative closure (unlisted / past
+    deadline / filled-or-closed text) regardless of Apply URL, location, title or any other publication field, and a closed
+    record is NOT counted as malformed (its status is known).
+    Stage B (publication): validate required fields, then parse location/URL/eligibility; any exception (malformed nested
+    field, wrong type) counts that record as bad (incomplete response) and moves on."""
     for j in items:
-        closed = False
-        try:
-            closed = bool(evidence(j))
-            if closed:
-                res.closed += 1
-                res.closed_ids.add(str(j["id"]))
-        except Exception:
-            pass
+        closed = _has_id(j) and _safe(evidence, j)
         if closed:
+            res.closed += 1
+            res.closed_ids.add(str(j["id"]))
             continue
         try:
             if not valid(j):
@@ -257,7 +275,7 @@ def parse_greenhouse(data):
             _add(res, _job(j["id"], j["title"], cities, location, j["absolute_url"],
                            j.get("first_published") or j.get("updated_at"), to_paragraphs(j.get("content"))))
 
-    _each(items, res, lambda j: _has_id(j) and _deadline_passed(j.get("application_deadline")),
+    _each(items, res, lambda j: _safe(lambda: _deadline_passed(j.get("application_deadline"))) or _text_closed(j, "title", ("content",)),
           lambda j: _valid(j, "id", "title", "absolute_url"), one)
     return _finish(res), next((n for n in name if n), None)
 
@@ -288,7 +306,8 @@ def parse_lever(data):
             + [j.get("additionalPlain") or ""] if x)
         _add(res, _job(j["id"], j["text"], cities, location, j.get("hostedUrl") or j.get("applyUrl"), j.get("createdAt"), desc))
 
-    _each(items, res, lambda j: False, lambda j: _valid(j, "id", "text", "hostedUrl", "applyUrl"), one)
+    _each(items, res, lambda j: _text_closed(j, "text", ("descriptionPlain", "lists", "additionalPlain")),
+          lambda j: _valid(j, "id", "text", "hostedUrl", "applyUrl"), one)
     return _finish(res), None
 
 
@@ -313,7 +332,7 @@ def parse_ashby(data):
             _add(res, _job(j["id"], j["title"], cities, location, j.get("jobUrl") or j.get("applyUrl"),
                            j.get("publishedAt"), to_paragraphs(j.get("descriptionPlain") or j.get("descriptionHtml"))))
 
-    _each(items, res, lambda j: _has_id(j) and j.get("isListed") is False,
+    _each(items, res, lambda j: j.get("isListed") is False or _text_closed(j, "title", ("descriptionPlain", "descriptionHtml")),
           lambda j: _valid(j, "id", "title", "jobUrl", "applyUrl"), one)
     return _finish(res), None
 
