@@ -97,8 +97,8 @@ class _Req:
         self.plus = "+" in m.group(0)
 
     hard = property(lambda r: r.lo >= 2 or r.hi >= 5)       # 2+ years, or a range topping out at 5+
-    one = property(lambda r: 1 <= r.lo < 2)                 # 1 to <2 years: not clearly entry level
-    zero = property(lambda r: r.lo < 1)                     # 0..<1 year (0-2 yrs, 6 months): fresher-compatible
+    one = property(lambda r: 0 < r.lo < 2)                  # any stated minimum above zero and below 2 years ("6 months", "1+ year"): not a confirmed fresher
+    zero = property(lambda r: r.lo == 0)                    # a stated minimum of exactly zero ("0-2 years"): fresher-compatible
 
 
 def _span(sent, ms, i):
@@ -188,6 +188,8 @@ def _decide(title, desc, reqs):
     mand_one = next((r for r in reqs if r.one and r.mandatory), None)
     if mand_one:  # e.g. "Freshers welcome; 18 months of experience required": the requirement overrides the fresher wording
         return "ambiguous", f"{mand_one.text} required (conflicts with fresher wording)"
+    if one:  # strict feed: a stated 1+ year requirement is never confirmed fresher, whatever else the text says
+        return "ambiguous", f"{one.text} (stated, not clearly entry level)"
     zero = next((r for r in reqs if r.zero), None)
     if zero:
         return "fresher", f"{zero.text} (stated)"

@@ -92,7 +92,8 @@ jobs:
         run: |
           set -euo pipefail
           RC=0
-          python -m livefeed --out "$RUNNER_TEMP/out/live_jobs.json" || RC=$?
+          mkdir -p "$RUNNER_TEMP/diag"   # uncertain/excluded records: a private run artifact, never part of the published data
+          python -m livefeed --out "$RUNNER_TEMP/out/live_jobs.json" --diagnostics "$RUNNER_TEMP/diag/diagnostics.json" || RC=$?
           echo "LIVEFEED_RC=$RC" >> "$GITHUB_ENV"
           [ "$RC" -eq 0 ] || [ "$RC" -eq 2 ] || exit 1
       - name: Validate snapshot
@@ -124,6 +125,12 @@ jobs:
           name: snapshot
           path: ${{ runner.temp }}/out/live_jobs.json
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics
+          path: ${{ runner.temp }}/diag/diagnostics.json
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Fail a degraded run (every board was unavailable)
         run: |
           set -euo pipefail

@@ -103,6 +103,8 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
             e.append(f"{w}: country must be 'IN', got {j['country']!r}")
         if not isinstance(j["experience_ambiguous"], bool):
             e.append(f"{w}: experience_ambiguous must be a boolean")
+        elif j["experience_ambiguous"]:
+            e.append(f"{w}: unconfirmed eligibility is never published (experience_ambiguous must be false)")
         for k in ("stale", "details_truncated"):  # optional booleans
             if k in j and not isinstance(j[k], bool):
                 e.append(f"{w}: {k} must be a boolean")

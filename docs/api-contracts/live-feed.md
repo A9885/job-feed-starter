@@ -28,7 +28,7 @@ North star: an Indian fresher opens one page and trusts every listed role is rea
     "location":"Bengaluru-VTP, India",      // raw text from ATS
     "source":"greenhouse|lever|ashby",
     "experience":"Internship",              // human label; never invented
-    "experience_ambiguous":false,           // true => no explicit evidence, shown with a visible flag
+    "experience_ambiguous":false,           // always false: unconfirmed eligibility is never published (validators reject true)
     "apply_url":"https://...",              // official URL from the ATS payload, https only
     "posted_at":"2026-09-14T07:49:28Z|null",
     "first_seen":"...Z","last_verified":"...Z",  // per job; last_verified frozen when its board fails

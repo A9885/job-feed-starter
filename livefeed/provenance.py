@@ -1,11 +1,17 @@
 """Apply-URL verification, one function used by the refresh, the snapshot validator and (mirrored) the frontend.
 https only, no credentials, default port only (none or 443), and the host must be allowed FOR THIS board:
-  lever/ashby: the ATS host, path exactly /<board>/<requisition>
+  lever/ashby: the ATS host, path /<board>/<requisition> (board slug case-insensitive)
   greenhouse : an ATS host with path exactly /<board>/jobs/<requisition>, OR the employer career host bound to this
                board (hosts.EMPLOYER_HOSTS) carrying every gh_jid=<requisition>."""
 import re
 from urllib.parse import parse_qs, urlsplit
 from livefeed.hosts import ATS_HOSTS, EMPLOYER_HOSTS
+
+
+def _path_is(path, board, native_id, mid=""):
+    """/<board>[/jobs]/<requisition>: the board slug is case-insensitive (Ashby serves '/Tekion/' for board 'tekion'), the requisition exact."""
+    pre = f"/{board}/{mid}"
+    return path[:len(pre)].lower() == pre.lower() and path[len(pre):] == native_id
 
 
 def apply_url_ok(ats, board, native_id, url):
@@ -19,10 +25,10 @@ def apply_url_ok(ats, board, native_id, url):
         if u.scheme != "https" or u.username or u.password or u.port not in (None, 443) or not host:
             return False
         if ats in ("lever", "ashby"):
-            return host in ATS_HOSTS[ats] and path == f"/{board}/{native_id}"
+            return host in ATS_HOSTS[ats] and _path_is(path, board, native_id)
         if ats == "greenhouse":
             if host in ATS_HOSTS["greenhouse"]:
-                return path == f"/{board}/jobs/{native_id}"
+                return _path_is(path, board, native_id, "jobs/")
             ids = parse_qs(u.query, keep_blank_values=True).get("gh_jid", [])  # blanks kept: "?gh_jid=42&gh_jid=" is ambiguous
             return host in EMPLOYER_HOSTS.get(board, ()) and bool(ids) and all(i == native_id for i in ids)
     except ValueError:

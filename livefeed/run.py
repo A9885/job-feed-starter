@@ -33,7 +33,7 @@ def load_previous(path):
         if d.get("schema") in (1, 2) and isinstance(d.get("jobs"), list) and isinstance(d.get("sources"), list):
             keys = ("id", "company", "title", "city", "source", "apply_url")
             d["jobs"] = [dict(j, cities=j.get("cities") or [j["city"]], country="IN") for j in d["jobs"]
-                         if isinstance(j, dict) and all(isinstance(j.get(k), str) for k in keys)]
+                         if isinstance(j, dict) and all(isinstance(j.get(k), str) for k in keys) and not j.get("experience_ambiguous")]
             return d
     except (OSError, ValueError, AttributeError):
         pass
@@ -54,7 +54,7 @@ def write_atomic(path, obj):
         raise
 
 
-def build(companies, previous, now, fetch=fetch_json):
+def build(companies, previous, now, fetch=fetch_json, diag=None):
     """-> output dict. If every source failed: the previous snapshot with updated source metadata (not marked fresh), or None
     when there is no valid previous data to preserve."""
     ts = now.strftime(FMT)
@@ -66,7 +66,8 @@ def build(companies, previous, now, fetch=fetch_json):
     jobs, sources = [], []
     stats = {"india_jobs": 0, "excluded_senior_title": 0, "excluded_years": 0, "excluded_no_signal": 0,
              "excluded_closed": 0, "excluded_not_fresher": 0, "excluded_location_conflict": 0, "skipped_malformed": 0,
-             "skipped_provenance": 0, "expired_unverified": 0, "duplicates_merged": 0}
+             "skipped_provenance": 0, "expired_unverified": 0, "duplicates_merged": 0, "excluded_ambiguous": 0}
+    diag = [] if diag is None else diag  # uncertain records: never published; caller may pass a list to collect them
     cutoff = (now - timedelta(days=MAX_UNVERIFIED_DAYS)).strftime(FMT)
     for c, (data, err) in zip(companies, results):
         prefix = f"{c['ats']}:{c['id']}:"
@@ -101,7 +102,11 @@ def build(companies, previous, now, fetch=fetch_json):
                     continue
                 stats["india_jobs"] += 1
                 kind, label = classify(p["title"], p["desc"])
-                if kind in ("fresher", "ambiguous"):
+                if kind == "ambiguous":  # strict feed: unconfirmed eligibility is never published, only kept for diagnostics
+                    stats["excluded_ambiguous"] += 1
+                    diag.append({"id": prefix + p["native_id"], "company": name, "title": p["title"], "city": p["city"],
+                                 "reason": label, "apply_url": p["apply_url"], "seen": ts})
+                elif kind == "fresher":
                     old = prev_jobs.get(prefix + p["native_id"])
                     extra = {k: p[k] for k in ("summary", "details", "details_truncated") if k in p}
                     qual = qualification(p["title"], p["desc"])
@@ -109,7 +114,7 @@ def build(companies, previous, now, fetch=fetch_json):
                         extra["qualification"] = qual
                     new.append({**extra, "id": prefix + p["native_id"], "company": name, "title": p["title"],
                                 "city": p["city"], "cities": p["cities"], "country": "IN", "location": p["location"], "source": c["ats"],
-                                "experience": label, "experience_ambiguous": kind == "ambiguous",
+                                "experience": label, "experience_ambiguous": False,
                                 "apply_url": p["apply_url"], "posted_at": p["posted_at"],
                                 "first_seen": (old or {}).get("first_seen") or ts, "last_verified": ts})
                 else:
@@ -120,7 +125,7 @@ def build(companies, previous, now, fetch=fetch_json):
         if carry:  # not authoritative: previous jobs stay (flagged stale) until they age out
             have = {j["id"] for j in new}
             for j in old_jobs:
-                if j["id"] in have or j["id"] in closed:  # explicitly closed/filled: never restored
+                if j["id"] in have or j["id"] in closed or j.get("experience_ambiguous"):  # closed: never restored; ambiguous: no longer published
                     continue
                 if (j.get("last_verified") or "") < cutoff:
                     stats["expired_unverified"] += 1
@@ -166,14 +171,18 @@ def main(argv=None, now=None, fetch=fetch_json):
     ap = argparse.ArgumentParser(prog="livefeed")
     ap.add_argument("--out", default="docs/live_jobs.json")
     ap.add_argument("--companies", default="livefeed/companies.json")
+    ap.add_argument("--diagnostics", help="write excluded/uncertain records here (keep OUTSIDE docs/: it is not public data)")
     a = ap.parse_args(argv)
     with open(a.companies) as f:
         companies = json.load(f)
-    out = build(companies, load_previous(a.out), now or datetime.now(timezone.utc), fetch)
+    diag = []
+    out = build(companies, load_previous(a.out), now or datetime.now(timezone.utc), fetch, diag)
     if out is None:
         print("all sources failed; output left untouched", file=sys.stderr)
         return 1
     write_atomic(a.out, out)
+    if a.diagnostics:
+        write_atomic(a.diagnostics, {"generated_at": out["generated_at"], "excluded_ambiguous": diag})
     t = out["totals"]
     if t["sources_ok"] == 0:  # exit 2: metadata persisted, data NOT refreshed (workflow publishes it, then fails the run)
         print(f"all sources unavailable: kept {t['jobs']} stale jobs, wrote attempt metadata to {a.out}", file=sys.stderr)
