@@ -23,7 +23,7 @@ def job(n=1, **kw):
 
 def snap(jobs=None, **kw):
     jobs = jobs if jobs is not None else [job(1), job(2)]
-    d = {"schema": 2, "generated_at": iso(NOW), "last_verified": iso(NOW),
+    d = {"schema": 2, "policy": "strict-2", "generated_at": iso(NOW), "last_verified": iso(NOW),
          "sources": [{"company": "X", "ats": "lever", "id": "x", "status": "ok", "count": 2, "listed": 2, "skipped": 0,
                   "error": None, "last_ok": iso(NOW)}],
          "totals": {"jobs": len(jobs), "fresher": len(jobs), "ambiguous": 0, "sources_ok": 1,

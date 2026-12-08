@@ -32,6 +32,16 @@ with a 20-minute grace for young commits so it can never be the thing a deploy w
 cannot publish. The workflow condition is not a security boundary on its own: ALSO set the environment rule below (step c is
 MANDATORY, not optional) so GitHub itself refuses `github-pages` deployments from any other branch.
 
+## Migration to the strict 2.0 policy, and publication paths
+
+| Trigger | refresh job | deploy job |
+|---|---|---|
+| schedule (every 30 min), manual `workflow_dispatch` | always regenerates, validates strictly, force-pushes live-data | deploys that fresh snapshot (age <= 1 h) |
+| push to main | `scripts/snapshot_gate.py` inspects the published live-data snapshot: valid -> nothing to do; missing/legacy/invalid -> regenerate with the strict classifier and publish | deploys the fresh snapshot, or live-data as is when it already validates strictly |
+| any trigger, regeneration fails | job fails (exit 1, or exit 2 when every board is down) | does NOT run: the previous Pages deployment stays online |
+
+A legacy snapshot (no `"policy": "strict-2"`, or ambiguous vacancies) is never relabelled: `load_previous` ignores its jobs, every vacancy must be re-read from its board and re-classified, and the validator refuses the old file at every stage. Diagnostics artifact access: workflow artifacts are readable by anyone with repository-read access (any signed-in GitHub user for a public repository); the file holds aggregate counts only.
+
 ## Refresh time budget (soft deadline, hard step timeout)
 
 `livefeed/fetch.py` has a SOFT deadline of 480 s for the whole fetch: no request or retry starts after it, each socket

@@ -57,6 +57,7 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
   .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   h1,h2,h3{letter-spacing:-.01em}
   h2{margin:0;font-size:var(--fs-lg);line-height:1.3}
+  h1.ph{margin:0;max-width:none;font-size:var(--fs-xl);line-height:1.2;letter-spacing:-.02em}
   [tabindex="-1"]:focus{outline:none}
 
   /* header */
@@ -96,7 +97,7 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
   .hero{padding:32px 0 8px}
   @media(min-width:720px){.hero{padding:56px 0 16px}}
   h1{margin:0 0 12px;font-size:2rem;line-height:1.15;letter-spacing:-.025em;font-weight:750;max-width:18ch}
-  @media(min-width:720px){h1{font-size:3rem}}
+  @media(min-width:720px){h1{font-size:3rem}h1.ph{font-size:var(--fs-xl)}}
   .lead{margin:0;max-width:60ch;color:var(--mute);font-size:var(--fs-md)}
   .note{margin:8px 0 0;color:var(--mute);font-size:var(--fs-sm);max-width:70ch}
   .search{display:grid;gap:8px;margin:24px 0 0;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
@@ -184,7 +185,8 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
 
   /* banners */
   #banners,#stale,#list,.stack{display:grid;gap:12px}
-  #stale:empty,#banners:empty,#failed:empty{display:none}
+  #stale:empty,#banners:empty,#failed:empty,#upwarn:empty{display:none}
+  #upwarn{margin-top:12px}
   .banner{padding:12px 16px;border-radius:10px;border:1px solid;font-size:var(--fs-sm);display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
   .banner.err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
   .banner.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
@@ -293,6 +295,7 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
 <main id="main" tabindex="-1">
   <div class="wrap">
     <div id="stale" role="status" style="margin-top:16px"></div>
+    <div id="upwarn" role="status"></div>
 
     <!-- HOME -->
     <div id="v-home" data-view="home">
@@ -332,7 +335,7 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
     <!-- JOBS -->
     <div id="v-jobs" data-view="jobs" hidden>
       <section class="section" aria-labelledby="h-jobs">
-        <div class="sh"><h2 id="h-jobs" tabindex="-1">Jobs</h2>
+        <div class="sh"><h1 class="ph" id="h-jobs" tabindex="-1">Jobs</h1>
           <div class="tabs" role="tablist" aria-label="Job source">
             <button role="tab" id="tab-live" aria-controls="jobpanel" data-tab="live">Live jobs</button>
             <button role="tab" id="tab-demo" aria-controls="jobpanel" data-tab="demo">Demo jobs (fictional)</button>
@@ -353,6 +356,7 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
               <div class="field" id="qf"><label class="sr" for="q">Search by job title</label><input id="q" type="search" placeholder="Search job title, e.g. analyst" autocomplete="off"></div>
               <div class="bar"><p id="count" aria-live="polite"></p><button type="button" class="btn" id="fbtn" aria-controls="fpanel" aria-expanded="false">Filters</button></div>
             </div>
+            <h2 class="sr">Vacancies</h2>
             <div id="toast" role="status"></div>
             <div id="banners"></div>
             <div id="failed"></div>
@@ -366,7 +370,8 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
     <!-- SAVED -->
     <div id="v-saved" data-view="saved" hidden>
       <section class="section" aria-labelledby="h-saved">
-        <div class="sh"><h2 id="h-saved" tabindex="-1">Saved jobs</h2><p>Stored only in this browser. No account needed.</p></div>
+        <div class="sh"><h1 class="ph" id="h-saved" tabindex="-1">Saved jobs</h1><p>Stored only in this browser. No account needed.</p></div>
+        <h2 class="sr">Saved vacancies</h2>
         <div class="grid" id="savedlist"></div>
       </section>
     </div>
@@ -374,7 +379,8 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
     <!-- COMPANIES -->
     <div id="v-companies" data-view="companies" hidden>
       <section class="section" aria-labelledby="h-companies">
-        <div class="sh"><h2 id="h-companies" tabindex="-1">Connected companies</h2><p id="co-sum"></p></div>
+        <div class="sh"><h1 class="ph" id="h-companies" tabindex="-1">Connected companies</h1><p id="co-sum"></p></div>
+        <h2 class="sr">Company directory</h2>
         <div class="cgrid" id="colist"></div>
       </section>
     </div>
@@ -445,7 +451,7 @@ const TRUSTED_HOSTS = ["jobs.lever.co", "boards.greenhouse.io", "job-boards.gree
 const ATS_HOSTS = {lever: ["jobs.lever.co"], ashby: ["jobs.ashbyhq.com"], greenhouse: ["boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io"]};
 const EMPLOYER_HOSTS = {databricks: ["databricks.com"], okta: ["www.okta.com"], elastic: ["jobs.elastic.co"], airbnb: ["careers.airbnb.com"], coinbase: ["www.coinbase.com"], datadog: ["careers.datadoghq.com"]};
 const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby'};
-const STALE_DAYS = 7, SKEW_MS = 5 * 60e3;
+const STALE_DAYS = 7, SKEW_MS = 5 * 60e3, POLICY = 'strict-2';
 const pt = s => { if (typeof s !== 'string') return null; const t = Date.parse(s); return isNaN(t) ? null : t; };
 const str = v => typeof v === 'string' && v.trim() !== '';
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
@@ -496,6 +502,7 @@ function validate(k, d, now = Date.now()) {
   if (k === 'live') {
     if (!d || typeof d !== 'object') throw new Error('unexpected file format');
     if (d.schema !== 2) throw new Error('unsupported data version');
+    if (d.policy !== POLICY) throw new Error('legacy snapshot: publication policy ' + String(d.policy) + ' is not ' + POLICY);
     if (!Array.isArray(d.jobs)) throw new Error('unexpected file format');
     if (!isoOk(d.generated_at) || !isoOk(d.last_verified)) throw new Error('missing or invalid generated_at / last_verified');
     if (pt(d.generated_at) - now > SKEW_MS) throw new Error('generated_at is in the future');
@@ -508,6 +515,25 @@ function validate(k, d, now = Date.now()) {
   const sources = k === 'live' && Array.isArray(d.sources) ? d.sources.filter(x => x && ['ok', 'failed', 'incomplete'].includes(x.status)) : [];
   raw.forEach((j, i) => { const c = k === 'live' ? cleanLive(j, now) : cleanDemo(j); if (c) jobs.push(c); else console.warn('Skipping malformed ' + k + ' entry #' + i, j); });
   return {jobs, skipped: raw.length - jobs.length, sources};
+}
+// Atomic candidate check for browser polling: EVERYTHING must hold (policy, metadata, every record, sources, internal counts) or the
+// whole snapshot is rejected; the caller keeps the last-known-good data. A valid snapshot with zero jobs is valid; {jobs:[{}]} is not.
+function validateStrict(d, now = Date.now()) {
+  const v = validate('live', d, now), n = d.jobs.length, bad = m => { throw new Error(m); };
+  if (v.skipped) bad(v.skipped + ' malformed record' + (v.skipped === 1 ? '' : 's'));
+  if (new Set(d.jobs.map(j => j.id)).size !== n) bad('duplicate vacancy ids');
+  if (!Array.isArray(d.sources) || v.sources.length !== d.sources.length) bad('malformed sources');
+  const nn = x => x === undefined || (Number.isInteger(x) && x >= 0);
+  for (const s of d.sources) {
+    if (!str(s.id) || !str(s.company) || !Object.hasOwn(SRC, s.ats) || !['count', 'listed', 'skipped', 'empty_streak'].every(k => nn(s[k])) || !(s.last_ok == null || isoOk(s.last_ok))) bad('malformed source entry');
+  }
+  const t = d.totals, ok = d.sources.filter(s => s.status === 'ok').length, by = {};
+  if (!t || typeof t !== 'object' || Array.isArray(t)) bad('missing totals');
+  for (const j of d.jobs) by[j.source] = (by[j.source] || 0) + 1;
+  const want = {jobs: n, ambiguous: 0, fresher: n, sources_ok: ok, sources_failed: d.sources.length - ok};
+  for (const k of Object.keys(want)) if (t[k] !== want[k]) bad('totals.' + k + ' is ' + t[k] + ' but the data says ' + want[k]);
+  for (const [k, c] of Object.entries(t.by_source || {})) if ((by[k] || 0) !== c) bad('totals.by_source.' + k + ' does not match the data');
+  return v;
 }
 // VALIDATION-END
 let uid = 0;
@@ -587,16 +613,19 @@ async function poll() {
   if (d.state === 'error') return load('live');
   if (d.state !== 'ok') return;
   try {
-    const raw = await fetchJson(d.file + '?t=' + Date.now()), v = validate('live', raw);
-    d.checkFailed = false;
-    if (pt(raw.generated_at) > pt(d.meta.generated_at)) {
+    const raw = await fetchJson(d.file + '?t=' + Date.now()), v = validateStrict(raw);   // 1. fetch  2. validate everything
+    d.checkFailed = false; d.updateWarning = '';
+    if (pt(raw.generated_at) > pt(d.meta.generated_at)) {                               // 3. newer than what is on screen
       const before = d.jobs.length;
-      Object.assign(d, v, {meta: raw});
+      Object.assign(d, v, {meta: raw});                                                  // 4. swap, only now
       buildFilters(); renderAll();
       const t = $('toast'); t.textContent = 'Updated: ' + plural(d.jobs.length, 'vacancy', 'vacancies') + (d.jobs.length !== before ? ' (was ' + before + ')' : '') + '.';
       setTimeout(() => { if (t.textContent.startsWith('Updated')) t.textContent = ''; }, 8000);
     } else updateChrome();
-  } catch (e) { d.checkFailed = true; updateChrome(); }
+  } catch (e) {  // keep the last-known-good data, filters and focus; tell the user
+    d.checkFailed = true; d.updateWarning = 'A newer snapshot was found but rejected (' + (e && e.message || 'invalid') + '). Showing the last verified data.';
+    updateChrome();
+  }
 }
 
 const liveGen = () => DS.live.state === 'ok' ? pt(DS.live.meta.generated_at) : null;
@@ -604,10 +633,13 @@ const isStale = g => g != null && Date.now() - g > STALE_MS;
 const cur = () => DS[src];
 
 // ---- filters
+// A selected value that the refreshed data no longer offers stays in the list as "(0)": the selection is never silently reset,
+// the user sees zero matches and clears it deliberately.
 function fillSelect(sel, first, items, keep) {
   sel.replaceChildren(new Option(first, ''));
   for (const [v, label] of items) sel.add(new Option(label, v));
-  sel.value = items.some(i => i[0] === keep) ? keep : '';
+  if (keep && !items.some(i => i[0] === keep)) sel.add(new Option(keep + ' (0)', keep));
+  sel.value = keep || '';
   return sel.value;
 }
 function countBy(jobs, fn) { const m = new Map(); for (const j of jobs) for (const k of [].concat(fn(j))) m.set(k, (m.get(k) || 0) + 1); return m; }
@@ -636,7 +668,13 @@ function filtered() {
     (!F.co || j.company === F.co) && (!q || j.title.toLowerCase().includes(q))));
 }
 function syncInputs() { $('q').value = F.q; $('hq').value = F.q; $('city').value = F.city; $('hcity').value = F.city; $('cat').value = F.cat; $('co').value = F.co; $('sort').value = F.sort; }
-function clearFilters() { Object.assign(F, {q: '', city: '', cat: '', co: ''}); shown = PAGE; syncInputs(); renderJobs(); $('q').focus(); }
+const drawerOpen = () => $('fpanel').classList.contains('open');
+function clearFilters() {
+  Object.assign(F, {q: '', city: '', cat: '', co: ''}); shown = PAGE; buildFilters(); syncInputs(); renderJobs();
+  // The Clear button becomes disabled once nothing is selected, so focus must move on explicitly: stay inside an open drawer
+  // (first filter), otherwise go to the search box.
+  (drawerOpen() ? $('city') : $('q')).focus();
+}
 function goJobs(patch) { Object.assign(F, patch); shown = PAGE; syncInputs(); if (view === 'jobs') renderJobs(); else location.hash = '#/jobs'; }
 
 // ---- chrome: stats, freshness, stale banner (text only: never rebuilds lists, so focus survives)
@@ -656,6 +694,7 @@ function updateChrome() {
   if (gen != null) $('st-time').title = new Date(gen).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
   $('src-time').textContent = gen == null ? (busy ? 'loading' : 'not available') : new Date(gen).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'}) + ' (' + rel(gen) + ')';
   $('src-note').textContent = d.checkFailed ? 'The last check for newer data failed; showing the data already loaded.' : 'This page checks for a newer snapshot every ' + POLL_MS / 60e3 + ' minutes while it is open.';
+  const uw = $('upwarn'); uw.replaceChildren(); if (d.updateWarning) el('div', 'banner warn', d.updateWarning, uw);
   const s = $('stale'), msg = isStale(gen) ? 'This feed is over ' + Math.floor((Date.now() - gen) / 3600e3) + ' hours old. Some roles may be closed.' : '';
   if (!msg) return s.replaceChildren();
   const b = s.firstChild || el('div', 'banner warn', null, s);
@@ -888,14 +927,18 @@ window.addEventListener('hashchange', route);
 
 // ---- mobile filter drawer (a bottom sheet below 900px; a sticky sidebar above)
 const mq = window.matchMedia('(min-width:900px)');
+// While the drawer is a modal dialog nothing behind it may take focus (search box, tabs, nav, cards): the page chrome and the
+// results column are made inert; the drawer itself is not inside any of them.
+const BACKGROUND = ['header', '.bnav', 'footer', '#stale', '#upwarn', '#jobpanel', '#h-jobs', '#v-jobs .tabs'];
+function setBackgroundInert(on) { for (const sel of BACKGROUND) for (const e of document.querySelectorAll(sel)) e.inert = on; }
 function openFilters() {
   if (mq.matches) return;
-  $('fpanel').classList.add('open'); $('fback').hidden = false; $('fbtn').setAttribute('aria-expanded', 'true');
+  $('fpanel').classList.add('open'); $('fback').hidden = false; $('fbtn').setAttribute('aria-expanded', 'true'); setBackgroundInert(true);
   $('fpanel').setAttribute('role', 'dialog'); $('fpanel').setAttribute('aria-modal', 'true'); $('city').focus();
 }
 function closeFilters(refocus) {
   const p = $('fpanel'), was = p.classList.contains('open');
-  p.classList.remove('open'); $('fback').hidden = true; $('fbtn').setAttribute('aria-expanded', 'false');
+  p.classList.remove('open'); $('fback').hidden = true; $('fbtn').setAttribute('aria-expanded', 'false'); setBackgroundInert(false);
   p.removeAttribute('role'); p.removeAttribute('aria-modal');
   if (was && refocus) $('fbtn').focus();
 }
@@ -912,7 +955,13 @@ mq.addEventListener('change', () => closeFilters(false));
 
 // ---- wiring
 const tabs = [...document.querySelectorAll('[role=tab]')];
-function setSrc(t, focusTab) { src = t; shown = PAGE; buildFilters(); syncInputs(); renderJobs(); if (focusTab) $('tab-' + t).focus(); }
+function setSrc(t, focusTab) {
+  src = t; shown = PAGE;
+  const jobs = cur().jobs;   // a different dataset: drop only the selections that dataset cannot have
+  if (!jobs.some(j => j.cities.includes(F.city))) F.city = '';
+  if (!jobs.some(j => jobCat(j) === F.cat)) F.cat = '';
+  if (!jobs.some(j => j.company === F.co)) F.co = '';
+  buildFilters(); syncInputs(); renderJobs(); if (focusTab) $('tab-' + t).focus(); }
 tabs.forEach((b, i) => {
   b.onclick = () => setSrc(b.dataset.tab);
   b.onkeydown = e => {

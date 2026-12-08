@@ -783,6 +783,81 @@
    "job_set": {
     "experience_ambiguous": true
    }
+  },
+  {
+   "name": "legacy snapshot without the strict-2 policy marker",
+   "valid": false,
+   "top_unset": [
+    "policy"
+   ]
+  },
+  {
+   "name": "wrong policy value",
+   "valid": false,
+   "top_set": {
+    "policy": "legacy-1"
+   }
+  },
+  {
+   "name": "valid empty snapshot (zero vacancies, consistent totals)",
+   "valid": true,
+   "top_set": {
+    "jobs": [],
+    "totals": {
+     "jobs": 0,
+     "fresher": 0,
+     "ambiguous": 0,
+     "sources_ok": 1,
+     "sources_failed": 0,
+     "by_source": {}
+    }
+   }
+  },
+  {
+   "name": "jobs: [{}] must be rejected whole",
+   "valid": false,
+   "top_set": {
+    "jobs": [
+     {}
+    ]
+   }
+  },
+  {
+   "name": "one good and one empty record",
+   "valid": false,
+   "top_set": {
+    "jobs": [
+     "__BASE__",
+     {}
+    ]
+   }
+  },
+  {
+   "name": "totals disagree with jobs",
+   "valid": false,
+   "top_set": {
+    "totals": {
+     "jobs": 5,
+     "fresher": 5,
+     "ambiguous": 0,
+     "sources_ok": 1,
+     "sources_failed": 0,
+     "by_source": {
+      "lever": 5
+     }
+    }
+   }
+  },
+  {
+   "name": "source entry malformed",
+   "valid": false,
+   "top_set": {
+    "sources": [
+     {
+      "status": "ok"
+     }
+    ]
+   }
   }
  ]
 }

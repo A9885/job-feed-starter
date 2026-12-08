@@ -1,8 +1,9 @@
 {
  "schema": 2,
- "generated_at": "2026-12-08T16:44:28Z",
- "last_verified": "2026-12-08T16:44:28Z",
- "last_attempt": "2026-12-08T16:44:28Z",
+ "policy": "strict-2",
+ "generated_at": "2026-12-08T17:15:57Z",
+ "last_verified": "2026-12-08T17:15:57Z",
+ "last_attempt": "2026-12-08T17:15:57Z",
  "sources": [
   {
    "company": "Databricks",
@@ -10,10 +11,10 @@
    "id": "databricks",
    "status": "ok",
    "count": 0,
-   "listed": 826,
+   "listed": 825,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -22,10 +23,10 @@
    "id": "okta",
    "status": "ok",
    "count": 0,
-   "listed": 347,
+   "listed": 345,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -34,10 +35,10 @@
    "id": "gitlab",
    "status": "ok",
    "count": 0,
-   "listed": 230,
+   "listed": 231,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -46,10 +47,10 @@
    "id": "elastic",
    "status": "ok",
    "count": 0,
-   "listed": 363,
+   "listed": 362,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -58,10 +59,10 @@
    "id": "twilio",
    "status": "ok",
    "count": 0,
-   "listed": 100,
+   "listed": 99,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -73,7 +74,7 @@
    "listed": 40,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -85,7 +86,7 @@
    "listed": 25,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -97,7 +98,7 @@
    "listed": 10,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -109,7 +110,7 @@
    "listed": 65,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -121,7 +122,7 @@
    "listed": 191,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -133,7 +134,7 @@
    "listed": 253,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -142,10 +143,10 @@
    "id": "datadog",
    "status": "ok",
    "count": 0,
-   "listed": 393,
+   "listed": 394,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -153,11 +154,11 @@
    "ats": "lever",
    "id": "paytm",
    "status": "ok",
-   "count": 9,
+   "count": 6,
    "listed": 189,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -169,7 +170,7 @@
    "listed": 61,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -181,7 +182,7 @@
    "listed": 10,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -193,7 +194,7 @@
    "listed": 16,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -205,7 +206,7 @@
    "listed": 37,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -217,7 +218,7 @@
    "listed": 48,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -229,7 +230,7 @@
    "listed": 886,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -241,7 +242,7 @@
    "listed": 173,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -253,7 +254,7 @@
    "listed": 81,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -265,7 +266,7 @@
    "listed": 48,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -273,11 +274,11 @@
    "ats": "lever",
    "id": "hevodata",
    "status": "ok",
-   "count": 4,
+   "count": 1,
    "listed": 41,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -289,7 +290,7 @@
    "listed": 515,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -301,7 +302,7 @@
    "listed": 16,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -313,7 +314,7 @@
    "listed": 21,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -325,7 +326,7 @@
    "listed": 58,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -337,7 +338,7 @@
    "listed": 9,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -349,7 +350,7 @@
    "listed": 9,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -361,7 +362,7 @@
    "listed": 19,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -373,7 +374,7 @@
    "listed": 22,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -381,11 +382,11 @@
    "ats": "greenhouse",
    "id": "zscaler",
    "status": "ok",
-   "count": 0,
-   "listed": 359,
+   "count": 1,
+   "listed": 360,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -397,7 +398,7 @@
    "listed": 119,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -409,7 +410,7 @@
    "listed": 539,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -421,7 +422,7 @@
    "listed": 881,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -430,10 +431,10 @@
    "id": "hackerrank",
    "status": "ok",
    "count": 0,
-   "listed": 30,
+   "listed": 31,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -442,10 +443,10 @@
    "id": "snowflake",
    "status": "ok",
    "count": 0,
-   "listed": 396,
+   "listed": 397,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -457,7 +458,7 @@
    "listed": 212,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -469,7 +470,7 @@
    "listed": 36,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -478,10 +479,10 @@
    "id": "elevenlabs",
    "status": "ok",
    "count": 0,
-   "listed": 92,
+   "listed": 93,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -490,10 +491,10 @@
    "id": "anthropic",
    "status": "ok",
    "count": 0,
-   "listed": 681,
+   "listed": 678,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -505,7 +506,7 @@
    "listed": 15,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -517,7 +518,7 @@
    "listed": 34,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -529,7 +530,7 @@
    "listed": 31,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -541,7 +542,7 @@
    "listed": 37,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -550,10 +551,10 @@
    "id": "adyen",
    "status": "ok",
    "count": 0,
-   "listed": 240,
+   "listed": 238,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -565,7 +566,7 @@
    "listed": 49,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -574,10 +575,10 @@
    "id": "figma",
    "status": "ok",
    "count": 0,
-   "listed": 137,
+   "listed": 138,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -589,7 +590,7 @@
    "listed": 159,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   },
   {
@@ -601,27 +602,27 @@
    "listed": 103,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T16:44:28Z",
+   "last_ok": "2026-12-08T17:15:57Z",
    "empty_streak": 0
   }
  ],
  "totals": {
-  "jobs": 22,
-  "fresher": 22,
+  "jobs": 17,
+  "fresher": 17,
   "ambiguous": 0,
   "sources_ok": 50,
   "sources_failed": 0,
   "by_source": {
-   "greenhouse": 5,
-   "lever": 17,
+   "greenhouse": 6,
+   "lever": 11,
    "ashby": 0
   }
  },
  "stats": {
-  "india_jobs": 1140,
-  "excluded_senior_title": 795,
-  "excluded_years": 228,
-  "excluded_no_signal": 72,
+  "india_jobs": 1141,
+  "excluded_senior_title": 796,
+  "excluded_years": 244,
+  "excluded_no_signal": 53,
   "excluded_closed": 1,
   "excluded_not_fresher": 0,
   "excluded_location_conflict": 0,
@@ -629,7 +630,7 @@
   "skipped_provenance": 0,
   "expired_unverified": 0,
   "duplicates_merged": 0,
-  "excluded_ambiguous": 23
+  "excluded_ambiguous": 31
  },
  "jobs": [
   {
@@ -651,7 +652,7 @@
    "apply_url": "https://job-boards.greenhouse.io/sigmoid/jobs/8974090002",
    "posted_at": "2026-12-07T12:04:38Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. As a pioneer of the mobile QR payments revolution, Paytm enables small businesses and consumers through innovative…",
@@ -672,7 +673,7 @@
    "apply_url": "https://jobs.lever.co/paytm/c42f8700-4d2f-4278-9046-328c1a5ae923",
    "posted_at": "2026-12-07T10:15:56Z",
    "first_seen": "2026-12-07T21:59:05Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "About the Team Our Human Resources team operates as a strategic partner to the business, focused on cultivating a high-performance culture where exceptional talent thrives. Our work is fundamentally guided by the DICE…",
@@ -693,7 +694,7 @@
    "apply_url": "https://jobs.lever.co/meesho/4699e2bb-8067-46dd-8be7-e8f94e5b476c",
    "posted_at": "2026-12-02T06:00:36Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "WHO ARE WE? We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy! CloudSEK…",
@@ -714,7 +715,7 @@
    "apply_url": "https://job-boards.greenhouse.io/cloudsek/jobs/6272366004",
    "posted_at": "2026-11-27T11:01:58Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "WHO ARE WE? We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy! CloudSEK…",
@@ -736,7 +737,7 @@
    "apply_url": "https://job-boards.greenhouse.io/cloudsek/jobs/6272361004",
    "posted_at": "2026-11-27T10:48:38Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "About Us: Paytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants and online platforms. The company is on a mission to bring half a…",
@@ -757,7 +758,7 @@
    "apply_url": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e",
    "posted_at": "2026-11-26T12:25:25Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "About Groww: We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial…",
@@ -778,7 +779,7 @@
    "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5049076101",
    "posted_at": "2026-11-26T12:19:15Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "About Zeta Zeta is a Next-Gen Banking Tech company that empowers banks and fintechs to launch banking products for the future. It was founded by Bhavin Turakhia and Ramki Gaddipati in 2015. Our flagship processing…",
@@ -800,29 +801,7 @@
    "apply_url": "https://jobs.lever.co/zeta/331526ff-cb2d-4b93-a812-ff37ebb7edc2",
    "posted_at": "2026-11-26T06:40:13Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
-  },
-  {
-   "summary": "Location: Pune, India. This role is based out of our Baner office. What we are building We are building an AI system that creates data connectors by itself and keeps them working by itself. No engineer should need to…",
-   "details": "Location: Pune, India. This role is based out of our Baner office.\n\nWhat we are building\n\nWe are building an AI system that creates data connectors by itself and keeps them working by itself.\n\nNo engineer should need to manually build every connector. No engineer should need to come back six months later because the source API changed.\n\nWork that traditionally takes weeks or months should take hours. But building a connector is not the hardest part.\n\nThe real question is: Would you trust this system to run by itself, with nobody watching, for months?\n\nThat is the job.\n\nWhat you’ll own as Associate SDE at Hevo:\n\nImplement SaaS connectors for assigned applications, learning application specific nuances like basic auth and data extraction.\n\nAssist in building simple REST API components, focusing on clean implementation and testing.\n\nDebug and optimize code for data pipeline efficiency under mentorship.\n\nContribute to feature breakdown, coding, and documentation for smaller tasks.\n\nApply logical thinking to solve integration issues and improve component quality.\n\nBuild internal tools with AI for business teams to run their functions\n\nWhat you’ll bring to the table:\n\nBasic object-oriented programming skills and familiarity with design principles.\n\nExposure to data pipelines or APIs; eagerness to learn concurrency and performance basics.\n\nFoundational knowledge of REST APIs (e.g., making calls, handling JSON) – no deep expertise needed.\n\nProficiency in Java/TypeScript/Python, good…",
-   "details_truncated": true,
-   "qualification": "B Tech",
-   "id": "lever:hevodata:21fbe701-e71b-4f45-b865-a497a62a6482",
-   "company": "Hevo Data",
-   "title": "Associate SDE- Pune",
-   "city": "Pune",
-   "cities": [
-    "Pune"
-   ],
-   "country": "IN",
-   "location": "Pune, Maharashtra",
-   "source": "lever",
-   "experience": "Entry level (stated in description)",
-   "experience_ambiguous": false,
-   "apply_url": "https://jobs.lever.co/hevodata/21fbe701-e71b-4f45-b865-a497a62a6482",
-   "posted_at": "2026-11-25T12:36:59Z",
-   "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading digital payments and financial services company, serving millions of consumers and merchants across the country. Our Product teams build the experiences that power payments…",
@@ -844,7 +823,7 @@
    "apply_url": "https://jobs.lever.co/paytm/088a2cf3-101d-4ce8-91a7-880551d9cfd1",
    "posted_at": "2026-11-25T07:07:37Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "Role Overview 1. Video Production & Multimedia Content Creation Assist in creating training videos, explainer videos, and basic animated content. Support video editing activities, including trimming, adding transitions…",
@@ -865,71 +844,28 @@
    "apply_url": "https://jobs.lever.co/paytm/c8886602-f1b7-4c08-b181-f4d36b2d0e80",
    "posted_at": "2026-11-24T09:57:00Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
-   "summary": "About Hevo: Hevo is a Series B data infrastructure company with $42M raised. More than 2,000 companies across 40 plus countries use Hevo to move data from more than 150 sources into platforms such as Snowflake and…",
-   "details": "About Hevo:\n\nHevo is a Series B data infrastructure company with $42M raised.\n\nMore than 2,000 companies across 40 plus countries use Hevo to move data from more than 150 sources into platforms such as Snowflake and BigQuery.\n\nOur customers include DoorDash, Shopify, Pinterest, Postman and Icelandair.\n\nOur engineering team is built in India, and so are the decisions.\n\nWe are not the remote engineering office of a US company.\n\nThe people building the product are the people deciding what to build.\n\nWhat we are building:\n\nWe are building an AI system that creates data connectors by itself and keeps them working by itself.\n\nNo engineer should need to manually build every connector. No engineer should need to come back six months later because the source API changed.\n\nWork that traditionally takes weeks or months should take hours. But building a connector is not the hardest part.\n\nThe real question is: Would you trust this system to run by itself, with nobody watching, for months?\n\nThat is the job.\n\nWhat you’ll own as Associate SDE at Hevo:\n\nImplement SaaS connectors for assigned applications, learning application specific nuances like basic auth and data extraction.\n\nAssist in building simple REST API components, focusing on clean implementation and testing.\n\nDebug and optimize code for data pipeline efficiency under mentorship.\n\nContribute to feature breakdown, coding, and documentation for smaller tasks.\n\nApply logical thinking to solve integration issues and improve…",
+   "summary": "Zscaler (NASDAQ: ZS) accelerates digital transformation so customers can be more agile, efficient, resilient, and secure. The Zscaler Zero Trust Exchange platform protects thousands of customers from cyberattacks and…",
+   "details": "Zscaler (NASDAQ: ZS) accelerates digital transformation so customers can be more agile, efficient, resilient, and secure. The Zscaler Zero Trust Exchange platform protects thousands of customers from cyberattacks and data loss by securely connecting users, devices, and applications in any location. Distributed across 200+ public data centers globally and thousands of private sites at the edge, the SASE-based Zero Trust Exchange is the world’s largest in-line cloud security platform.\n\nWe believe the future of work is Human + AI and are building an AI-native enterprise where human potential is amplified by machine intelligence to solve the world’s hardest security challenges. Driven by deep customer obsession, we are committed to the mission, outcome, and to each other. We bring these commitments to life through three core behaviors: ownership and collaboration, trust through outcomes and impact, and a challenge culture with ongoing feedback. Ready to make an impact at the company pioneering security transformation in the AI era? Join us at Zscaler.\n\nRole\n\nWe are looking for a Business Support Analyst (L1) — LMS & AI Specialist to join our team. This is a Bangalore, India (Hybrid) role, reporting to the Manager, Business Applications Support in the IT / Digital Employee Experience department. This position is designed for an entry-level professional eager to eliminate repetitive manual work by building AI agents and automating enterprise workflows. You will deliver first-line…",
    "details_truncated": true,
-   "qualification": "B Tech",
-   "id": "lever:hevodata:4eccaf98-ba19-42ea-b040-e0976d4dadfe",
-   "company": "Hevo Data",
-   "title": "Associate SDE",
+   "id": "greenhouse:zscaler:5261002007",
+   "company": "Zscaler",
+   "title": "Business Support Analyst (LMS Admin)",
    "city": "Bengaluru",
    "cities": [
     "Bengaluru"
    ],
    "country": "IN",
-   "location": "Bangalore, India",
-   "source": "lever",
+   "location": "Bangalore, IND",
+   "source": "greenhouse",
    "experience": "Entry level (stated in description)",
    "experience_ambiguous": false,
-   "apply_url": "https://jobs.lever.co/hevodata/4eccaf98-ba19-42ea-b040-e0976d4dadfe",
-   "posted_at": "2026-11-18T08:50:48Z",
-   "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T16:44:28Z"
-  },
-  {
-   "summary": "Talent Acquisition Intern - Noida Noida, Uttar Pradesh HR – Recruitment / Intern / On-site Location: Noida Duration: 6 months Working days: 5 days work from office About Paytm Group: Paytm is India's leading mobile…",
-   "details": "Talent Acquisition Intern - Noida\n\nNoida, Uttar Pradesh\n\nHR – Recruitment /\n\nIntern /\n\nOn-site\n\nLocation: Noida\n\nDuration: 6 months\n\nWorking days: 5 days work from office\n\nAbout Paytm Group: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the role: A Talent Acquisition (TA) Intern will support the recruitment team in sourcing and screening candidates for technology roles. The role will involve working on real-time tech hiring requirements, coordinating interviews, candidate communication, maintaining recruitment trackers, and supporting hiring drives.\n\nKey Responsibilities:\n\n* Source and screen candidates for Tech roles through LinkedIn, Naukri and other platforms.\n\n* Identify relevant profiles based on technical requirements and job descriptions.\n\n* Conduct initial candidate communication and HR screening calls.\n\n* Coordinate interviews between candidates, recruiters and hiring managers.\n\n* Support tech hiring drives, including weekend drives, as required.\n\n* Maintain recruitment trackers, candidate databases and hiring reports.\n\n* Support job postings, offer documentation and candidate follow-ups.\n\n* Work closely with recruiters and stakeholders to ensure smooth hiring.\n\n*…",
-   "details_truncated": true,
-   "id": "lever:paytm:95eadc2b-27bf-40fe-b6e6-93aaeadd08f7",
-   "company": "Paytm",
-   "title": "Talent Acquisition Intern - IT Recruitment",
-   "city": "Noida",
-   "cities": [
-    "Noida"
-   ],
-   "country": "IN",
-   "location": "Noida, Uttar Pradesh",
-   "source": "lever",
-   "experience": "Internship",
-   "experience_ambiguous": false,
-   "apply_url": "https://jobs.lever.co/paytm/95eadc2b-27bf-40fe-b6e6-93aaeadd08f7",
-   "posted_at": "2026-10-20T06:18:18Z",
-   "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
-  },
-  {
-   "summary": "Location: Noida Duration: 3 months Working days: 5 days work from office About Paytm Group: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments…",
-   "details": "Location: Noida\n\nDuration: 3 months\n\nWorking days: 5 days work from office\n\nAbout Paytm Group: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the role: A Talent Acquisition (TA) Intern will support the recruitment team in sourcing and screening candidates for technology roles. The role will involve working on real-time tech hiring requirements, coordinating interviews, candidate communication, maintaining recruitment trackers, and supporting hiring drives.\n\nKey Responsibilities:\n\n* Source and screen candidates for roles through LinkedIn, Naukri and other platforms.\n\n* Identify relevant profiles based on technical requirements and job descriptions.\n\n* Conduct initial candidate communication and HR screening calls.\n\n* Coordinate interviews between candidates, recruiters and hiring managers.\n\n* Maintain recruitment trackers, candidate databases and hiring reports.\n\n* Support job postings, offer documentation and candidate follow-ups.\n\n* Work closely with recruiters and stakeholders to ensure smooth hiring.\n\n* Assist with employer branding and other TA initiatives.\n\nSkills & Qualifications:\n\n* Strong communication and interpersonal skills.\n\n* Basic understanding of Talent…",
-   "details_truncated": true,
-   "id": "lever:paytm:6d7551f7-34c3-46a2-a4e4-18b29f15338c",
-   "company": "Paytm",
-   "title": "Talent Acquisition Intern",
-   "city": "Noida",
-   "cities": [
-    "Noida"
-   ],
-   "country": "IN",
-   "location": "Noida, Uttar Pradesh",
-   "source": "lever",
-   "experience": "Internship",
-   "experience_ambiguous": false,
-   "apply_url": "https://jobs.lever.co/paytm/6d7551f7-34c3-46a2-a4e4-18b29f15338c",
-   "posted_at": "2026-10-19T05:47:40Z",
-   "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "apply_url": "https://job-boards.greenhouse.io/zscaler/jobs/5261002007",
+   "posted_at": "2026-10-16T15:27:41Z",
+   "first_seen": "2026-12-08T17:11:21Z",
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
@@ -952,7 +888,7 @@
    "apply_url": "https://jobs.lever.co/paytm/426a6834-1397-4e65-94af-69874c790805",
    "posted_at": "2026-10-07T12:58:47Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "About Fam (previously FamPay) Fam is India's first payments app for everyone above 11. FamApp helps make online and offline payments through UPI and FamCard. We are on a mission to raise a new, financially aware…",
@@ -973,29 +909,7 @@
    "apply_url": "https://jobs.lever.co/fampay/bbbbbfd2-1855-4991-82d5-84ef57607c24",
    "posted_at": "2026-09-23T12:29:36Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T16:44:28Z"
-  },
-  {
-   "summary": "What you’ll own as Associate SDE at Hevo: . Implement SaaS connectors for assigned applications, learning application specific nuances like basic auth and data extraction. . Assist in building simple REST API…",
-   "details": "What you’ll own as Associate SDE at Hevo:\n\n. Implement SaaS connectors for assigned applications, learning application specific nuances like basic auth and data extraction.\n\n. Assist in building simple REST API components, focusing on clean implementation and testing.\n\n. Debug and optimize code for data pipeline efficiency under mentorship.\n\n. Contribute to feature breakdown, coding, and documentation for smaller tasks.\n\n. Apply logical thinking to solve integration issues and improve component quality.\n\n.Build internal tools with AI for business teams to run their functions\n\nWhat you’ll bring to the table:\n\n. Basic object-oriented programming skills and familiarity with design principles.\n\n. Exposure to data pipelines or APIs; eagerness to learn concurrency and performance basics.\n\n. Foundational knowledge of REST APIs (e.g., making calls, handling JSON) – no deep expertise needed.\n\n. Proficiency in Java/TypeScript/Python, good problem-solving with data structures and algorithms.\n\n. Strong analytical and logical thinking for real-world challenges.\n\nCandidate Persona:\n\n. Freshers with experience in software development, ideally with internships in integrations or data tools.\n\n. B Tech in Computer Science or equivalent from a reputed college.",
-   "details_truncated": false,
-   "qualification": "B Tech",
-   "id": "lever:hevodata:993a3ed3-3014-432f-b0f4-28d300d58d9a",
-   "company": "Hevo Data",
-   "title": "Associate Software Development Engineer (SDE) Intern",
-   "city": "Bengaluru",
-   "cities": [
-    "Bengaluru"
-   ],
-   "country": "IN",
-   "location": "Bangalore, India",
-   "source": "lever",
-   "experience": "Internship",
-   "experience_ambiguous": false,
-   "apply_url": "https://jobs.lever.co/hevodata/993a3ed3-3014-432f-b0f4-28d300d58d9a",
-   "posted_at": "2026-09-21T08:05:56Z",
-   "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "Location: Noida Duration: 3-6 months Working days: 5 days work from office About Paytm: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution…",
@@ -1016,28 +930,7 @@
    "apply_url": "https://jobs.lever.co/paytm/36f0fe45-a771-4f97-aac1-0a9ca1d73f18",
    "posted_at": "2026-09-09T05:46:39Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
-  },
-  {
-   "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
-   "details": "About Paytm\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the role:\n\nA Talent Acquisition (TA) Intern supports the recruitment team by sourcing and screening candidates, coordinating interviews, and maintaining recruitment trackers. They assist with job postings, initial candidate communication, and documentation like offer letters and onboarding forms. The role also involves helping with employer branding activities and ensuring smooth coordination between candidates and hiring managers.\n\nKey Responsibilities\n\n● Strong communication and interpersonal skills.\n\n● Basic understanding of recruitment and hiring processes.\n\n● Ability to source, screen, and identify relevant candidate profiles.\n\n● Good candidate and stakeholder coordination skills.\n\n● Proficiency in MS Excel, Google Sheets, and Microsoft Office.\n\n● Strong organizational and time-management skills.\n\n● High attention to detail and accuracy in maintaining recruitment documentation.\n\n● Ability to maintain recruitment trackers and reports.\n\n● Strong professional email writing and verbal communication skills.\n\n● Ability to work in a fast-paced environment and manage multiple priorities.\n\n● Positive attitude, willingness…",
-   "details_truncated": true,
-   "id": "lever:paytm:88e8b698-8f03-4e09-9581-168f831fb3af",
-   "company": "Paytm",
-   "title": "Talent Acquisition Intern - Bangalore",
-   "city": "Bengaluru",
-   "cities": [
-    "Bengaluru"
-   ],
-   "country": "IN",
-   "location": "Bangalore, Karnataka",
-   "source": "lever",
-   "experience": "Internship",
-   "experience_ambiguous": false,
-   "apply_url": "https://jobs.lever.co/paytm/88e8b698-8f03-4e09-9581-168f831fb3af",
-   "posted_at": "2026-09-08T11:48:10Z",
-   "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "What you’ll own as SDE I at Hevo: . Implement SaaS connectors for assigned applications, learning application specific nuances like basic auth and data extraction. . Assist in building simple REST API components…",
@@ -1059,7 +952,7 @@
    "apply_url": "https://jobs.lever.co/hevodata/6cbbe304-e065-4711-bf3e-756795d2bc2a",
    "posted_at": "2026-07-27T06:58:22Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "WHO ARE WE? We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy! CloudSEK…",
@@ -1080,7 +973,7 @@
    "apply_url": "https://job-boards.greenhouse.io/cloudsek/jobs/6115382004",
    "posted_at": "2026-07-14T13:46:45Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   },
   {
    "summary": "About the Team The BizFin team at Meesho is a close-knit and high-performing team comprising professionals from Big 4 consulting firms, FMCG companies, and leading investment firms. The team includes Chartered…",
@@ -1102,7 +995,7 @@
    "apply_url": "https://jobs.lever.co/meesho/22c4a7a0-43be-439e-9473-2f8074b3e8d5",
    "posted_at": "2026-05-21T13:58:00Z",
    "first_seen": "2026-12-08T14:21:12Z",
-   "last_verified": "2026-12-08T16:44:28Z"
+   "last_verified": "2026-12-08T17:15:57Z"
   }
  ]
 }

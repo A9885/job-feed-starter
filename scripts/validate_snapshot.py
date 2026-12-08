@@ -15,6 +15,7 @@ except ImportError:  # fallback until livefeed/dedupe.py exists
         p = urlsplit(u)
         return urlunsplit((p.scheme.lower(), p.netloc.lower(), p.path.rstrip("/"), "", ""))
 
+POLICY = "strict-2"      # versioned publication policy: confirmed fresher-only (livefeed.run.POLICY mirrors this)
 STALE_DAYS = 7          # a vacancy not re-verified this long is no longer eligible for publication (frontend mirrors)
 TOP = ("schema", "generated_at", "last_verified", "sources", "totals", "stats", "jobs")
 JOB = ("id", "company", "title", "city", "cities", "country", "location", "source",
@@ -51,6 +52,8 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
         return ["top level is not an object"]
     if d.get("schema") != 2:
         return [f"schema is {d.get('schema')!r}, expected 2"]
+    if d.get("policy") != POLICY:
+        return [f"legacy snapshot: publication policy {d.get('policy')!r} is not {POLICY!r} (regenerate it with the strict classifier)"]
     e += [f"missing top-level key {k!r}" for k in TOP if k not in d]
     if e:
         return e

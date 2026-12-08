@@ -37,7 +37,7 @@ def test_contract_shape_and_dedupe_and_sort():
     acme = lever(("a1", "Data Intern", "Bangalore", ""), ("a2", "data intern", "Bengaluru", ""),
                  ("a3", "Eng", "Pune", "nothing"), ("a4", "Ops Associate", "Delhi", ""))
     out = build(CO, PREV, T1, fetcher(acme, ashby(("b1", "Platform Intern"))))
-    assert set(out) == {"schema", "generated_at", "last_verified", "last_attempt", "sources", "totals", "stats", "jobs"}
+    assert set(out) == {"schema", "policy", "generated_at", "last_verified", "last_attempt", "sources", "totals", "stats", "jobs"}
     assert out["generated_at"] == "2026-12-08T10:00:00Z"
     for j in out["jobs"]:
         assert set(j) == KEYS and j["apply_url"].startswith("https://")

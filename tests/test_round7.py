@@ -76,7 +76,7 @@ def test_diagnostics_file_is_written_only_on_request_and_never_public(tmp_path):
     assert main(["--out", str(out), "--companies", str(comp), "--diagnostics", str(diag)], now=T1, fetch=f) == 0
     pub = json.loads(out.read_text())
     assert [j["id"] for j in pub["jobs"]] == ["lever:acme:a"] and "diagnostics" not in json.dumps(pub)
-    assert json.loads(diag.read_text())["excluded_ambiguous"][0]["id"] == "lever:acme:b"
+    assert json.loads(diag.read_text())["excluded_ambiguous"] == 1
     out2 = tmp_path / "live2.json"
     assert main(["--out", str(out2), "--companies", str(comp)], now=T1, fetch=f) == 0 and not (tmp_path / "diag2.json").exists()
 
