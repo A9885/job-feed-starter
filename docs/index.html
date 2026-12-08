@@ -252,7 +252,7 @@ function render() {
   }
 
   const q = $('q').value.trim().toLowerCase(), city = $('city').value;
-  const rows = d.jobs.filter(j => (!city || j.cities.includes(city)) && (!q || j.title.toLowerCase().includes(q) || (isLive && (j.company.toLowerCase().includes(q) || (j.summary || '').toLowerCase().includes(q)))));
+  const rows = d.jobs.filter(j => (!city || j.cities.includes(city)) && (!q || j.title.toLowerCase().includes(q)));
   $('count').textContent = rows.length + ' job' + (rows.length === 1 ? '' : 's');
   if (!rows.length) {
     const e = el('div', null, null, list); e.id = 'empty';
