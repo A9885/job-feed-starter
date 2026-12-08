@@ -12,7 +12,7 @@ PATTERNS = {
     "ashby": re.compile(r"jobs\.ashbyhq\.com/([A-Za-z0-9_.%-]+)", re.I),
     "smartrecruiters": re.compile(r"(?:jobs|careers)\.smartrecruiters\.com/([A-Za-z0-9_-]+)", re.I),
 }
-SKIP = {"embed", "jobs", "api", "v1", "boards", "static", "assets"}
+SKIP = {"embed", "jobs", "api", "v1", "boards", "static", "assets", "my-applications", "jobs-api"}
 PATHS = ("/careers", "/careers/", "/jobs", "/about/careers", "")
 
 
