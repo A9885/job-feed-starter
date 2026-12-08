@@ -15,7 +15,7 @@ def test_cities_cover_every_state_and_ut():
 @pytest.mark.parametrize("text,city,state", [
     ("Bangalore, India", "Bengaluru", "Karnataka"), ("Gurgaon", "Gurugram", "Haryana"), ("Bombay", "Mumbai", "Maharashtra"),
     ("Trivandrum, Kerala", "Thiruvananthapuram", "Kerala"), ("Vizag", "Visakhapatnam", "Andhra Pradesh"),
-    ("Mohali, Punjab", "Chandigarh", "Chandigarh"), ("Guwahati, Assam, India", "Guwahati", "Assam"),
+    ("Mohali, Punjab", "Mohali", "Punjab"), ("Panchkula", "Panchkula", "Haryana"), ("Guwahati, Assam, India", "Guwahati", "Assam"),
     ("Pondicherry", "Puducherry", "Puducherry"), ("Hosur, Tamil Nadu", "Hosur", "Tamil Nadu"),
 ])
 def test_aliases_resolve_to_canonical_city_and_state(text, city, state):

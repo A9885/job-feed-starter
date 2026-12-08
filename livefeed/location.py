@@ -23,10 +23,11 @@ STATE_ALIASES = {k: v for k, v in STATE_ALIASES.items() if v}
 _CITIES = {
     "Bengaluru": ("Karnataka", ["bangalore", "bengaluru urban", "bangalore urban"]), "Mysuru": ("Karnataka", ["mysore"]),
     "Mangaluru": ("Karnataka", ["mangalore"]), "Hubballi": ("Karnataka", ["hubli", "hubli-dharwad", "dharwad"]), "Belagavi": ("Karnataka", ["belgaum"]),
-    "Mumbai": ("Maharashtra", ["bombay", "navi mumbai", "thane"]), "Pune": ("Maharashtra", ["poona", "pimpri-chinchwad", "pimpri chinchwad"]),
+    "Mumbai": ("Maharashtra", ["bombay"]), "Navi Mumbai": ("Maharashtra", []), "Thane": ("Maharashtra", []),
+    "Pune": ("Maharashtra", ["poona"]), "Pimpri-Chinchwad": ("Maharashtra", ["pimpri chinchwad"]),
     "Nagpur": ("Maharashtra", []), "Nashik": ("Maharashtra", ["nasik"]), "Aurangabad": ("Maharashtra", ["chhatrapati sambhajinagar"]),
     "Kolhapur": ("Maharashtra", []), "Solapur": ("Maharashtra", []),
-    "Hyderabad": ("Telangana", ["secunderabad", "cyberabad"]), "Warangal": ("Telangana", []),
+    "Hyderabad": ("Telangana", ["cyberabad"]), "Secunderabad": ("Telangana", []), "Warangal": ("Telangana", []),
     "Chennai": ("Tamil Nadu", ["madras"]), "Coimbatore": ("Tamil Nadu", ["kovai"]), "Madurai": ("Tamil Nadu", []),
     "Tiruchirappalli": ("Tamil Nadu", ["trichy", "tiruchirapalli"]), "Salem": ("Tamil Nadu", []), "Hosur": ("Tamil Nadu", []),
     "Kochi": ("Kerala", ["cochin", "ernakulam"]), "Thiruvananthapuram": ("Kerala", ["trivandrum"]), "Kozhikode": ("Kerala", ["calicut"]),
@@ -34,10 +35,10 @@ _CITIES = {
     "Visakhapatnam": ("Andhra Pradesh", ["vizag", "vishakhapatnam"]), "Vijayawada": ("Andhra Pradesh", []), "Guntur": ("Andhra Pradesh", []),
     "Tirupati": ("Andhra Pradesh", []), "Amaravati": ("Andhra Pradesh", []),
     "Gurugram": ("Haryana", ["gurgaon"]), "Faridabad": ("Haryana", []), "Panipat": ("Haryana", []), "Ambala": ("Haryana", []),
-    "Noida": ("Uttar Pradesh", ["greater noida"]), "Ghaziabad": ("Uttar Pradesh", []), "Lucknow": ("Uttar Pradesh", []),
+    "Noida": ("Uttar Pradesh", []), "Greater Noida": ("Uttar Pradesh", []), "Ghaziabad": ("Uttar Pradesh", []), "Lucknow": ("Uttar Pradesh", []),
     "Kanpur": ("Uttar Pradesh", []), "Agra": ("Uttar Pradesh", []), "Varanasi": ("Uttar Pradesh", ["banaras", "benares"]),
     "Prayagraj": ("Uttar Pradesh", ["allahabad"]), "Meerut": ("Uttar Pradesh", []), "Bareilly": ("Uttar Pradesh", []),
-    "Delhi": ("Delhi", ["new delhi", "delhi ncr", "ncr", "nct of delhi"]),
+    "Delhi": ("Delhi", ["delhi ncr", "ncr", "nct of delhi"]), "New Delhi": ("Delhi", []),
     "Ahmedabad": ("Gujarat", []), "Surat": ("Gujarat", []), "Vadodara": ("Gujarat", ["baroda"]), "Rajkot": ("Gujarat", []),
     "Gandhinagar": ("Gujarat", ["gift city"]),
     "Jaipur": ("Rajasthan", []), "Jodhpur": ("Rajasthan", []), "Udaipur": ("Rajasthan", []), "Kota": ("Rajasthan", []),
@@ -52,7 +53,7 @@ _CITIES = {
     "Agartala": ("Tripura", []), "Gangtok": ("Sikkim", []), "Itanagar": ("Arunachal Pradesh", []),
     "Dehradun": ("Uttarakhand", []), "Haridwar": ("Uttarakhand", []), "Haldwani": ("Uttarakhand", []),
     "Shimla": ("Himachal Pradesh", []), "Solan": ("Himachal Pradesh", []), "Baddi": ("Himachal Pradesh", []),
-    "Chandigarh": ("Chandigarh", ["mohali", "sahibzada ajit singh nagar", "panchkula"]),
+    "Chandigarh": ("Chandigarh", []), "Mohali": ("Punjab", ["sahibzada ajit singh nagar", "sas nagar"]), "Panchkula": ("Haryana", []),
     "Ludhiana": ("Punjab", []), "Amritsar": ("Punjab", []), "Jalandhar": ("Punjab", []), "Patiala": ("Punjab", []),
     "Srinagar": ("Jammu and Kashmir", []), "Jammu": ("Jammu and Kashmir", []), "Leh": ("Ladakh", []),
     "Panaji": ("Goa", ["panjim", "goa"]), "Margao": ("Goa", ["madgaon"]),
@@ -67,7 +68,7 @@ for _c, (_s, _al) in _CITIES.items():
     for _a in _al:
         CITY_ALIASES.setdefault(_a, _c)  # first canonical wins: 'new delhi' -> Delhi, 'goa' -> Panaji only if no state match first
 CITY_ALIASES["goa"] = "Panaji"
-for _k in ("delhi ncr", "ncr", "nct of delhi", "new delhi"):
+for _k in ("delhi ncr", "ncr", "nct of delhi"):
     CITY_ALIASES[_k] = "Delhi"
 
 _COUNTRIES = ("pakistan|united states|usa|u\\.s\\.a?|united kingdom|england|scotland|wales|canada|germany|france|singapore|australia|ireland|"

@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 from jobfeed.feed import normalize_city
 from livefeed.classify import CLOSED
+from livefeed import location as _loc
 from livefeed.hosts import TRUSTED_HOSTS
 
 CITIES = ("bengaluru|bangalore|mumbai|pune|hyderabad|gurugram|gurgaon|new delhi|delhi|noida|chennai|"
@@ -22,6 +23,10 @@ CITIES = ("bengaluru|bangalore|mumbai|pune|hyderabad|gurugram|gurgaon|new delhi|
           "rajkot|bhopal|patna|ranchi|raipur|guwahati|dehradun|mangaluru|mangalore|madurai|tiruchirappalli|trichy|"
           "kozhikode|mohali|panchkula|faridabad|ghaziabad|greater noida|kanpur|agra|varanasi|amritsar|ludhiana|jodhpur|"
           "udaipur|vijayawada|trivandrum|goa|panaji")
+# Nationwide: every city/alias in livefeed.location joins the legacy list. "Salem" stays out: bare it is far more often Salem, USA.
+_NEW = sorted({re.escape(a) for a in _loc.CITY_ALIASES if a not in ("salem", "ncr", "delhi ncr", "nct of delhi")} - set(CITIES.split("|")), key=len, reverse=True)
+CITIES = CITIES + "|" + "|".join(_NEW)
+STATE_RE = re.compile(r"(?<![\w-])(" + "|".join(sorted((re.escape(k) for k in _loc.STATE_ALIASES if k not in ("delhi", "goa")), key=len, reverse=True)) + r")(?![\w-])", re.I)
 INDIA_RE = re.compile(rf"\b(india|{CITIES})\b", re.I)
 CITY_RE = re.compile(rf"\b({CITIES})\b", re.I)
 WORD_INDIA = re.compile(r"\bindia\b", re.I)
@@ -100,7 +105,7 @@ def _seg_india(seg, override=None):
         return True
     if OTHER_COUNTRY.search(seg) or US_STATE.search(seg):
         return False
-    return bool(CITY_RE.search(seg))
+    return bool(CITY_RE.search(seg) or STATE_RE.search(seg))
 
 
 def conflicts(pairs):
@@ -122,6 +127,12 @@ def is_india(text):
     return bool(text) and any(_seg_india(x) for x in SPLIT_RE.split(text))
 
 
+def _canon(name):
+    """Legacy canonical name first (keeps published ids/cities stable); the nationwide module names any city the legacy table lacks."""
+    n = normalize_city(name)
+    return n if n != name.strip().title() else _loc.CITY_ALIASES.get(name.strip().lower(), n)
+
+
 def india_cities(pairs):
     """pairs: [(text, is_india_override|None)] -> (cities, location_text); cities empty if no India segment."""
     cities, texts, found = [], [], False
@@ -133,7 +144,7 @@ def india_cities(pairs):
             for x in SPLIT_RE.split(text):
                 if _seg_india(x, ov):
                     for m in CITY_RE.finditer(x):
-                        c = normalize_city(m.group(1))
+                        c = _canon(m.group(1))
                         if c not in cities:
                             cities.append(c)
     if not found:
