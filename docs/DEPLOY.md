@@ -66,8 +66,8 @@ gh run list --workflow=publish.yml --event schedule        # must show a success
 curl -s "https://a9885.github.io/job-feed-starter/live_jobs.json?cb=$(date +%s)" | tee /tmp/p.json | shasum -a 256
 python3 -c 'import json;print(json.load(open("/tmp/p.json"))["generated_at"])'
 python scripts/validate_snapshot.py /tmp/p.json
-python scripts/verify_render.py --url https://job-feed-starter.onrender.com --commit "$(git rev-parse origin/main)"
-python scripts/compare_api.py --spawn-local --remote-url https://job-feed-starter.onrender.com
+python scripts/verify_render.py --url https://job-feed-starter-9tyq.onrender.com --commit "$(git rev-parse origin/main)"
+python scripts/compare_api.py --spawn-local --remote-url https://job-feed-starter-9tyq.onrender.com
 python scripts/compare_api.py --spawn-local --local-only   # local counts + sha only
 ```
 

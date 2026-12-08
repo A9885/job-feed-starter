@@ -4,7 +4,7 @@ A small stdlib-only Python job feed. `jobfeed/feed.py` cleans `data/jobs.json` (
 Run the tests: `pip install pytest && python -m pytest -q`.
 
 - Frontend (GitHub Pages): https://a9885.github.io/job-feed-starter/
-- API (fictional demo data, Render free tier, first request ~30s): https://job-feed-starter.onrender.com/jobs?city=Pune&q=analyst
+- API (fictional demo data, Render free tier, first request ~30s): https://job-feed-starter-9tyq.onrender.com/jobs?city=Pune&q=analyst
 - `GET /version` returns the deployed commit (`RENDER_GIT_COMMIT`), `GET /health` returns ok. Local: `python -m jobfeed.server`.
 
 ## Live feed

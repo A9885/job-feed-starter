@@ -28,7 +28,7 @@ concurrency:
 
 env:
   PAGES_URL: https://a9885.github.io/job-feed-starter
-  RENDER_URL: https://job-feed-starter.onrender.com
+  RENDER_URL: https://job-feed-starter-9tyq.onrender.com
 
 jobs:
   test:
