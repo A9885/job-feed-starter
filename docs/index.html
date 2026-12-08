@@ -4,98 +4,281 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Fresher Jobs</title>
+<link rel="icon" href="data:,">
+<title>FresherFeed - Fresher jobs from official career pages</title>
+<script>
+// Apply the saved theme before first paint (no flash). No saved value = follow the system (prefers-color-scheme).
+try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <style>
-  :root{--bg:#f6f7f9;--card:#fff;--ink:#1a1d23;--mute:#566070;--line:#d0d5dd;--accent:#4338ca;--on-accent:#fff;
-    --warn-bg:#fff4d6;--warn-fg:#7a4b00;--err-bg:#fde8e8;--err-fg:#9b1c1c;--info-bg:#eef2ff;--info-fg:#3730a3}
-  @media(prefers-color-scheme:dark){:root{--bg:#101218;--card:#181b22;--ink:#eef0f4;--mute:#a4adbb;--line:#2a2e38;--accent:#a5b4fc;--on-accent:#101218;
-    --warn-bg:#3a2a08;--warn-fg:#fcd98a;--err-bg:#3b1414;--err-fg:#fecaca;--info-bg:#1e2140;--info-fg:#c7d2fe}}
+  :root{color-scheme:light;
+    --bg:#f8fafc;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--line2:#cbd5e1;--track:#eef1f6;
+    --accent:#4f46e5;--accent-h:#4338ca;--on-accent:#fff;--ring:#4f46e5;
+    --ok-bg:#ecfdf5;--ok-fg:#065f46;--ok-bd:#a7f3d0;
+    --warn-bg:#fffbeb;--warn-fg:#92400e;--warn-bd:#fcd34d;
+    --err-bg:#fef2f2;--err-fg:#991b1b;--err-bd:#fca5a5;
+    --info-bg:#eef2ff;--info-fg:#3730a3;--info-bd:#c7d2fe;
+    --shadow:0 1px 2px rgba(15,23,42,.06),0 6px 16px rgba(15,23,42,.06);
+    --a0b:#e0e7ff;--a0f:#3730a3;--a1b:#e2e8f0;--a1f:#334155;--a2b:#ede9fe;--a2f:#5b21b6;
+    --a3b:#e0f2fe;--a3f:#075985;--a4b:#f1f5f9;--a4f:#1e293b;--a5b:#f5f5f4;--a5f:#44403c;
+    --fs-xs:.75rem;--fs-sm:.875rem;--fs-md:1rem;--fs-lg:1.25rem;--fs-xl:1.75rem;--r:12px}
+  :root[data-theme=dark]{color-scheme:dark;
+    --bg:#0b0f19;--card:#121826;--ink:#e5e7eb;--mute:#a1a9b8;--line:#232b3b;--line2:#364056;--track:#1a2133;
+    --accent:#818cf8;--accent-h:#a5b4fc;--on-accent:#0b0f19;--ring:#a5b4fc;
+    --ok-bg:#0b2a20;--ok-fg:#6ee7b7;--ok-bd:#14532d;
+    --warn-bg:#2a1f08;--warn-fg:#fcd34d;--warn-bd:#78560f;
+    --err-bg:#3b1212;--err-fg:#fecaca;--err-bd:#7f1d1d;
+    --info-bg:#1e1b4b;--info-fg:#c7d2fe;--info-bd:#3730a3;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.3);
+    --a0b:#25285a;--a0f:#c7d2fe;--a1b:#2a3344;--a1f:#cbd5e1;--a2b:#33265a;--a2f:#ddd6fe;
+    --a3b:#12344a;--a3f:#bae6fd;--a4b:#1f2937;--a4f:#e2e8f0;--a5b:#2a2926;--a5f:#e7e5e4}
+  @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+    --bg:#0b0f19;--card:#121826;--ink:#e5e7eb;--mute:#a1a9b8;--line:#232b3b;--line2:#364056;--track:#1a2133;
+    --accent:#818cf8;--accent-h:#a5b4fc;--on-accent:#0b0f19;--ring:#a5b4fc;
+    --ok-bg:#0b2a20;--ok-fg:#6ee7b7;--ok-bd:#14532d;
+    --warn-bg:#2a1f08;--warn-fg:#fcd34d;--warn-bd:#78560f;
+    --err-bg:#3b1212;--err-fg:#fecaca;--err-bd:#7f1d1d;
+    --info-bg:#1e1b4b;--info-fg:#c7d2fe;--info-bd:#3730a3;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.3);
+    --a0b:#25285a;--a0f:#c7d2fe;--a1b:#2a3344;--a1f:#cbd5e1;--a2b:#33265a;--a2f:#ddd6fe;
+    --a3b:#12344a;--a3f:#bae6fd;--a4b:#1f2937;--a4f:#e2e8f0;--a5b:#2a2926;--a5f:#e7e5e4}}
   *{box-sizing:border-box}
-  body{margin:0;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  header{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line)}
-  .wrap{max-width:720px;margin:auto;padding:0 16px}
-  header .wrap{padding-top:12px}
-  h1{font-size:1.15rem;margin:0 0 4px}
-  #updated{margin:0;font-size:.9rem}
-  #updated.warn{color:var(--warn-fg);background:var(--warn-bg);display:inline-block;padding:0 8px;border-radius:6px}
-  .note{color:var(--mute);font-size:.85rem;margin:2px 0 8px}
-  [role=tablist]{display:flex;margin:0 -16px}
-  [role=tab]{flex:1;min-height:44px;font:inherit;background:none;color:var(--mute);border:0;border-bottom:3px solid transparent;cursor:pointer;padding:6px 8px}
-  [role=tab][aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
-  .row{display:flex;gap:8px;flex-wrap:wrap}
-  input,select{font:inherit;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:0}
-  input{flex:1 1 100%}
-  select{flex:1 1 120px}
-  @media(min-width:480px){input{flex:1 1 0}select{flex:0 0 auto}}
-  #count{color:var(--mute);font-size:.85rem;margin:8px 0 8px}
-  main{padding:0 16px 32px;max-width:720px;margin:auto}
-  .filters{padding:10px 0 4px}
-  #panel{display:grid;gap:10px;min-width:0}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font:var(--fs-md)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:break-word}
+  :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .skip{position:absolute;left:8px;top:-100px;z-index:10;background:var(--accent);color:var(--on-accent);padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+  .skip:focus{top:8px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  @media(min-width:720px){.wrap{padding:0 24px}}
+  .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* header */
+  header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+  .brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:var(--fs-md);color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+  .mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+  .mark .ic{width:16px;height:16px;stroke-width:2.5}
+  .theme{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--track);border:1px solid var(--line)}
+  .theme button{min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:var(--fs-sm);transition:background-color .15s,color .15s}
+  .theme button:hover{color:var(--ink)}
+  .theme button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line2)}
+  .theme .lbl{display:none}
+  @media(min-width:720px){.theme .lbl{display:inline}}
+
+  main{padding-bottom:48px}
+  main:focus{outline:none}
+  /* hero */
+  .hero{padding:32px 0 8px}
+  @media(min-width:720px){.hero{padding:48px 0 16px}}
+  h1{margin:0 0 8px;font-size:var(--fs-xl);line-height:1.2;letter-spacing:-.02em;font-weight:700}
+  .lead{margin:0;max-width:62ch;color:var(--mute);font-size:var(--fs-md)}
+  .note{margin:8px 0 0;color:var(--mute);font-size:var(--fs-sm)}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:24px 0 0}
+  @media(min-width:720px){.stats{gap:16px}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-width:0}
+  @media(min-width:720px){.stat{padding:16px}}
+  .stat dt{font-size:var(--fs-xs);color:var(--mute);margin:0 0 4px;font-weight:500}
+  .stat dd{margin:0;font-size:var(--fs-lg);font-weight:650;line-height:1.25;overflow-wrap:anywhere;min-height:1.25em}
+  @media(max-width:399px){.stat{padding:10px 8px}.stat dd{font-size:var(--fs-md)}}
+  .stat dd.sm{font-size:var(--fs-md)}
+  .stat dd.warn{color:var(--warn-fg)}
+  .stat.is-warn{background:var(--warn-bg);border-color:var(--warn-bd)}
+  .stat.is-warn dt{color:var(--warn-fg)}
+  .skl{display:inline-block;width:3.5ch;height:1em;border-radius:6px;vertical-align:middle}
+  .skl,.sk i{background:linear-gradient(90deg,var(--track) 25%,var(--line) 50%,var(--track) 75%);background-size:200% 100%;animation:sh 1.4s linear infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+
+  /* controls */
+  .controls{display:grid;gap:12px;margin:24px 0 0}
+  [role=tablist]{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--track);border:1px solid var(--line);width:100%}
+  @media(min-width:720px){[role=tablist]{width:auto;justify-self:start}}
+  [role=tab]{flex:1 1 0;min-height:44px;min-width:0;padding:6px 14px;font:inherit;font-size:var(--fs-sm);font-weight:500;line-height:1.25;color:var(--mute);background:none;border:0;border-radius:9px;cursor:pointer;transition:background-color .15s,color .15s}
+  [role=tab]:hover{color:var(--ink)}
+  [role=tab][aria-selected=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line2)}
+  @media(min-width:720px){[role=tab]{flex:0 0 auto;white-space:nowrap}}
+  .filters{display:grid;gap:8px}
+  @media(min-width:560px){.filters{grid-template-columns:minmax(0,1fr) 220px}}
+  .field{position:relative;min-width:0}
+  input,select{width:100%;font:inherit;font-size:var(--fs-md);min-height:44px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);min-width:0;transition:border-color .15s}
+  input:hover,select:hover{border-color:var(--mute)}
+  input{padding-left:40px;padding-right:44px;-webkit-appearance:none;appearance:none}
+  input::-webkit-search-cancel-button{display:none}
+  input::placeholder{color:var(--mute);opacity:1}
+  select{-webkit-appearance:none;appearance:none;padding-right:40px;cursor:pointer;text-overflow:ellipsis}
+  .field .lead-ic{position:absolute;left:12px;top:14px;color:var(--mute);pointer-events:none}
+  .field.sel::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+  .clr{position:absolute;right:0;top:0;width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;color:var(--mute);border-radius:10px;cursor:pointer;display:grid;place-items:center}
+  .clr:hover{color:var(--ink)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:4px 0 4px}
+  #count{margin:0;color:var(--mute);font-size:var(--fs-sm)}
+
+  /* buttons */
+  button{font:inherit}
+  .btn{min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;font-size:var(--fs-sm);font-weight:500;transition:background-color .15s,border-color .15s}
+  .btn:hover{border-color:var(--mute);background:var(--track)}
+  .btn.link{border-color:transparent;background:none;color:var(--accent-h);padding:8px 10px}
+  :root[data-theme=dark] .btn.link{color:var(--accent)}
+  .btn.link:hover{background:var(--track)}
+  .btn:disabled{opacity:.7;cursor:default}
+
+  /* banners */
+  #panel{display:grid;gap:12px;min-width:0}
   #panel:focus{outline:none}
-  #banners,#stale,#list{display:grid;gap:10px}
+  #banners,#stale,#list{display:grid;gap:12px}
   #stale:empty,#banners:empty,#failed:empty{display:none}
-  .banner{padding:12px;border-radius:10px;border:1px solid;font-size:.9rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .banner.err{background:var(--err-bg);color:var(--err-fg)}
-  .banner.warn{background:var(--warn-bg);color:var(--warn-fg)}
-  .banner.info{background:var(--info-bg);color:var(--info-fg)}
-  button{font:inherit;min-height:44px;min-width:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--accent);background:var(--card);color:var(--ink);cursor:pointer}
-  button:disabled{opacity:.7;cursor:default}
-  details{background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:.9rem}
-  summary{min-height:44px;padding:10px 12px;cursor:pointer}
-  details ul{margin:0;padding:0 12px 12px 28px;color:var(--mute)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .banner{padding:12px 16px;border-radius:10px;border:1px solid;font-size:var(--fs-sm);display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+  .banner.err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
+  .banner.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+  .banner.info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-bd)}
+  .banner .btn{border-color:currentColor;background:transparent;color:inherit}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:var(--fs-sm)}
+  summary{min-height:44px;padding:10px 16px;cursor:pointer;color:var(--ink)}
+  details ul{margin:0;padding:0 16px 12px 36px;color:var(--mute)}
+
+  /* cards */
+  #list{grid-template-columns:minmax(0,1fr)}
+  @media(min-width:720px){#list{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+  .card{display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;transition:border-color .15s,box-shadow .15s}
+  .card:hover,.card:focus-within{border-color:var(--line2);box-shadow:var(--shadow)}
   .card.demo{border-style:dashed}
-  .t{font-weight:600}
-  .m{color:var(--mute);font-size:.9rem;margin-top:2px}
-  .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:.8rem}
-  .tags span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
-  .tags .warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-fg)}
-  .tags .info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-fg)}
-  .sum{margin:8px 0 0;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .sum[hidden]{display:none}
-  .det{margin:8px 0 0;font-size:.9rem;white-space:pre-line;overflow-wrap:anywhere}
-  .tog{margin-top:6px;border-color:var(--line);font-size:.9rem}
-  .foot{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;font-size:.85rem;color:var(--mute)}
-  .apply{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:44px;padding:10px 24px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;text-decoration:none}
-  .apply.off{opacity:.55;cursor:not-allowed}
-  @media(min-width:480px){.foot{flex-direction:row;align-items:center;justify-content:space-between}}
-  .sk{height:96px;border-radius:12px;background:var(--line);opacity:.5;animation:p 1.2s ease-in-out infinite alternate}
-  @keyframes p{to{opacity:.2}}
-  @media(prefers-reduced-motion:reduce){.sk{animation:none}}
-  #empty{text-align:center;color:var(--mute);padding:32px 0;display:grid;gap:12px;justify-items:center}
+  .hd{display:flex;gap:12px;align-items:flex-start;min-width:0}
+  .hd>div{min-width:0}
+  .av{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:var(--fs-sm);font-weight:650;letter-spacing:.02em;background:var(--ab);color:var(--af)}
+  .av0{--ab:var(--a0b);--af:var(--a0f)}.av1{--ab:var(--a1b);--af:var(--a1f)}.av2{--ab:var(--a2b);--af:var(--a2f)}
+  .av3{--ab:var(--a3b);--af:var(--a3f)}.av4{--ab:var(--a4b);--af:var(--a4f)}.av5{--ab:var(--a5b);--af:var(--a5f)}
+  .t{margin:0;font-size:var(--fs-md);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  .co{color:var(--mute);font-size:var(--fs-sm);overflow-wrap:anywhere}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+  .chip{display:inline-flex;align-items:center;gap:4px;min-height:24px;max-width:100%;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:var(--track);color:var(--mute);font-size:var(--fs-xs);font-weight:500;overflow-wrap:anywhere}
+  .chip .ic{width:12px;height:12px}
+  .chip.ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
+  .chip.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+  .chip.info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-bd)}
+  .meta{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:var(--fs-sm);color:var(--mute)}
+  .meta li{display:flex;gap:8px;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
+  .meta .ic{margin-top:2px}
+  .sum{margin:0;font-size:var(--fs-sm);display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .det{margin:0;font-size:var(--fs-sm);white-space:pre-line;overflow-wrap:anywhere}
+  .cnote{margin:0;font-size:var(--fs-xs);color:var(--mute)}
+  .tog{align-self:flex-start;margin:-4px 0 0 -10px}
+  .foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:var(--fs-xs);color:var(--mute)}
+  .foot>span{min-width:0}
+  .apply{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:10px 20px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:var(--fs-sm);text-decoration:none;text-align:center;transition:background-color .15s}
+  .apply:hover{background:var(--accent-h)}
+  .apply.off{background:var(--line2);color:var(--mute);cursor:not-allowed}
+  @media(max-width:479px){.apply{flex:1 1 100%}}
+  .na{font-size:var(--fs-sm)}
+
+  /* states */
+  .sk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+  .sk i{display:block;height:12px;border-radius:6px}
+  .sk .r{display:flex;gap:12px;align-items:center}
+  .sk .r i:first-child{width:40px;height:40px;border-radius:10px;flex:none}
+  .sk .r div{flex:1;display:grid;gap:8px}
+  #empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:48px 16px;display:grid;gap:8px;justify-items:center;background:var(--card);border:1px dashed var(--line2);border-radius:14px}
+  #empty .eic{width:44px;height:44px;border-radius:12px;background:var(--track);display:grid;place-items:center;margin-bottom:4px}
+  #empty .eic .ic{width:22px;height:22px}
+  #empty .et{margin:0;color:var(--ink);font-weight:600}
+  #empty .es{margin:0;font-size:var(--fs-sm);max-width:46ch}
+  #empty .btn{margin-top:8px}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to vacancies</a>
 <header>
   <div class="wrap">
-    <h1>Fresher jobs</h1>
-    <p id="updated"></p>
-    <p class="note">A snapshot refreshed about every 30 minutes, not real-time. Open the posting to confirm it is still open.</p>
-    <div role="tablist" aria-label="Job source">
-      <button role="tab" id="tab-live" aria-controls="panel" data-tab="live">Live jobs</button>
-      <button role="tab" id="tab-demo" aria-controls="panel" data-tab="demo">Demo jobs (fictional)</button>
-    </div>
+    <nav aria-label="Primary">
+      <a class="brand" href="./" aria-label="FresherFeed home"><span class="mark" id="mark"></span>FresherFeed</a>
+      <div class="theme" id="theme" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Light theme"></button>
+        <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Dark theme"></button>
+        <button type="button" data-theme-set="system" aria-pressed="true" aria-label="System theme"></button>
+      </div>
+    </nav>
   </div>
 </header>
-<main>
-  <div class="filters">
-    <div class="row">
-      <input id="q" type="search" placeholder="Search role, e.g. analyst" aria-label="Search role">
-      <select id="city" aria-label="City"><option value="">All cities</option></select>
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="hero-h">
+      <h1 id="hero-h">Your career starts here.</h1>
+      <p class="lead">Vacancies come from official company career sources (Greenhouse, Lever and Ashby boards), and every Apply button goes to the official employer destination.</p>
+      <p class="note">A snapshot refreshed about every 30 minutes, not real-time. Open the posting to confirm it is still open.</p>
+      <dl class="stats">
+        <div class="stat"><dt id="lb-jobs">Open vacancies</dt><dd id="st-jobs"></dd></div>
+        <div class="stat"><dt id="lb-src">Companies connected</dt><dd id="st-src"></dd></div>
+        <div class="stat" id="stat-time"><dt id="lb-time">Last refresh</dt><dd id="st-time"></dd></div>
+      </dl>
+    </section>
+    <div class="controls">
+      <div role="tablist" aria-label="Job source">
+        <button role="tab" id="tab-live" aria-controls="panel" data-tab="live">Live jobs</button>
+        <button role="tab" id="tab-demo" aria-controls="panel" data-tab="demo">Demo jobs (fictional)</button>
+      </div>
+      <div class="filters">
+        <div class="field" id="qf">
+          <input id="q" type="search" placeholder="Search role, e.g. analyst" aria-label="Search role" autocomplete="off">
+        </div>
+        <div class="field sel">
+          <select id="city" aria-label="City"><option value="">All cities</option></select>
+        </div>
+      </div>
+      <div class="bar">
+        <p id="count" aria-live="polite"></p>
+        <button type="button" class="btn link" id="clearf" hidden>Clear filters</button>
+      </div>
     </div>
-    <p id="count" aria-live="polite"></p>
-  </div>
-  <div id="panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-live">
-    <div id="stale" role="status"></div>
-    <div id="banners"></div>
-    <div id="failed"></div>
-    <div id="list"></div>
+    <div id="panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-live">
+      <h2 class="sr">Vacancies</h2>
+      <div id="stale" role="status"></div>
+      <div id="banners"></div>
+      <div id="failed"></div>
+      <div id="list"></div>
+    </div>
   </div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.append(e); return e; };
+
+// Inline SVG icons built as DOM nodes. Each icon is a list of path strings in a 24x24 box.
+const ICONS = {
+  search: ['M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14z', 'M21 21l-4.3-4.3'],
+  x: ['M18 6L6 18', 'M6 6l12 12'],
+  check: ['M20 6L9 17l-5-5'],
+  alert: ['M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z', 'M12 9v4', 'M12 17h.01'],
+  pin: ['M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z', 'M12 7a3 3 0 1 0 0 6a3 3 0 0 0 0-6z'],
+  bag: ['M4 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z', 'M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'],
+  sun: ['M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z', 'M12 2v2', 'M12 20v2', 'M4.9 4.9l1.4 1.4', 'M17.7 17.7l1.4 1.4', 'M2 12h2', 'M20 12h2', 'M4.9 19.1l1.4-1.4', 'M17.7 6.3l1.4-1.4'],
+  moon: ['M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'],
+  monitor: ['M3 4h18v12H3z', 'M8 20h8', 'M12 16v4'],
+  mark: ['M8 18V6h8', 'M8 12h5'],
+};
+const icon = (name, parent) => {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+  for (const d of ICONS[name]) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); }
+  if (parent) parent.append(s);
+  return s;
+};
+
+// Theme control: light / dark / system. Saved in localStorage; applied via data-theme on <html> (system = attribute absent).
+function setTheme(v, save) {
+  const root = document.documentElement;
+  if (v === 'light' || v === 'dark') root.dataset.theme = v; else { v = 'system'; delete root.dataset.theme; }
+  if (save) { try { v === 'system' ? localStorage.removeItem('ff-theme') : localStorage.setItem('ff-theme', v); } catch (e) {} }
+  for (const b of document.querySelectorAll('[data-theme-set]')) b.setAttribute('aria-pressed', b.dataset.themeSet === v);
+}
+icon('mark', $('mark'));
+for (const b of document.querySelectorAll('[data-theme-set]')) {
+  const n = b.dataset.themeSet;
+  icon({light: 'sun', dark: 'moon', system: 'monitor'}[n], b);
+  el('span', 'lbl', n[0].toUpperCase() + n.slice(1), b);
+  b.onclick = () => setTheme(n, true);
+}
+setTheme(document.documentElement.dataset.theme || 'system', false);
 
 // Staleness thresholds: the feed is refreshed ~every 30 min. If generated_at is older than STALE_MS (2 h) the header
 // time turns into a warning and a banner appears. Re-evaluated every TICK_MS (60 s) while the page is open.
@@ -230,10 +413,29 @@ function setTab(t, focusTab) {
 const liveGen = () => DS.live.state === 'ok' ? pt(DS.live.meta.generated_at) : null;
 const isStale = g => g != null && Date.now() - g > STALE_MS;
 
+// Stats row: every value is computed from the loaded data. Loading = shimmer placeholder, error = an em dash.
+function setStat(id, text, cls) {
+  const dd = $(id); dd.className = cls || ''; dd.removeAttribute('title'); dd.replaceChildren();
+  if (text == null) { el('span', 'skl', null, dd).setAttribute('aria-hidden', 'true'); el('span', 'sr', 'Loading', dd); }
+  else dd.textContent = text;
+}
 function updateHeader() {
-  const u = $('updated'), gen = liveGen(), stale = isStale(gen);
-  u.className = stale ? 'warn' : '';
-  u.textContent = gen == null ? '' : 'Feed updated ' + new Date(gen).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'}) + ' (' + rel(gen) + ')' + (stale ? ' - out of date' : '');
+  const live = tab === 'live', d = DS[tab], gen = liveGen(), stale = live && isStale(gen);
+  $('lb-jobs').textContent = live ? 'Open vacancies' : 'Sample vacancies';
+  $('lb-src').textContent = live ? 'Companies connected' : 'Companies';
+  $('lb-time').textContent = live ? 'Last refresh' : 'Data';
+  $('stat-time').classList.toggle('is-warn', stale);
+  const bad = d.state === 'error', busy = d.state === 'loading', dash = '—';
+  if (!live) {
+    setStat('st-jobs', busy ? null : bad ? dash : String(d.jobs.length));
+    setStat('st-src', 'Fictional', 'sm'); setStat('st-time', 'Not live data', 'sm');
+    return;
+  }
+  setStat('st-jobs', busy ? null : bad ? dash : String(d.jobs.length));
+  const total = d.sources.length;
+  setStat('st-src', busy ? null : bad || !total ? dash : d.sources.filter(s => s.status === 'ok').length + ' of ' + total);
+  setStat('st-time', busy ? null : gen == null ? dash : rel(gen) + (stale ? ' (out of date)' : ''), stale ? 'warn' : '');
+  if (gen != null) $('st-time').title = new Date(gen).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
 }
 function updateStale() {
   const s = $('stale'), gen = liveGen();
@@ -262,6 +464,8 @@ function tick() {
   for (const t of document.querySelectorAll('time[data-ts]')) t.textContent = t.dataset.prefix + rel(+t.dataset.ts);
 }
 
+function clearFilters() { $('q').value = ''; $('city').value = ''; render(); $('q').focus(); }
+
 function render() {
   const isLive = tab === 'live', d = DS[tab];
   for (const b of document.querySelectorAll('[role=tab]')) {
@@ -273,21 +477,28 @@ function render() {
   $('panel').setAttribute('aria-busy', d.state === 'loading');
   updateHeader(); updateStale();
 
+  const q = $('q').value.trim().toLowerCase(), city = $('city').value, filtered = !!(q || city);
+  $('clr').hidden = !$('q').value; $('clearf').hidden = !filtered;
   const bn = $('banners'), failed = $('failed'), list = $('list');
+  list.setAttribute('aria-busy', d.state === 'loading');
   const ae = document.activeElement, fa = ae && list.contains(ae) && ae.closest('[data-id]') && ae.dataset.role ? {id: ae.closest('[data-id]').dataset.id, role: ae.dataset.role} : null;
   bn.replaceChildren(); failed.replaceChildren(); list.replaceChildren();
   if (!isLive) el('div', 'banner info', 'Sample data, not real vacancies. These companies and roles are fictional.', bn);
 
   if (d.state === 'loading') {
     $('count').textContent = 'Loading ' + d.name.toLowerCase() + '...';
-    for (let i = 0; i < 3; i++) el('div', 'sk', null, list);
+    for (let i = 0; i < 6; i++) {
+      const s = el('div', 'sk', null, list), r = el('div', 'r', null, s); s.setAttribute('aria-hidden', 'true');
+      el('i', null, null, r); const t = el('div', null, null, r); el('i', null, null, t).style.width = '70%'; el('i', null, null, t).style.width = '40%';
+      el('i', null, null, s); el('i', null, null, s).style.width = '85%';
+    }
     return;
   }
   if (d.state === 'error') {
     $('count').textContent = '';
-    const b = el('div', 'banner err', null, bn);
+    const b = el('div', 'banner err', null, bn); b.setAttribute('role', 'alert');
     el('span', null, d.name + ' could not be loaded (' + d.err + ').' + (isLive ? ' You can try the Demo jobs tab meanwhile.' : ''), b);
-    el('button', null, 'Retry', b).onclick = () => { $('panel').focus(); load(tab); };
+    el('button', 'btn', 'Retry', b).onclick = () => { $('panel').focus(); load(tab); };
     return;
   }
   if (d.skipped > 0) el('div', 'banner warn', d.skipped + (d.skipped === 1 ? ' entry' : ' entries') + ' skipped (malformed)', bn);
@@ -304,39 +515,55 @@ function render() {
     }
   }
 
-  const q = $('q').value.trim().toLowerCase(), city = $('city').value;
   const rows = d.jobs.filter(j => (!city || j.cities.includes(city)) && (!q || j.title.toLowerCase().includes(q)));
-  $('count').textContent = rows.length + ' job' + (rows.length === 1 ? '' : 's');
+  const total = d.jobs.length, noun = (isLive ? 'vacanc' : 'sample vacanc') + (total === 1 ? 'y' : 'ies');
+  $('count').textContent = (filtered ? rows.length + ' of ' : '') + total + ' ' + noun;
   if (!rows.length) {
     const e = el('div', null, null, list); e.id = 'empty';
-    const filtered = q || city;
-    el('p', null, isLive ? (filtered ? 'No live fresher roles match your search' : 'No live fresher roles right now, check after the next refresh') : (filtered ? 'No sample jobs match' : 'No sample jobs available'), e);
-    if (filtered) el('button', null, 'Clear filters', e).onclick = () => { $('q').value = ''; $('city').value = ''; render(); $('q').focus(); };
+    icon('search', el('div', 'eic', null, e));
+    el('p', 'et', filtered ? (isLive ? 'No live fresher roles match your filters' : 'No sample jobs match your filters') : (isLive ? 'No live fresher roles right now' : 'No sample jobs available'), e);
+    el('p', 'es', filtered ? 'Try a different role keyword or choose All cities.' : (isLive ? 'Vacancies appear here after a company board is refreshed and a fresher role is found. Check back after the next refresh.' : 'There is no sample data to show.'), e);
+    if (filtered) el('button', 'btn', 'Clear filters', e).onclick = clearFilters;
     return;
   }
   for (const j of rows) list.append(isLive ? liveCard(j) : demoCard(j));
   if (fa) for (const e of list.querySelectorAll('[data-role="' + fa.role + '"]')) if (e.closest('[data-id]').dataset.id === fa.id) { e.focus(); break; }
 }
 
+// Deterministic avatar: initials + one of 6 neutral/indigo colour pairs derived from the company name. No logos exist in the data.
+function avatar(parent, company) {
+  const w = company.trim().split(/\s+/), ini = ((w.length > 1 ? w[0][0] + w[1][0] : [...company.trim()].slice(0, 2).join('')) || '?').toUpperCase();
+  let h = 0; for (const ch of company) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const a = el('span', 'av av' + (h % 6), ini, parent); a.setAttribute('aria-hidden', 'true');
+}
+function chip(parent, cls, text, ic) { const s = el('span', 'chip ' + cls, null, parent); if (ic) icon(ic, s); s.append(text); return s; }
+
 const expanded = new Set();  // live job ids whose details are open; survives re-renders
 function liveCard(j) {
   const c = el('article', 'card'); c.dataset.id = j.id;
-  el('div', 't', j.title, c);
-  el('div', 'm', j.company + ' \u00b7 ' + (j.cities.length > 1 ? j.cities.join(', ') : j.city) , c);
-  const tags = el('div', 'tags', null, c);
-  if (SRC[j.source]) el('span', null, SRC[j.source], tags);
-  if (str(j.experience)) el('span', null, j.experience, tags);
-  const pa = pt(j.posted_at);
-  if (pa != null) el('span', null, 'Posted ' + fmtDate(pa), tags);
-  if (j.experience_ambiguous) { const w = el('span', 'warn', null, tags); const x = el('span', null, '!', w); x.setAttribute('aria-hidden', 'true'); x.style.cssText = 'border:0;padding:0;background:none'; w.append(' Experience not stated - check posting'); }
+  const hd = el('div', 'hd', null, c); avatar(hd, j.company);
+  const hb = el('div', null, null, hd); el('h3', 't', j.title, hb); el('div', 'co', j.company, hb);
+  const badges = el('div', 'badges', null, c);
+  if (j.experience_ambiguous) chip(badges, 'warn', 'Check experience', 'alert').title = 'Experience is not clearly stated. Check the official posting.';
+  else chip(badges, 'ok', 'Fresher', 'check');
+  if (j.stale === true) chip(badges, 'warn', 'Not re-checked in the latest refresh', 'alert');
+  const meta = el('ul', 'meta', null, c);
+  const loc = el('li', null, null, meta); icon('pin', loc); el('span', null, j.cities.join(', '), loc);
+  if (str(j.experience)) { const ex = el('li', null, null, meta); icon('bag', ex); el('span', null, j.experience, ex); }
+  const pa = pt(j.posted_at), src = SRC[j.source];
+  if (src || pa != null) {
+    const sb = el('div', 'badges', null, c);
+    if (src) chip(sb, '', src);
+    if (pa != null) chip(sb, '', 'Posted ' + fmtDate(pa));
+  }
   const sum = str(j.summary) ? j.summary.trim() : '', det = str(j.details) ? j.details.trim() : '';
   const sumEl = sum ? el('p', 'sum', sum, c) : null;
   if (det && det.length > sum.length) {
     const id = 'det-' + (++uid), box = el('p', 'det', det, c), tr = j.details_truncated === true;
-    const nt = tr ? el('p', 'note', 'Excerpt of the posting; full text on the official page.', c) : null;
+    const nt = tr ? el('p', 'cnote', 'Excerpt of the posting; full text on the official page.', c) : null;
     const lbl = open => (open ? 'Hide ' : 'View ') + (tr ? 'excerpt' : open ? 'details' : 'full details');
     box.id = id;
-    const b = el('button', 'tog', null, c);
+    const b = el('button', 'btn link tog', null, c);
     b.type = 'button'; b.setAttribute('aria-controls', id); b.dataset.role = 'tog';
     const set = open => {
       b.setAttribute('aria-expanded', open); box.hidden = !open; b.textContent = lbl(open);
@@ -346,8 +573,7 @@ function liveCard(j) {
     set(expanded.has(j.id));
     b.onclick = () => { const open = b.getAttribute('aria-expanded') !== 'true'; open ? expanded.add(j.id) : expanded.delete(j.id); set(open); };
   }
-  if (str(j.qualification)) el('div', 'm', 'Requires: ' + j.qualification, c);
-  if (j.stale === true) el('div', 'note', 'Not re-checked in the latest refresh', c);
+  if (str(j.qualification)) el('div', 'co', 'Requires: ' + j.qualification, c);
   const foot = el('div', 'foot', null, c);
   const left = el('span', null, null, foot);
   const lv = pt(j.last_verified);
@@ -359,18 +585,21 @@ function liveCard(j) {
     a.setAttribute('aria-label', 'Apply Now: ' + j.title + ' at ' + j.company);
     // Eligibility is re-checked against the clock right before the URL can be opened (touch/mouse press, click, middle click).
     for (const ev of ['pointerdown', 'click', 'auxclick']) a.addEventListener(ev, e => { if (!recheckApply(a)) e.preventDefault(); });
-  } else el('span', null, 'Link unavailable', foot);
+  } else el('span', 'na', 'Link unavailable', foot);
   return c;
 }
 
 function demoCard(j) {
   const c = el('article', 'card demo');
-  el('div', 't', j.title, c);
-  el('div', 'm', j.company + ' \u00b7 ' + j.city, c);
-  const tags = el('div', 'tags', null, c);
-  el('span', 'info', 'SAMPLE', tags);
-  el('span', null, j.experience, tags);
-  el('span', null, 'Posted ' + fmtDate(pt(j.posted_on)), tags);
+  const hd = el('div', 'hd', null, c); avatar(hd, j.company);
+  const hb = el('div', null, null, hd); el('h3', 't', j.title, hb); el('div', 'co', j.company, hb);
+  const badges = el('div', 'badges', null, c);
+  chip(badges, 'info', 'SAMPLE');
+  chip(badges, '', 'Posted ' + fmtDate(pt(j.posted_on)));
+  const meta = el('ul', 'meta', null, c);
+  const loc = el('li', null, null, meta); icon('pin', loc); el('span', null, j.city, loc);
+  const ex = el('li', null, null, meta); icon('bag', ex); el('span', null, j.experience, ex);
+  el('p', 'cnote', 'Fictional sample data', c);
   return c;
 }
 
@@ -384,6 +613,11 @@ tabs.forEach((b, i) => {
     e.preventDefault(); setTab(tabs[n].dataset.tab, true);
   };
 });
+// search box extras: leading icon + clear button (shown only when non-empty; returns focus to the input)
+icon('search', $('qf')).classList.add('lead-ic');
+const clr = el('button', 'clr', null, $('qf')); clr.id = 'clr'; clr.type = 'button'; clr.hidden = true; clr.setAttribute('aria-label', 'Clear search'); icon('x', clr);
+clr.onclick = () => { $('q').value = ''; render(); $('q').focus(); };
+$('clearf').onclick = clearFilters;
 $('q').addEventListener('input', render);
 $('city').addEventListener('change', render);
 
