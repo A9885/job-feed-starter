@@ -6,7 +6,8 @@ from livefeed.classify import classify
     ("Software Engineer Intern", "", "fresher"),
     ("Talent Acquisition Internship", "", "fresher"),
     ("Software Engineer, New Grad", "", "fresher"),
-    ("Product Manager Intern", "needs 5 years", "fresher"),  # intern title wins
+    ("Product Manager Intern", "needs 5 years", "years"),  # a mandatory requirement beats the intern title (round 3)
+    ("Product Manager Intern", "5 years of experience is a plus", "fresher"),
     ("Internal Tools Engineer", "", "nosignal"),  # 'intern' must not match 'internal'
     ("International Sales Executive", "", "nosignal"),
     ("Backend Engineer", "Freshers can apply.", "fresher"),

@@ -39,3 +39,7 @@ Find its board token, then verify: `curl -s -o /dev/null -w '%{http_code}' <API 
 - Apply hosts are an explicit list (`livefeed/hosts.py`); a new employer career domain is dropped (counted in `skipped`) until added.
 - Scheduled publication (`publish.yml`) is UNVERIFIED: no cron-triggered run has been observed yet; see `docs/DEPLOY.md`.
 - Retry/backoff against real 5xx/429 is untested offline.
+
+## Round-3 classifier and location notes
+- Experience phrases are read in years or months, with decimals (`1.5 years`, `18 months`). A sentence is MANDATORY when it says required/must/minimum/at least/needs and does not negate it ("is not required" is ignored); "preferred / nice to have / a plus" sentences are ignored. A mandatory 2+ years (or a range topping out at 5+) is `years` even for an Intern title or "Freshers welcome"; a mandatory 1 to <2 years conflicts with fresher wording and is kept as ambiguous (flagged), never confirmed. Known limit: mandatory/preferred is judged per sentence, so one sentence mixing both counts as mandatory.
+- A single location string that claims India and a non-India place ("Delhi, NY, India", "Hyderabad, Pakistan, India") is contradictory: the vacancy is quarantined (not published) and counted in `stats.excluded_location_conflict`; evidence is never resolved by precedence.

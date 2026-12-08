@@ -107,11 +107,18 @@ def test_ashby_secondary_location_country_metadata():
     ("greenhouse", "acme", "55", "https://job-boards.eu.greenhouse.io/acme/jobs/55", True),
     ("greenhouse", "acme", "55", "https://boards.greenhouse.io/other/jobs/55", False),
     ("greenhouse", "acme", "55", "https://boards.greenhouse.io/acme/jobs/56", False),
-    ("greenhouse", "acme", "55", "https://careers.airbnb.com/x?gh_jid=55", True),
-    ("greenhouse", "acme", "55", "https://careers.airbnb.com/x?gh_jid=56", False),
-    ("greenhouse", "acme", "55", "https://careers.airbnb.com/x", False),
-    ("greenhouse", "acme", "55", "https://jobs.elastic.co/jobs?gh_jid=55&gh_jid=55", True),
-    ("greenhouse", "acme", "55", "https://careers.airbnb.com/x?gh_jid=55&gh_jid=9", False),
+    ("greenhouse", "airbnb", "55", "https://careers.airbnb.com/x?gh_jid=55", True),
+    ("greenhouse", "elastic", "55", "https://careers.airbnb.com/x?gh_jid=55", False),  # another company's career site
+    ("greenhouse", "acme", "55", "https://careers.airbnb.com/x?gh_jid=55", False),     # unbound board
+    ("greenhouse", "airbnb", "55", "https://careers.airbnb.com/x?gh_jid=56", False),
+    ("greenhouse", "airbnb", "55", "https://careers.airbnb.com/x", False),
+    ("greenhouse", "elastic", "55", "https://jobs.elastic.co/jobs?gh_jid=55&gh_jid=55", True),
+    ("greenhouse", "airbnb", "55", "https://careers.airbnb.com/x?gh_jid=55&gh_jid=9", False),
+    ("lever", "acme", "u1", "https://jobs.lever.co:443/acme/u1", True),          # default https port is fine
+    ("lever", "acme", "u1", "https://jobs.lever.co:8443/acme/u1", False),
+    ("lever", "acme", "u1", "https://user:pw@jobs.lever.co/acme/u1", False),
+    ("lever", "acme", "u1", "http://jobs.lever.co/acme/u1", False),
+    ("lever", "acme", "u1", "https://jobs.lever.co/acme/u1/", False),
     ("workday", "acme", "1", "https://jobs.lever.co/acme/1", False)])
 def test_apply_url_provenance(ats, board, nid, url, ok):
     assert apply_url_ok(ats, board, nid, url) is ok

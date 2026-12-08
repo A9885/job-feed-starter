@@ -24,12 +24,12 @@ CITIES = ("bengaluru|bangalore|mumbai|pune|hyderabad|gurugram|gurgaon|new delhi|
 INDIA_RE = re.compile(rf"\b(india|{CITIES})\b", re.I)
 CITY_RE = re.compile(rf"\b({CITIES})\b", re.I)
 WORD_INDIA = re.compile(r"\bindia\b", re.I)
-OTHER_COUNTRY = re.compile(
-    r"\b(?i:pakistan|united states|usa|u\.s\.a?|united kingdom|england|scotland|canada|germany|france|singapore|"
-    r"australia|uae|united arab emirates|bangladesh|nepal|sri lanka|ireland|netherlands|spain|brazil|mexico|japan|"
-    r"china|indonesia|philippines|poland|israel|italy|sweden|switzerland|south africa|malaysia|thailand|vietnam|"
-    r"saudi arabia|new zealand|portugal|romania|ukraine|turkey|egypt|nigeria|kenya|argentina|colombia|chile|"
-    r"hong kong|korea|taiwan|denmark|norway|finland|austria|belgium|czech\w*|hungary|greece)\b|\b(?:US|UK)\b")
+_COUNTRIES = (r"pakistan|united states|usa|u\.s\.a?|united kingdom|england|scotland|canada|germany|france|singapore|"
+              r"australia|uae|united arab emirates|bangladesh|nepal|sri lanka|ireland|netherlands|spain|brazil|mexico|japan|"
+              r"china|indonesia|philippines|poland|israel|italy|sweden|switzerland|south africa|malaysia|thailand|vietnam|"
+              r"saudi arabia|new zealand|portugal|romania|ukraine|turkey|egypt|nigeria|kenya|argentina|colombia|chile|"
+              r"hong kong|korea|taiwan|denmark|norway|finland|austria|belgium|czech\w*|hungary|greece")
+OTHER_COUNTRY = re.compile(rf"\b(?i:{_COUNTRIES})\b|\b(?:US|UK)\b")
 # "Delhi, NY" is a town in New York, not India: a city token followed by a US state/territory code or name is not India.
 _STATES = ("AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|"
            "OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY")
@@ -37,6 +37,7 @@ US_STATE = re.compile(rf"\b(?i:{CITIES})\b\s*,\s*(?:(?:{_STATES})\b|(?i:alabama|
                       r"connecticut|florida|georgia|illinois|indiana|iowa|kansas|kentucky|louisiana|maryland|massachusetts|michigan|"
                       r"minnesota|missouri|nebraska|nevada|new jersey|new mexico|new york|north carolina|ohio|oklahoma|oregon|"
                       r"pennsylvania|tennessee|texas|utah|virginia|washington|wisconsin|ontario|british columbia|quebec|alberta)\b)")
+CITY_COUNTRY = re.compile(rf"\b(?i:{CITIES})\b\s*,\s*(?i:{_COUNTRIES})\b")  # "Hyderabad, Pakistan"
 SPLIT_RE = re.compile(r"[;|\n]| / | or ")
 MAXLEN = 200
 
@@ -47,6 +48,7 @@ class Result(list):
     bad = 0      # structurally malformed entries
     skipped = 0  # bad + non-https + untrusted-host entries
     closed = 0   # explicitly closed/unlisted/past-deadline entries
+    closed_ids = frozenset()  # their requisition ids: such a vacancy must never be restored from the previous snapshot
     conflicts = 0  # entries whose structured country and location text disagree (flagged, not published)
     # `bad > 0` means the response is INCOMPLETE: a malformed entry might be a still-open job, so absence from this
     # response is not proof of expiry (run.py keeps last-known-good jobs for the board).
@@ -83,7 +85,14 @@ def _clip(s, n):
     return cut.rstrip(" ,;:.-\n") + "\u2026"
 
 
+def _self_conflict(seg):
+    """One location string that claims India AND a non-India place ("Delhi, NY, India", "Hyderabad, Pakistan, India")."""
+    return bool(WORD_INDIA.search(seg) and (US_STATE.search(seg) or CITY_COUNTRY.search(seg)))
+
+
 def _seg_india(seg, override=None):
+    if _self_conflict(seg):
+        return False  # contradictory evidence is never resolved by precedence; conflicts() flags the vacancy
     if override is not None:
         return override
     if WORD_INDIA.search(seg):
@@ -99,6 +108,8 @@ def conflicts(pairs):
     and not published: neither source is trusted enough to invent a location."""
     for text, ov in pairs:
         for x in SPLIT_RE.split(text or ""):
+            if _self_conflict(x):
+                return True
             if ov is True and (OTHER_COUNTRY.search(x) or US_STATE.search(x)) and not WORD_INDIA.search(x):
                 return True
             if ov is False and WORD_INDIA.search(x):
@@ -156,7 +167,8 @@ def iso(v):
 def _job(native_id, title, cities, location, url, posted, desc):
     try:  # urlsplit/.port raise ValueError on garbage like "https://[x" or ":abc"; that must not fail the whole board
         u = urlsplit(url) if isinstance(url, str) else None
-        if not (u and u.scheme == "https" and u.hostname in TRUSTED_HOSTS and not u.username and not u.port):
+        if not (u and u.scheme == "https" and u.hostname in TRUSTED_HOSTS and not u.username and not u.password
+                and u.port in (None, 443)):
             return None
     except ValueError:
         return None
@@ -177,6 +189,7 @@ def _items(data, key):
         raise ValueError("unexpected shape: no job list")
     res = Result()
     res.listed = len(items)
+    res.closed_ids = set()
     return items, res
 
 
@@ -216,6 +229,7 @@ def parse_greenhouse(data):
             continue
         if _deadline_passed(j.get("application_deadline")):
             res.closed += 1
+            res.closed_ids.add(str(j["id"]))
             continue
         _add(res, _job(j["id"], j["title"], cities, location, j["absolute_url"],
                        j.get("first_published") or j.get("updated_at"), to_paragraphs(j.get("content"))))
@@ -260,6 +274,7 @@ def parse_ashby(data):
             continue
         if j.get("isListed") is False:
             res.closed += 1
+            res.closed_ids.add(str(j["id"]))
             continue
         def _ctry(a):  # structured country of an Ashby address block: True/False/None (unknown)
             c = ((a or {}).get("postalAddress") or {}).get("addressCountry") if isinstance(a, dict) else None

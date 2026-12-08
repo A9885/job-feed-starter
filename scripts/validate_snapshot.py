@@ -15,6 +15,7 @@ except ImportError:  # fallback until livefeed/dedupe.py exists
         p = urlsplit(u)
         return urlunsplit((p.scheme.lower(), p.netloc.lower(), p.path.rstrip("/"), "", ""))
 
+STALE_DAYS = 7          # a vacancy not re-verified this long is no longer eligible for publication (frontend mirrors)
 TOP = ("schema", "generated_at", "last_verified", "sources", "totals", "stats", "jobs")
 JOB = ("id", "company", "title", "city", "cities", "country", "location", "source",
        "experience", "experience_ambiguous", "apply_url", "first_seen", "last_verified")
@@ -117,14 +118,14 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
         c = j["cities"]
         if not (isinstance(c, list) and c and all(nstr(x) for x in c) and len(set(c)) == len(c) and c[0] == j["city"]):
             e.append(f"{w}: cities must be a non-empty list of unique non-empty strings with cities[0]==city")
-        for k, cap in (("summary", 221), ("details", 1501)):  # optional, additive to schema 2
-            v = j.get(k)
-            if v is None:
+        for k, cap in (("summary", 220), ("details", 1500)):  # optional, additive to schema 2 (null is NOT allowed)
+            if k not in j:
                 continue
+            v = j[k]
             if not isinstance(v, str):
                 e.append(f"{w}: {k} must be a string")
             elif len(v) > cap:
-                e.append(f"{w}: {k} longer than {cap - 1} chars")
+                e.append(f"{w}: {k} longer than {cap} chars")
             elif "<" in v and ">" in v and re.search(r"</?[a-zA-Z][^>]*>", v):
                 e.append(f"{w}: {k} contains HTML")
         if not isinstance(j["apply_url"], str):
@@ -137,6 +138,8 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
         parts = id_parts(j["id"])
         if not parts or parts[0] != j["source"]:
             e.append(f"{w}: id must be '<source>:<board>:<requisition>'")
+        elif not re.fullmatch(r"[A-Za-z0-9_-]+", parts[1]):
+            e.append(f"{w}: board id in id is invalid")
         elif not apply_url_ok(parts[0], parts[1], parts[2], j["apply_url"]):
             e.append(f"{w}: apply_url does not belong to board {parts[1]!r} / requisition {parts[2]!r}")
         if j["id"] in ids:
@@ -146,8 +149,11 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
         if cu in urls:
             e.append(f"{w}: duplicate canonical apply_url {cu}")
         urls.add(cu)
-        if iso_ok(j["last_verified"]) and ts(j["last_verified"]) - now > timedelta(minutes=5):
-            e.append(f"{w}: last_verified in the future")
+        for k in ("first_seen", "last_verified"):
+            if iso_ok(j[k]) and ts(j[k]) - now > timedelta(minutes=5):
+                e.append(f"{w}: {k} in the future")
+        if iso_ok(j["last_verified"]) and now - ts(j["last_verified"]) > timedelta(days=STALE_DAYS):
+            e.append(f"{w}: last_verified older than {STALE_DAYS} days (expired vacancy must not be published)")
     amb = sum(1 for j in jobs if j.get("experience_ambiguous"))
     by = {}
     for j in jobs:

@@ -32,15 +32,26 @@ with a 20-minute grace for young commits so it can never be the thing a deploy w
 cannot publish. The workflow condition is not a security boundary on its own: ALSO set the environment rule below (step c is
 MANDATORY, not optional) so GitHub itself refuses `github-pages` deployments from any other branch.
 
-## Job lifecycle (stale / expired)
+## Refresh time budget (soft deadline, hard step timeout)
+
+`livefeed/fetch.py` has a SOFT deadline of 480 s for the whole fetch: no request or retry starts after it, each socket
+timeout is capped by the time left, the response body is read in chunks with the deadline checked between chunks, and a
+`Retry-After`/backoff wait that would cross it is refused (the board then keeps its previous jobs). It is **not a hard
+deadline**: one socket operation already in flight can overrun by up to its 20 s timeout, plus JSON parsing. Actual worst case
+is therefore about 480 s + 20 s + parse (well under 9 minutes). The hard stop is the workflow step `timeout-minutes: 9`
+(job limit 10, leaving time for validate/push). Python cannot safely kill a blocked urllib call in a worker thread, so a
+strict in-process deadline was not attempted.
+
+## Job lifecycle (active / stale / closed / expired)
 
 | State | When |
 |---|---|
-| fresh | seen in a fully successful, well-formed fetch of its board this run (`last_verified` = now) |
+| active (fresh) | seen in a fully successful, well-formed fetch of its board this run (`last_verified` = now) |
 | stale (`stale: true`, old `last_verified`) | board could not answer authoritatively: fetch failed, response malformed, **any malformed entry** (source `incomplete`, expiry suspended), or a valid empty response not yet confirmed |
+| closed (dropped, never restored) | the board explicitly says filled / closed / unlisted / past deadline (Ashby `isListed:false`, Greenhouse `application_deadline`, "position has been filled" text). Stale carry-forward skips these ids even when another row is malformed or the next fetch fails |
 | expired (dropped) | absent from a fully successful response; OR **3 consecutive valid empty responses** (any previous board size; about 90 min at the 30-min cadence); OR not verified for 7 days (a board that fails forever cannot keep ghost vacancies) |
 
-A non-empty well-formed response resets the empty streak (`sources[].empty_streak`). `incomplete` and `failed` sources both count
+Empties must be consecutive AND successful: a failed or malformed (incomplete) response resets `sources[].empty_streak` to 0, as does any non-empty well-formed response. If every board is unavailable, the last good snapshot is written back with source statuses/errors and `last_attempt` but `generated_at`/`last_verified` are NOT advanced (exit code 2; the workflow publishes it to live-data, skips the Pages deploy and fails the run); with no valid previous data, or when everything would age out to an empty list, the file is left untouched. The frontend and `validate_snapshot.py` both reject a job whose `last_verified` is older than 7 days, and the page withholds Apply for any such record. `incomplete` and `failed` sources both count
 as not ok (`sources_failed`).
 
 ## Remaining hidden-test risk (original assignment)

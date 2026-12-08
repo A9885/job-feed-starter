@@ -14,6 +14,9 @@ SCHEMA = 2
 #   fresh   - seen in a fully successful fetch of its own board this run (last_verified = now).
 #   stale   - carried over because its board could not give an authoritative answer this run (fetch failed, response
 #             malformed/incomplete, or an empty response not yet confirmed); kept with stale=true and its OLD last_verified.
+#             A failed or malformed response also resets the consecutive-empty counter (empties must be consecutive).
+#   closed  - the board EXPLICITLY says filled/closed/unlisted/past deadline (or the text does): dropped now and never
+#             restored by stale carry-forward, even when another row of the same response is malformed.
 #   expired - dropped when (a) absent from a fully successful, well-formed response, (b) the board returned a valid empty
 #             response EMPTY_CONFIRMATIONS times in a row (any previous board size), or (c) not verified for
 #             MAX_UNVERIFIED_DAYS, so a board that fails forever cannot keep ghost vacancies alive.
@@ -52,7 +55,8 @@ def write_atomic(path, obj):
 
 
 def build(companies, previous, now, fetch=fetch_json):
-    """-> output dict, or None if every source failed."""
+    """-> output dict. If every source failed: the previous snapshot with updated source metadata (not marked fresh), or None
+    when there is no valid previous data to preserve."""
     ts = now.strftime(FMT)
     for c in companies:
         build_url(c["ats"], c["id"])  # validates ats + id, raises on bad entries
@@ -69,7 +73,7 @@ def build(companies, previous, now, fetch=fetch_json):
         name, new, listed, skipped = c["name"], [], 0, 0
         old_src = prev_src.get((c["ats"], c["id"]), {})
         old_jobs = [j for j in prev_jobs.values() if str(j.get("id", "")).startswith(prefix)]
-        streak, status, carry = 0, "ok", err is not None
+        streak, status, carry, closed = 0, "ok", err is not None, set()
         if err is None:
             try:
                 parsed, api_name = PARSERS[c["ats"]](data)
@@ -84,11 +88,12 @@ def build(companies, previous, now, fetch=fetch_json):
                     status, carry = "incomplete", True
                     err = f"empty response {streak}/{EMPTY_CONFIRMATIONS} (unconfirmed); keeping previous jobs"
             elif parsed.bad:  # a malformed entry may be a still-open job: absence proves nothing, so no expiry this run
-                status, carry = "incomplete", True
+                status, carry, streak = "incomplete", True, 0
                 err = f"{parsed.bad} malformed entries; expiry suspended, keeping previous jobs"
         if err is None or status == "incomplete":
             stats["skipped_malformed"] += skipped
             stats["excluded_closed"] += parsed.closed
+            closed |= {prefix + n for n in parsed.closed_ids}
             stats["excluded_location_conflict"] += parsed.conflicts
             for p in parsed:
                 if not apply_url_ok(c["ats"], c["id"], p["native_id"], p["apply_url"]):
@@ -109,10 +114,12 @@ def build(companies, previous, now, fetch=fetch_json):
                                 "first_seen": (old or {}).get("first_seen") or ts, "last_verified": ts})
                 else:
                     stats[EXCLUSION_STAT.get(kind, "excluded_no_signal")] += 1
+                    if kind == "closed":
+                        closed.add(prefix + p["native_id"])
         if carry:  # not authoritative: previous jobs stay (flagged stale) until they age out
             have = {j["id"] for j in new}
             for j in old_jobs:
-                if j["id"] in have:
+                if j["id"] in have or j["id"] in closed:  # explicitly closed/filled: never restored
                     continue
                 if (j.get("last_verified") or "") < cutoff:
                     stats["expired_unverified"] += 1
@@ -123,14 +130,12 @@ def build(companies, previous, now, fetch=fetch_json):
         last_ok = ts if status == "ok" else old_src.get("last_ok")
         if status == "failed":
             listed, skipped = old_src.get("listed", 0), old_src.get("skipped", 0)
-            streak = int(old_src.get("empty_streak") or 0)
+            streak = 0  # a failed response breaks the run of consecutive empty responses
         jobs += new
         sources.append({"company": name, "ats": c["ats"], "id": c["id"], "status": status,
                         "count": len(new), "listed": listed, "skipped": skipped, "error": err, "last_ok": last_ok,
                         "empty_streak": streak})
     ok = sum(s["status"] == "ok" for s in sources)  # "failed" and "incomplete" both count as not ok
-    if ok == 0:
-        return None
     jobs.sort(key=lambda j: j.get("posted_at") or "", reverse=True)
     jobs.sort(key=lambda j: j.get("posted_at") is None)  # stable: nulls last
     final, merged = dedupe_live(jobs)  # same requisition id or canonical URL; same title+city alone is NOT a duplicate
@@ -140,7 +145,16 @@ def build(companies, previous, now, fetch=fetch_json):
         counts[j["source"]] += 1
     for s in sources:  # count = jobs actually listed after dedupe
         s["count"] = sum(j["id"].startswith(f"{s['ats']}:{s['id']}:") for j in final)
-    return {"schema": SCHEMA, "generated_at": ts, "last_verified": ts, "sources": sources,
+    # Every board unavailable: persist the attempt (source statuses/errors, last_attempt) on top of the last good snapshot,
+    # but DO NOT claim freshness (generated_at / last_verified stay as they were, so the freshness gate still fails) and
+    # never replace valid data by an empty or unknown snapshot (None => caller leaves the file untouched).
+    degraded = ok == 0
+    prev_gen = previous.get("generated_at")
+    if degraded and not (isinstance(prev_gen, str) and prev_gen and final):
+        return None
+    gen = prev_gen if degraded else ts
+    ver = (previous.get("last_verified") or prev_gen) if degraded else ts
+    return {"schema": SCHEMA, "generated_at": gen, "last_verified": ver, "last_attempt": ts, "sources": sources,
             "totals": {"jobs": len(final), "fresher": sum(not j["experience_ambiguous"] for j in final),
                        "ambiguous": sum(j["experience_ambiguous"] for j in final), "sources_ok": ok,
                        "sources_failed": len(sources) - ok, "by_source": counts},
@@ -160,6 +174,9 @@ def main(argv=None, now=None, fetch=fetch_json):
         return 1
     write_atomic(a.out, out)
     t = out["totals"]
+    if t["sources_ok"] == 0:  # exit 2: metadata persisted, data NOT refreshed (workflow publishes it, then fails the run)
+        print(f"all sources unavailable: kept {t['jobs']} stale jobs, wrote attempt metadata to {a.out}", file=sys.stderr)
+        return 2
     print(f"wrote {a.out}: {t['jobs']} jobs ({t['fresher']} fresher, {t['ambiguous']} ambiguous), "
           f"{t['sources_ok']} ok / {t['sources_failed']} failed sources")
     return 0

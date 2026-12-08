@@ -1,7 +1,8 @@
 {
  "schema": 2,
- "generated_at": "2026-12-08T14:21:12Z",
- "last_verified": "2026-12-08T14:21:12Z",
+ "generated_at": "2026-12-08T14:38:17Z",
+ "last_verified": "2026-12-08T14:38:17Z",
+ "last_attempt": "2026-12-08T14:38:17Z",
  "sources": [
   {
    "company": "Databricks",
@@ -12,7 +13,7 @@
    "listed": 827,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -21,10 +22,10 @@
    "id": "okta",
    "status": "ok",
    "count": 0,
-   "listed": 349,
+   "listed": 348,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -36,7 +37,7 @@
    "listed": 229,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -48,7 +49,7 @@
    "listed": 364,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -60,7 +61,7 @@
    "listed": 102,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -72,7 +73,7 @@
    "listed": 40,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -84,7 +85,7 @@
    "listed": 25,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -92,11 +93,11 @@
    "ats": "greenhouse",
    "id": "groww",
    "status": "ok",
-   "count": 2,
+   "count": 3,
    "listed": 10,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -108,7 +109,7 @@
    "listed": 65,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -120,7 +121,7 @@
    "listed": 192,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -132,7 +133,7 @@
    "listed": 253,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -141,10 +142,10 @@
    "id": "datadog",
    "status": "ok",
    "count": 0,
-   "listed": 392,
+   "listed": 391,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -152,11 +153,11 @@
    "ats": "lever",
    "id": "paytm",
    "status": "ok",
-   "count": 19,
+   "count": 18,
    "listed": 189,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -168,7 +169,7 @@
    "listed": 61,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -180,7 +181,7 @@
    "listed": 10,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -192,7 +193,7 @@
    "listed": 16,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -204,7 +205,7 @@
    "listed": 37,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -216,7 +217,7 @@
    "listed": 48,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -228,7 +229,7 @@
    "listed": 885,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   },
   {
@@ -240,7 +241,7 @@
    "listed": 173,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T14:21:12Z",
+   "last_ok": "2026-12-08T14:38:17Z",
    "empty_streak": 0
   }
  ],
@@ -251,16 +252,16 @@
   "sources_ok": 20,
   "sources_failed": 0,
   "by_source": {
-   "greenhouse": 3,
-   "lever": 25,
+   "greenhouse": 4,
+   "lever": 24,
    "ashby": 0
   }
  },
  "stats": {
-  "india_jobs": 671,
-  "excluded_senior_title": 451,
-  "excluded_years": 133,
-  "excluded_no_signal": 59,
+  "india_jobs": 670,
+  "excluded_senior_title": 450,
+  "excluded_years": 136,
+  "excluded_no_signal": 56,
   "excluded_closed": 0,
   "excluded_not_fresher": 0,
   "excluded_location_conflict": 0,
@@ -289,7 +290,7 @@
    "apply_url": "https://jobs.lever.co/paytm/c42f8700-4d2f-4278-9046-328c1a5ae923",
    "posted_at": "2026-12-07T10:15:56Z",
    "first_seen": "2026-12-07T21:59:05Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Groww: We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial…",
@@ -310,7 +311,7 @@
    "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5056757101",
    "posted_at": "2026-12-03T04:28:34Z",
    "first_seen": "2026-12-08T14:21:12Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About the Team Our Human Resources team operates as a strategic partner to the business, focused on cultivating a high-performance culture where exceptional talent thrives. Our work is fundamentally guided by the DICE…",
@@ -331,7 +332,7 @@
    "apply_url": "https://jobs.lever.co/meesho/4699e2bb-8067-46dd-8be7-e8f94e5b476c",
    "posted_at": "2026-12-02T06:00:36Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "Talent Acquisition Intern (Non-IT Hiring) Company: Paytm | Location: Gurgaon (5 days work from office) Duration: 3 months | Joining: Immediate joiners only About the Role Join Paytm's Talent Acquisition team and get…",
@@ -353,7 +354,7 @@
    "apply_url": "https://jobs.lever.co/paytm/7da888f0-9a71-4941-a0c9-db906eb89447",
    "posted_at": "2026-12-01T05:00:24Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Us: Paytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants and online platforms. The company is on a mission to bring half a…",
@@ -374,7 +375,7 @@
    "apply_url": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e",
    "posted_at": "2026-11-26T12:25:25Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Groww: We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial…",
@@ -395,7 +396,7 @@
    "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5049076101",
    "posted_at": "2026-11-26T12:19:15Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Zeta Zeta is a Next-Gen Banking Tech company that empowers banks and fintechs to launch banking products for the future. It was founded by Bhavin Turakhia and Ramki Gaddipati in 2015. Our flagship processing…",
@@ -417,7 +418,7 @@
    "apply_url": "https://jobs.lever.co/zeta/331526ff-cb2d-4b93-a812-ff37ebb7edc2",
    "posted_at": "2026-11-26T06:40:13Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading digital payments and financial services company, serving millions of consumers and merchants across the country. Our Product teams build the experiences that power payments…",
@@ -439,7 +440,7 @@
    "apply_url": "https://jobs.lever.co/paytm/088a2cf3-101d-4ce8-91a7-880551d9cfd1",
    "posted_at": "2026-11-25T07:07:37Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "id": "lever:paytm:c8886602-f1b7-4c08-b181-f4d36b2d0e80",
@@ -457,7 +458,7 @@
    "apply_url": "https://jobs.lever.co/paytm/c8886602-f1b7-4c08-b181-f4d36b2d0e80",
    "posted_at": "2026-11-24T09:57:00Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "id": "lever:paytm:7da6d28a-6f4b-4d70-975b-5e358f1b3af0",
@@ -475,7 +476,7 @@
    "apply_url": "https://jobs.lever.co/paytm/7da6d28a-6f4b-4d70-975b-5e358f1b3af0",
    "posted_at": "2026-11-16T11:06:13Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About the Team Our Human Resources team operates as a strategic partner to the business, focused on cultivating a high-performance culture where exceptional talent thrives. Our work is fundamentally guided by the DICE…",
@@ -496,7 +497,7 @@
    "apply_url": "https://jobs.lever.co/meesho/3ee032da-ddff-4eb3-8bf6-14818b935920",
    "posted_at": "2026-11-12T07:05:33Z",
    "first_seen": "2026-12-08T14:21:12Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "Elastic, the Search AI Company, enables everyone to find the answers they need in real time, using all their data, at scale — unleashing the potential of businesses and people. The Elastic Search AI Platform, used by…",
@@ -517,7 +518,7 @@
    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=8337068&gh_jid=8337068",
    "posted_at": "2026-11-11T05:44:14Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "what is CRED? CRED is an exclusive community for India’s most trustworthy and creditworthy individuals, where the members are rewarded for good financial behavior. CRED was born out of a need to bring back the focus on…",
@@ -538,7 +539,7 @@
    "apply_url": "https://jobs.lever.co/cred/913a6616-78c9-4ca3-8c92-67ddea8a80df",
    "posted_at": "2026-11-05T08:36:05Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "Talent Acquisition Intern - Noida Noida, Uttar Pradesh HR – Recruitment / Intern / On-site Location: Noida Duration: 6 months Working days: 5 days work from office About Paytm Group: Paytm is India's leading mobile…",
@@ -559,7 +560,7 @@
    "apply_url": "https://jobs.lever.co/paytm/95eadc2b-27bf-40fe-b6e6-93aaeadd08f7",
    "posted_at": "2026-10-20T06:18:18Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "Location: Noida Duration: 3 months Working days: 5 days work from office About Paytm Group: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments…",
@@ -580,7 +581,28 @@
    "apply_url": "https://jobs.lever.co/paytm/6d7551f7-34c3-46a2-a4e4-18b29f15338c",
    "posted_at": "2026-10-19T05:47:40Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
+  },
+  {
+   "summary": "About Groww: We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial…",
+   "details": "About Groww:\n\nWe are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial journey. Customer obsession is in our DNA. Every product, every design, every algorithm down to the tiniest detail is executed keeping the customers’ needs and convenience in mind. Our people are our greatest strength. Everyone at Groww is driven by ownership, customer-centricity, integrity and the passion to constantly challenge the status quo.\n\nAre you as passionate about defying conventions and creating something extraordinary as we are? Let’s chat.\n\nOur Vision\n\nEvery individual deserves the knowledge, tools, and confidence to make informed financial decisions. At Groww, we are making sure every Indian feels empowered to do so through a cutting-edge multi-product platform offering a variety of financial services. Our long-term vision is to become the trusted financial partner for millions of Indians.\n\nOur Values\n\nOur culture enables us to be what we are — India’s fastest-growing financial services company. It fosters an environment where collaboration, transparency, and open communication take center-stage and hierarchies fade away. There is space for every individual to be themselves and feel motivated to bring their best to the table, as well as craft a promising career for themselves.\n\nThe values that form our foundation are:\n\nRadical customer centricity…",
+   "details_truncated": true,
+   "id": "greenhouse:groww:5000706101",
+   "company": "Groww",
+   "title": "Finance Content Creator",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru, India; Bengaluru-VTP, India",
+   "source": "greenhouse",
+   "experience": "1 - 2 years required (conflicts with fresher wording)",
+   "experience_ambiguous": true,
+   "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5000706101",
+   "posted_at": "2026-10-09T07:18:37Z",
+   "first_seen": "2026-12-08T14:38:17Z",
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
@@ -603,7 +625,7 @@
    "apply_url": "https://jobs.lever.co/paytm/426a6834-1397-4e65-94af-69874c790805",
    "posted_at": "2026-10-07T12:58:47Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Us: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
@@ -635,7 +657,7 @@
    "apply_url": "https://jobs.lever.co/paytm/df935f72-9721-414e-9a3b-e20a679fef07",
    "posted_at": "2026-10-03T10:16:54Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
@@ -651,12 +673,12 @@
    "country": "IN",
    "location": "Noida, Uttar Pradesh",
    "source": "lever",
-   "experience": "1+ years (stated, not clearly entry level)",
+   "experience": "1+ years required (conflicts with fresher wording)",
    "experience_ambiguous": true,
    "apply_url": "https://jobs.lever.co/paytm/9f059149-ed57-4539-9e06-0855096e7842",
    "posted_at": "2026-09-22T10:31:10Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "Location: Noida Duration: 3-6 months Working days: 5 days work from office About Paytm: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution…",
@@ -677,7 +699,7 @@
    "apply_url": "https://jobs.lever.co/paytm/36f0fe45-a771-4f97-aac1-0a9ca1d73f18",
    "posted_at": "2026-09-09T05:46:39Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
@@ -698,7 +720,7 @@
    "apply_url": "https://jobs.lever.co/paytm/88e8b698-8f03-4e09-9581-168f831fb3af",
    "posted_at": "2026-09-08T11:48:10Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Mindtickle Mindtickle is the leading AI-powered revenue enablement platform, helping sales teams learn faster, practice smarter, and perform at their best. We bring together onboarding, training, coaching…",
@@ -719,7 +741,7 @@
    "apply_url": "https://jobs.lever.co/mindtickle/d62b36db-b088-48c7-a606-4ed458e30208",
    "posted_at": "2026-08-21T13:36:26Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Us: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
@@ -740,7 +762,7 @@
    "apply_url": "https://jobs.lever.co/paytm/271d28ce-e61c-4216-b7d4-adddd79eefa6",
    "posted_at": "2026-08-18T11:18:55Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Us: Paytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants, and online platforms. The company is on a mission to bring half a…",
@@ -761,7 +783,7 @@
    "apply_url": "https://jobs.lever.co/paytm/715e52dd-0a51-4ff7-be68-855112e56b99",
    "posted_at": "2026-08-03T09:54:47Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Us: Paytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants, and online platforms. The company is on a mission to bring half a…",
@@ -782,7 +804,7 @@
    "apply_url": "https://jobs.lever.co/paytm/84ffd393-c82b-484c-9a88-9f9ddef1b720",
    "posted_at": "2026-08-03T07:49:52Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About the Team The BizFin team at Meesho is a close-knit and high-performing team comprising professionals from Big 4 consulting firms, FMCG companies, and leading investment firms. The team includes Chartered…",
@@ -804,28 +826,7 @@
    "apply_url": "https://jobs.lever.co/meesho/22c4a7a0-43be-439e-9473-2f8074b3e8d5",
    "posted_at": "2026-05-21T13:58:00Z",
    "first_seen": "2026-12-08T14:21:12Z",
-   "last_verified": "2026-12-08T14:21:12Z"
-  },
-  {
-   "summary": "Role Overview: We are looking for a dynamic CST Associate for a blend of voice and non-voice processes. The role involves handling customer interactions across multiple communication channels. Key Responsibilities…",
-   "details": "Role Overview:\n\nWe are looking for a dynamic CST Associate for a blend of voice and non-voice processes. The role involves handling customer interactions across multiple communication channels.\n\nKey Responsibilities:\n\nHandle inbound and outbound customer callsRespond to customer queries via email, chat, and other digital platformsProvide accurate information on products, services, and policiesTroubleshoot issues and escalate when requiredMaintain professionalism and ensure customer satisfactionDocument interactions and follow up as neededCollaborate with internal teams to improve service qualityMeet KPIs and SLA targetsAdhere to company policies and processes\n\nSkills & Qualifications:\n\n2–4 years of experience in voice and non-voice customer serviceManage multiple chats/emails/calls simultaneouslyExcellent communication skills in English (written and verbal)Strong problem-solving abilitiesAbility to multitask efficientlyFamiliarity with CRM tools is an advantageComfortable working in a fast-paced environmentWillingness to work rotational shifts (6 days/week)Good interpersonal and teamwork skillsCandidates with hands on experience on AI tools would be preferred.\n\nOffice Location:",
-   "details_truncated": false,
-   "id": "lever:paytm:cca996fb-c2b7-46a7-8280-c793670aa81f",
-   "company": "Paytm",
-   "title": "Customer Support Associate",
-   "city": "Mumbai",
-   "cities": [
-    "Mumbai"
-   ],
-   "country": "IN",
-   "location": "Mumbai, Maharashtra",
-   "source": "lever",
-   "experience": "Junior-level title, years not stated",
-   "experience_ambiguous": true,
-   "apply_url": "https://jobs.lever.co/paytm/cca996fb-c2b7-46a7-8280-c793670aa81f",
-   "posted_at": "2026-05-07T10:22:03Z",
-   "first_seen": "2026-12-08T14:21:12Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "About Us: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
@@ -846,7 +847,7 @@
    "apply_url": "https://jobs.lever.co/paytm/74ce5d90-26b5-41b5-81dc-2ba5b862da60",
    "posted_at": "2026-04-21T08:05:56Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   },
   {
    "summary": "Job Role : Telecaller Job Location : Goregaon, Mumbai Education : Graduation About Us: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution…",
@@ -867,7 +868,7 @@
    "apply_url": "https://jobs.lever.co/paytm/552ba2c8-ffb8-4342-8d8c-ca1903800a68",
    "posted_at": "2026-04-08T11:13:19Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T14:21:12Z"
+   "last_verified": "2026-12-08T14:38:17Z"
   }
  ]
 }

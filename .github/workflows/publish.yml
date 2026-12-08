@@ -82,11 +82,27 @@ jobs:
             cp docs/live_jobs.json "$RUNNER_TEMP/out/live_jobs.json"
             echo "LEASE=live-data:" >> "$GITHUB_ENV"   # empty expected value = branch must not exist
           fi
-      # livefeed reads the previous snapshot from --out (merge/expiry) and rewrites it.
-      # Exits non-zero if every source failed, which stops the job before anything is pushed.
-      - run: python -m livefeed --out "$RUNNER_TEMP/out/live_jobs.json"
-      - name: Validate refreshed snapshot
-        run: python scripts/validate_snapshot.py "$RUNNER_TEMP/out/live_jobs.json" --max-age-hours 1 --min-sources-ok 10
+      # livefeed reads the previous snapshot from --out (merge/expiry) and rewrites it. Exit codes: 0 refreshed;
+      # 1 nothing usable (file untouched); 2 every board down: the last good snapshot + attempt metadata was written
+      # (not marked fresh) so it is published to live-data below, and the run is then failed (deploy is skipped).
+      # Time: the fetch has a soft 480 s budget (livefeed/fetch.py: no new request/retry after it; one in-flight socket
+      # operation may overrun by <= 20 s). timeout-minutes 9 is the HARD stop; the job limit (10) leaves room for the rest.
+      - name: Refresh snapshot
+        timeout-minutes: 9
+        run: |
+          set -euo pipefail
+          RC=0
+          python -m livefeed --out "$RUNNER_TEMP/out/live_jobs.json" || RC=$?
+          echo "LIVEFEED_RC=$RC" >> "$GITHUB_ENV"
+          [ "$RC" -eq 0 ] || [ "$RC" -eq 2 ] || exit 1
+      - name: Validate snapshot
+        run: |
+          set -euo pipefail
+          if [ "$LIVEFEED_RC" = "0" ]; then
+            python scripts/validate_snapshot.py "$RUNNER_TEMP/out/live_jobs.json" --max-age-hours 1 --min-sources-ok 10
+          else  # degraded run: structure must still be valid, freshness is (correctly) not claimed
+            python scripts/validate_snapshot.py "$RUNNER_TEMP/out/live_jobs.json"
+          fi
       # One orphan commit, force-pushed: history of 30-min data commits is worthless and would
       # grow the repo forever. --force-with-lease (pinned to the sha we fetched) instead of a
       # bare force so we never clobber a branch somebody else moved meanwhile.
@@ -108,6 +124,10 @@ jobs:
           name: snapshot
           path: ${{ runner.temp }}/out/live_jobs.json
           if-no-files-found: error
+      - name: Fail a degraded run (every board was unavailable)
+        run: |
+          set -euo pipefail
+          [ "$LIVEFEED_RC" = "0" ] || { echo "::error::every source was unavailable; attempt metadata saved, data NOT refreshed"; exit 1; }
 
   deploy:
     needs: [test, refresh]

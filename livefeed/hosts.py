@@ -6,3 +6,13 @@ TRUSTED_HOSTS = (
     "jobs.ashbyhq.com", "www.okta.com", "databricks.com", "jobs.elastic.co", "careers.airbnb.com",
     "www.coinbase.com", "careers.datadoghq.com",
 )
+
+# ATS-hosted apply pages (any board on that ATS; the PATH must still name the board and requisition: provenance.py).
+ATS_HOSTS = {"lever": ("jobs.lever.co",), "ashby": ("jobs.ashbyhq.com",),
+             "greenhouse": ("boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io")}
+# Employer-hosted career sites, bound to ONE Greenhouse board each: another company's career site is never accepted for
+# this board even when the gh_jid requisition parameter matches. Mirrored in docs/index.html (tests keep them equal).
+EMPLOYER_HOSTS = {
+    "databricks": ("databricks.com",), "okta": ("www.okta.com",), "elastic": ("jobs.elastic.co",),
+    "airbnb": ("careers.airbnb.com",), "coinbase": ("www.coinbase.com",), "datadog": ("careers.datadoghq.com",),
+}

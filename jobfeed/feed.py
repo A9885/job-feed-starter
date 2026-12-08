@@ -21,7 +21,7 @@ def min_years(experience):
     ('2025 batch', 'graduating 2024') is a graduation year, never experience: 0 if it says batch/graduate/pass-out,
     else unknown. Other unrelated numbers ('10 LPA', 'Level 3') are ignored; a field that is only '2' / '1-3' / '5+' is still read as years."""
     e = experience.lower()
-    if "fresher" in e or "intern" in e:
+    if re.search(r"\b(?:freshers?|intern(?:ship)?s?)\b", e):  # word match: "Internal transfer", "refresher" are not freshers
         return 0
     m = _YEAR_UNIT.search(e)
     if m:

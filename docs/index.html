@@ -99,10 +99,77 @@ const el = (tag, cls, text, parent) => { const e = document.createElement(tag); 
 // Staleness thresholds: the feed is refreshed ~every 30 min. If generated_at is older than STALE_MS (2 h) the header
 // time turns into a warning and a banner appears. Re-evaluated every TICK_MS (60 s) while the page is open.
 const STALE_MS = 2 * 3600e3, TICK_MS = 60e3, FETCH_TIMEOUT_MS = 10e3;
-// Must equal livefeed/hosts.py TRUSTED_HOSTS (tests/test_frontend_static.py checks it).
+// VALIDATION-BEGIN: pure functions (no DOM). tests/test_schema_parity.py runs this block under node against the SAME
+// fixtures as scripts/validate_snapshot.py. Host tables must equal livefeed/hosts.py (tests/test_frontend_static.py).
 const TRUSTED_HOSTS = ["jobs.lever.co", "boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io", "jobs.ashbyhq.com", "www.okta.com", "databricks.com", "jobs.elastic.co", "careers.airbnb.com", "www.coinbase.com", "careers.datadoghq.com"];
-let uid = 0;
+const ATS_HOSTS = {lever: ["jobs.lever.co"], ashby: ["jobs.ashbyhq.com"], greenhouse: ["boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io"]};
+const EMPLOYER_HOSTS = {databricks: ["databricks.com"], okta: ["www.okta.com"], elastic: ["jobs.elastic.co"], airbnb: ["careers.airbnb.com"], coinbase: ["www.coinbase.com"], datadog: ["careers.datadoghq.com"]};
 const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby'};
+const STALE_DAYS = 7, SKEW_MS = 5 * 60e3;
+const pt = s => { if (typeof s !== 'string') return null; const t = Date.parse(s); return isNaN(t) ? null : t; };
+const str = v => typeof v === 'string' && v.trim() !== '';
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+// strict UTC 'Z' timestamp that round-trips (rejects Feb 30, hour 24, leap seconds)
+const isoOk = v => typeof v === 'string' && ISO.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 19) + 'Z' === v;
+const optText = (v, n) => v === undefined || (typeof v === 'string' && [...v].length <= n && !/<\/?[a-zA-Z][^>]*>/.test(v));
+const optBool = v => v === undefined || typeof v === 'boolean';
+// The apply URL must come from THIS job's board: https, no credentials, default port, an allowed host FOR THIS board,
+// and the board + requisition in the path (or gh_jid for an employer career site bound to this Greenhouse board).
+function applyOk(u, source, board, native) {
+  if (typeof u !== 'string' || /\\/.test(u) || /\/\.{1,2}(?:[\/?#]|$)/.test(u) || u.split(/[?#]/)[0].includes('%')) return false;
+  let x; try { x = new URL(u); } catch { return false; }
+  if (x.protocol !== 'https:' || x.username || x.password || x.port !== '' || !TRUSTED_HOSTS.includes(x.hostname)) return false;
+  if (source === 'lever' || source === 'ashby') return ATS_HOSTS[source].includes(x.hostname) && x.pathname === '/' + board + '/' + native;
+  if (source === 'greenhouse') {
+    if (ATS_HOSTS.greenhouse.includes(x.hostname)) return x.pathname === '/' + board + '/jobs/' + native;
+    const g = x.searchParams.getAll('gh_jid');
+    return (Object.hasOwn(EMPLOYER_HOSTS, board) ? EMPLOYER_HOSTS[board] : []).includes(x.hostname) && g.length > 0 && g.every(v => v === native);
+  }
+  return false;
+}
+function idParts(id) { const p = id.split(':'); return p.length >= 3 && /^[A-Za-z0-9_-]+$/.test(p[1]) && p.slice(2).join(':') ? [p[0], p[1], p.slice(2).join(':')] : null; }
+// A vacancy not re-verified for STALE_DAYS is no longer eligible for publication: rejected here, and Apply is withheld.
+const fresh = (j, now) => { const lv = pt(j.last_verified); return lv != null && now - lv <= STALE_DAYS * 86400e3; };
+function applyHref(j, now = Date.now()) {
+  const p = idParts(j.id);
+  return p && fresh(j, now) && applyOk(j.apply_url, j.source, p[1], p[2]) ? new URL(j.apply_url).href : null;
+}
+function cleanLive(j, now = Date.now()) {
+  if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
+  if (!['id', 'company', 'title', 'city', 'location', 'source', 'experience', 'apply_url', 'first_seen', 'last_verified'].every(k => str(j[k]))) return null;
+  if (!Object.hasOwn(SRC, j.source) || j.country !== 'IN' || typeof j.experience_ambiguous !== 'boolean') return null;
+  const p = idParts(j.id);
+  if (!p || p[0] !== j.source) return null;
+  if (!Array.isArray(j.cities) || !j.cities.length || !j.cities.every(str) || j.cities[0] !== j.city || new Set(j.cities).size !== j.cities.length) return null;
+  if (!isoOk(j.first_seen) || !isoOk(j.last_verified) || !(j.posted_at == null || isoOk(j.posted_at))) return null;
+  if (pt(j.first_seen) - now > SKEW_MS || pt(j.last_verified) - now > SKEW_MS || !fresh(j, now)) return null;
+  if (!optText(j.summary, 220) || !optText(j.details, 1500) || !(j.qualification === undefined || (str(j.qualification) && [...j.qualification].length <= 120)) || !optBool(j.details_truncated) || !optBool(j.stale)) return null;
+  return applyOk(j.apply_url, j.source, p[1], p[2]) ? j : null;
+}
+function cleanDemo(j) {
+  if (!j || ![j.title, j.company, j.city, j.experience, j.posted_on].every(str) || pt(j.posted_on) == null) return null;
+  return {...j, cities: [j.city]};
+}
+function validate(k, d, now = Date.now()) {
+  let raw;
+  if (k === 'live') {
+    if (!d || typeof d !== 'object') throw new Error('unexpected file format');
+    if (d.schema !== 2) throw new Error('unsupported data version');
+    if (!Array.isArray(d.jobs)) throw new Error('unexpected file format');
+    if (!isoOk(d.generated_at) || !isoOk(d.last_verified)) throw new Error('missing or invalid generated_at / last_verified');
+    if (pt(d.generated_at) - now > SKEW_MS) throw new Error('generated_at is in the future');
+    raw = d.jobs;
+  } else {
+    if (!Array.isArray(d)) throw new Error('unexpected file format');
+    raw = d;
+  }
+  const jobs = [];
+  const sources = k === 'live' && Array.isArray(d.sources) ? d.sources.filter(x => x && ['ok', 'failed', 'incomplete'].includes(x.status)) : [];
+  raw.forEach((j, i) => { const c = k === 'live' ? cleanLive(j, now) : cleanDemo(j); if (c) jobs.push(c); else console.warn('Skipping malformed ' + k + ' entry #' + i, j); });
+  return {jobs, skipped: raw.length - jobs.length, sources};
+}
+// VALIDATION-END
+let uid = 0;
 
 // Each dataset loads and fails independently. state: loading | ok | error
 const DS = {
@@ -111,7 +178,6 @@ const DS = {
 };
 let tab = 'live';
 
-const pt = s => { if (typeof s !== 'string') return null; const t = Date.parse(s); return isNaN(t) ? null : t; };
 const rel = ms => {
   const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
   if (m < 1) return 'just now';
@@ -120,13 +186,6 @@ const rel = ms => {
   const d = Math.floor(m / 1440); return d + ' day' + (d === 1 ? '' : 's') + ' ago';
 };
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
-const str = v => typeof v === 'string' && v.trim() !== '';
-const safeUrl = u => {
-  try {
-    const x = new URL(u);
-    return x.protocol === 'https:' && TRUSTED_HOSTS.includes(x.hostname) && !x.username && !x.password && x.port === '' ? x.href : null;
-  } catch { return null; }
-};
 const timeEl = (parent, prefix, t) => {
   const e = el('time', null, prefix + rel(t), parent); e.dateTime = new Date(t).toISOString(); e.title = new Date(t).toLocaleString();
   e.dataset.ts = t; e.dataset.prefix = prefix;
@@ -141,57 +200,6 @@ async function fetchJson(url) {
   } catch (e) {
     throw ac.signal.aborted ? new Error('timed out after ' + FETCH_TIMEOUT_MS / 1000 + ' s') : e;
   } finally { clearTimeout(timer); }
-}
-
-const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
-const isoOk = v => typeof v === 'string' && ISO.test(v) && !isNaN(Date.parse(v));
-const optStr = (v, n) => v === undefined || (typeof v === 'string' && v.length <= n);
-const optBool = v => v === undefined || typeof v === 'boolean';
-const GH_HOSTS = ["boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io"];
-// Mirrors the backend validator: apply URL must come from the job's own board/posting.
-function provenance(u, source, board, native) {
-  let x; try { x = new URL(u); } catch { return false; }
-  if (x.protocol !== 'https:' || x.username || x.password || x.port !== '' || !TRUSTED_HOSTS.includes(x.hostname)) return false;
-  if (source === 'lever') return x.hostname === 'jobs.lever.co' && x.pathname === '/' + board + '/' + native;
-  if (source === 'ashby') return x.hostname === 'jobs.ashbyhq.com' && x.pathname === '/' + board + '/' + native;
-  if (GH_HOSTS.includes(x.hostname)) {
-    const pre = '/' + board + '/jobs/' + native;
-    return x.pathname.startsWith(pre) && (x.pathname.length === pre.length || x.pathname[pre.length] === '/');
-  }
-  const g = x.searchParams.getAll('gh_jid');
-  return g.length > 0 && g.every(v => v === native);
-}
-function cleanLive(j) {
-  if (!j || typeof j !== 'object') return null;
-  if (!['id', 'company', 'title', 'city', 'location', 'source', 'experience', 'apply_url', 'first_seen', 'last_verified'].every(k => str(j[k]))) return null;
-  if (!SRC[j.source] || j.country !== 'IN' || typeof j.experience_ambiguous !== 'boolean') return null;
-  const p = j.id.split(':'), native = p.slice(2).join(':');
-  if (p.length < 3 || p[0] !== j.source || !/^[A-Za-z0-9_-]+$/.test(p[1]) || !native) return null;
-  if (!Array.isArray(j.cities) || !j.cities.length || !j.cities.every(str) || j.cities[0] !== j.city || new Set(j.cities).size !== j.cities.length) return null;
-  if (!isoOk(j.first_seen) || !isoOk(j.last_verified) || !(j.posted_at == null || isoOk(j.posted_at))) return null;
-  if (!optStr(j.summary, 220) || !optStr(j.details, 1500) || !optStr(j.qualification, 120) || !optBool(j.details_truncated) || !optBool(j.stale)) return null;
-  return provenance(j.apply_url, j.source, p[1], native) ? j : null;
-}
-function cleanDemo(j) {
-  if (!j || ![j.title, j.company, j.city, j.experience, j.posted_on].every(str) || pt(j.posted_on) == null) return null;
-  return {...j, cities: [j.city]};
-}
-function validate(k, d) {
-  let raw, clean = k === 'live' ? cleanLive : cleanDemo;
-  if (k === 'live') {
-    if (!d || typeof d !== 'object') throw new Error('unexpected file format');
-    if (d.schema !== 2) throw new Error('unsupported data version');
-    if (!Array.isArray(d.jobs)) throw new Error('unexpected file format');
-    if (!isoOk(d.generated_at)) throw new Error('missing or invalid generated_at');
-    raw = d.jobs;
-  } else {
-    if (!Array.isArray(d)) throw new Error('unexpected file format');
-    raw = d;
-  }
-  const jobs = [];
-  const sources = k === 'live' && Array.isArray(d.sources) ? d.sources.filter(x => x && ['ok', 'failed', 'incomplete'].includes(x.status)) : [];
-  raw.forEach((j, i) => { const c = clean(j); if (c) jobs.push(c); else console.warn('Skipping malformed ' + k + ' entry #' + i, j); });
-  return {jobs, skipped: raw.length - jobs.length, sources};
 }
 
 async function load(k) {
@@ -329,7 +337,7 @@ function liveCard(j) {
   const left = el('span', null, null, foot);
   const lv = pt(j.last_verified);
   if (lv != null) timeEl(left, 'verified ', lv);
-  const url = safeUrl(j.apply_url);
+  const url = applyHref(j);
   if (url) {
     const a = el('a', 'apply', 'Apply Now', foot);
     a.dataset.role = 'apply'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
