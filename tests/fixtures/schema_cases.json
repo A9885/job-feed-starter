@@ -809,8 +809,25 @@
      "ambiguous": 0,
      "sources_ok": 1,
      "sources_failed": 0,
-     "by_source": {}
-    }
+     "by_source": {
+      "greenhouse": 0,
+      "lever": 0,
+      "ashby": 0
+     }
+    },
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "acme",
+      "status": "ok",
+      "count": 0,
+      "listed": 0,
+      "skipped": 0,
+      "error": null,
+      "last_ok": "2026-12-08T12:00:00Z"
+     }
+    ]
    }
   },
   {
@@ -857,6 +874,249 @@
       "status": "ok"
      }
     ]
+   }
+  },
+  {
+   "name": "metadata: duplicate source identity (same ats+id twice, count doubled)",
+   "valid": false,
+   "top_set": {
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "acme",
+      "status": "ok",
+      "count": 1,
+      "listed": 1,
+      "skipped": 0,
+      "error": null,
+      "last_ok": "2026-12-08T12:00:00Z"
+     },
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "acme",
+      "status": "ok",
+      "count": 1,
+      "listed": 1,
+      "skipped": 0,
+      "error": null,
+      "last_ok": "2026-12-08T12:00:00Z"
+     }
+    ],
+    "totals": {
+     "jobs": 1,
+     "fresher": 1,
+     "ambiguous": 0,
+     "sources_ok": 2,
+     "sources_failed": 0,
+     "by_source": {
+      "greenhouse": 0,
+      "lever": 1,
+      "ashby": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "metadata: inflated source count (999)",
+   "valid": false,
+   "top_set": {
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "acme",
+      "status": "ok",
+      "count": 999,
+      "listed": 1,
+      "skipped": 0,
+      "error": null,
+      "last_ok": "2026-12-08T12:00:00Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "metadata: source count missing",
+   "valid": false,
+   "top_set": {
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "acme",
+      "status": "ok",
+      "listed": 1,
+      "skipped": 0,
+      "error": null,
+      "last_ok": "2026-12-08T12:00:00Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "metadata: totals.by_source missing",
+   "valid": false,
+   "top_set": {
+    "totals": {
+     "jobs": 1,
+     "fresher": 1,
+     "ambiguous": 0,
+     "sources_ok": 1,
+     "sources_failed": 0
+    }
+   }
+  },
+  {
+   "name": "metadata: by_source lacks a required source key (lever only)",
+   "valid": false,
+   "top_set": {
+    "totals": {
+     "jobs": 1,
+     "fresher": 1,
+     "ambiguous": 0,
+     "sources_ok": 1,
+     "sources_failed": 0,
+     "by_source": {
+      "lever": 1
+     }
+    }
+   }
+  },
+  {
+   "name": "metadata: by_source inflated",
+   "valid": false,
+   "top_set": {
+    "totals": {
+     "jobs": 1,
+     "fresher": 1,
+     "ambiguous": 0,
+     "sources_ok": 1,
+     "sources_failed": 0,
+     "by_source": {
+      "greenhouse": 0,
+      "lever": 5,
+      "ashby": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "metadata: by_source unknown key",
+   "valid": false,
+   "top_set": {
+    "totals": {
+     "jobs": 1,
+     "fresher": 1,
+     "ambiguous": 0,
+     "sources_ok": 1,
+     "sources_failed": 0,
+     "by_source": {
+      "greenhouse": 0,
+      "lever": 1,
+      "ashby": 0,
+      "workday": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "metadata: totals.sources_ok disagrees with source statuses",
+   "valid": false,
+   "top_set": {
+    "totals": {
+     "jobs": 1,
+     "fresher": 1,
+     "ambiguous": 0,
+     "sources_ok": 3,
+     "sources_failed": 0,
+     "by_source": {
+      "greenhouse": 0,
+      "lever": 1,
+      "ashby": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "metadata: job belongs to no listed source",
+   "valid": false,
+   "top_set": {
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "other",
+      "status": "ok",
+      "count": 0,
+      "listed": 1,
+      "skipped": 0,
+      "error": null,
+      "last_ok": "2026-12-08T12:00:00Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "metadata: source count zero while a job is published",
+   "valid": false,
+   "top_set": {
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "acme",
+      "status": "ok",
+      "count": 0,
+      "listed": 1,
+      "skipped": 0,
+      "error": null,
+      "last_ok": "2026-12-08T12:00:00Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "metadata: valid, second source lists zero vacancies",
+   "valid": true,
+   "top_set": {
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "acme",
+      "status": "ok",
+      "count": 1,
+      "listed": 1,
+      "skipped": 0,
+      "error": null,
+      "last_ok": "2026-12-08T12:00:00Z"
+     },
+     {
+      "company": "Acme",
+      "ats": "ashby",
+      "id": "zero",
+      "status": "ok",
+      "count": 0,
+      "listed": 1,
+      "skipped": 0,
+      "error": null,
+      "last_ok": "2026-12-08T12:00:00Z"
+     }
+    ],
+    "totals": {
+     "jobs": 1,
+     "fresher": 1,
+     "ambiguous": 0,
+     "sources_ok": 2,
+     "sources_failed": 0,
+     "by_source": {
+      "greenhouse": 0,
+      "lever": 1,
+      "ashby": 0
+     }
+    }
    }
   }
  ]

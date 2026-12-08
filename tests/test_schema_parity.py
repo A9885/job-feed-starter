@@ -27,11 +27,12 @@ def snapshot(case):
         job.pop(k, None)
     src = job.get("source")
     src = src if src in vs.SOURCES else "lever"
+    bid = (str(job.get("id")).split(":") + ["acme", "acme"])[1] or "acme"  # the source row follows the record's own board id
     d = {"schema": 2, "policy": "strict-2", "generated_at": FX["now"], "last_verified": FX["now"], "last_attempt": FX["now"],
-         "sources": [{"company": "Acme", "ats": src, "id": "acme",
+         "sources": [{"company": "Acme", "ats": src, "id": bid,
                       "status": "ok", "count": 1, "listed": 1, "skipped": 0, "error": None, "last_ok": FX["now"]}],
          "totals": {"jobs": 1, "fresher": 1, "ambiguous": 0, "sources_ok": 1, "sources_failed": 0,
-                    "by_source": {src: 1}},
+                    "by_source": {"greenhouse": 0, "lever": 0, "ashby": 0, src: 1}},
          "stats": {}, "jobs": [job]}
     d.update(case.get("top_set", {}))
     d["jobs"] = [job if j == "__BASE__" else j for j in d["jobs"]]

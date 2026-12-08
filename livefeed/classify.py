@@ -38,7 +38,7 @@ TITLE_FRESHER = re.compile(r"\b(intern|internship|graduate|new grad|entry[- ]lev
                            r"articleship|article assistant|article trainee)\b", re.I)
 PREFERRED = re.compile(r"\b(?:preferred|prefer|nice[- ]to[- ]have|good[- ]to[- ]have|a plus|plus point|bonus|desirable|desired|"
                        r"advantage|ideally|optional|not (?:mandatory|required|necessary|essential))\b", re.I)
-MANDATORY = re.compile(r"\b(?:requires?d?|requirements?\s*:|mandatory|must|minimum|min\.?|at least|needs?|needed|essential|compulsory)", re.I)
+MANDATORY = re.compile(r"\b(?:requires?d?|requirements?\s*:|mandatory|must|minimum|min\.?|at least|needs?|needed|essential|compulsory|pre-?requisites?)", re.I)
 NOT_REQUIRED = re.compile(r"\b(?:not|n't|no)\s+(?:\w+\s+){0,2}?(?:required|needed|necessary|mandatory|essential|compulsory)\b", re.I)
 CONTRACT = re.compile(r"\b(?:contract\w*|fixed[- ]term|temporary|tenure|duration|period|stipend|probation|notice)\b", re.I)
 # Connectors that separate two experience statements in one sentence; each years expression takes its modifier
@@ -131,6 +131,9 @@ def normalize_numbers(text):
 # academic clause next to a mandatory one does not hide it.
 ACADEMIC = re.compile(r"\b(?:academic|acadamic|college|university|school|classroom|course ?work|capstone|thesis|dissertation|personal|side|hobby|"
                       r"self[- ]?(?:taught|learn\w*|study)|open[- ]source|projects?|volunteer\w*|hackathons?|coding (?:contests?|competitions?))\b", re.I)
+PROFESSIONAL = re.compile(r"\b(?:professional|industry|work(?:ing)?|commercial|employment|full[- ]time|paid)\s+(?:\w+\s+)?experience\b|\bexperience\s+(?:in|at)\s+(?:a\s+)?(?:professional|industry|work)", re.I)
+ALTERNATIVE = re.compile(r"\b(?:instead of|in lieu of|rather than|in place of|as an alternative|or equivalent|accepted)\b", re.I)
+NO_REQ = re.compile(r"\bno\b[^.;]{0,25}\bexperience\b[^.;]{0,20}\b(?:required|needed|necessary)\b|\bexperience\b[^.;]{0,20}\bnot\b[^.;]{0,10}\b(?:required|needed|necessary)\b", re.I)
 NO_EXP = re.compile(r"\b(?:no|without|not|neither|zero)\b[^.;]{0,25}\bexperience\b|\bexperience\b[^.;]{0,25}\b(?:not|n't)\b", re.I)
 PERSONA = re.compile(r"\b(?:freshers?|candidates?|applicants?|graduates?|you|those|individuals?|people|students?|someone|engineers?|developers?)\b"
                      r"[^.;]{0,40}?\b(?:with|having|who (?:have|has)|possess\w*)\s+(?:\w+\s+){0,3}?experience\b", re.I)
@@ -146,8 +149,12 @@ def _clause_evidence(desc):
         if ORG.search(sent) and not REQ.search(sent):
             continue
         for c in CONNECTOR.split(sent):
-            if not re.search(r"\bexperience\b", c, re.I) or YEARS.search(c) or ACADEMIC.search(c) or NO_EXP.search(c) \
-                    or NOT_REQUIRED.search(c) or PREFERRED.search(c):
+            if not re.search(r"\bexperience\b", c, re.I) or YEARS.search(c) or NO_EXP.search(c) or NOT_REQUIRED.search(c) or PREFERRED.search(c):
+                continue
+            # The word "project" never hides an explicit PROFESSIONAL-experience requirement ("... required for this project");
+            # only an academic/personal-project clause WITHOUT professional wording, or one that offers the project as an
+            # alternative ("project experience is accepted instead of professional experience"), is exempt.
+            if ACADEMIC.search(c) and (not PROFESSIONAL.search(c) or ALTERNATIVE.search(c)):
                 continue
             if MANDATORY.search(c):
                 mand = mand or c.strip()
@@ -213,6 +220,14 @@ def classify(title, desc):
     return kind, label
 
 
+def _nonnum(desc, clause):
+    """Mandatory experience without a number. If the same text also says experience is NOT required, the requirements
+    conflict and cannot be resolved: ambiguous (never published). Otherwise it is a plain experience requirement."""
+    if NO_REQ.search(desc):
+        return "ambiguous", f"conflicting experience requirements: {clause[:80]}"
+    return "years", None
+
+
 def _decide(title, desc, reqs):
     nonnum, unclear_exp = _clause_evidence(desc)
     m = TITLE_FRESHER.search(title)
@@ -222,7 +237,7 @@ def _decide(title, desc, reqs):
         if any(r.hard for r in mand):
             return "years", None
         if nonnum:
-            return "years", None
+            return _nonnum(desc, nonnum)
         if unclear_exp:
             return "ambiguous", f"unclear experience wording: {unclear_exp[:80]}"
         unclear = next((r for r in reqs if r.hard or r.one), None)  # any stated 1+ years, required or not
@@ -236,7 +251,7 @@ def _decide(title, desc, reqs):
     if any(r.hard for r in reqs):
         return "years", None
     if nonnum:  # mandatory experience without a number beats any fresher wording
-        return "years", None
+        return _nonnum(desc, nonnum)
     if unclear_exp:
         return "ambiguous", f"unclear experience wording: {unclear_exp[:80]}"
     one = next((r for r in reqs if r.one), None)

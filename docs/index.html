@@ -343,14 +343,14 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
         </div>
         <div class="jobs">
           <div id="fback" hidden></div>
-          <aside id="fpanel" aria-labelledby="h-filters">
+          <div id="fpanel">
             <div class="fh"><h2 id="h-filters">Filters</h2><button type="button" class="btn link" id="fclose">Close</button></div>
             <div><label class="lb" for="city">Location</label><div class="field sel"><select id="city"><option value="">All cities</option></select></div></div>
             <div><label class="lb" for="cat">Category</label><div class="field sel"><select id="cat"><option value="">All categories</option></select></div></div>
             <div><label class="lb" for="co">Company</label><div class="field sel"><select id="co"><option value="">All companies</option></select></div></div>
             <div><label class="lb" for="sort">Sort by</label><div class="field sel"><select id="sort"><option value="verified">Newest verified</option><option value="posted">Newest posted</option></select></div></div>
             <button type="button" class="btn" id="clearf">Clear filters</button>
-          </aside>
+          </div>
           <div class="stack" style="min-width:0" id="jobpanel" role="tabpanel" aria-labelledby="tab-live">
             <div class="tools">
               <div class="field" id="qf"><label class="sr" for="q">Search by job title</label><input id="q" type="search" placeholder="Search job title, e.g. analyst" autocomplete="off"></div>
@@ -524,7 +524,14 @@ function validateStrict(d, now = Date.now()) {
   if (new Set(d.jobs.map(j => j.id)).size !== n) bad('duplicate vacancy ids');
   if (!Array.isArray(d.sources) || v.sources.length !== d.sources.length) bad('malformed sources');
   const nn = x => x === undefined || (Number.isInteger(x) && x >= 0);
+  const ids = new Set(), per = {};
+  for (const j of d.jobs) { const q = j.id.split(':').slice(0, 2).join(':'); per[q] = (per[q] || 0) + 1; }
   for (const s of d.sources) {
+    const q = s.ats + ':' + s.id;
+    if (ids.has(q)) bad('duplicate source ' + q);
+    ids.add(q);
+    if (!Number.isInteger(s.count)) bad('source ' + q + ' has no count');
+    if (s.count !== (per[q] || 0)) bad('source ' + q + ' count ' + s.count + ' but ' + (per[q] || 0) + ' published jobs belong to it');
     if (!str(s.id) || !str(s.company) || !Object.hasOwn(SRC, s.ats) || !['count', 'listed', 'skipped', 'empty_streak'].every(k => nn(s[k])) || !(s.last_ok == null || isoOk(s.last_ok))) bad('malformed source entry');
   }
   const t = d.totals, ok = d.sources.filter(s => s.status === 'ok').length, by = {};
@@ -532,7 +539,10 @@ function validateStrict(d, now = Date.now()) {
   for (const j of d.jobs) by[j.source] = (by[j.source] || 0) + 1;
   const want = {jobs: n, ambiguous: 0, fresher: n, sources_ok: ok, sources_failed: d.sources.length - ok};
   for (const k of Object.keys(want)) if (t[k] !== want[k]) bad('totals.' + k + ' is ' + t[k] + ' but the data says ' + want[k]);
-  for (const [k, c] of Object.entries(t.by_source || {})) if ((by[k] || 0) !== c) bad('totals.by_source.' + k + ' does not match the data');
+  if (!t.by_source || typeof t.by_source !== 'object' || Array.isArray(t.by_source)) bad('totals.by_source is required');
+  for (const k of Object.keys(SRC)) if (t.by_source[k] !== (by[k] || 0)) bad('totals.by_source.' + k + ' does not match the data');
+  for (const k of Object.keys(t.by_source)) if (!Object.hasOwn(SRC, k)) bad('totals.by_source.' + k + ' is not a known source');
+  for (const q of Object.keys(per)) if (!ids.has(q)) bad('published jobs belong to unlisted source ' + q);
   return v;
 }
 // VALIDATION-END
@@ -934,12 +944,12 @@ function setBackgroundInert(on) { for (const sel of BACKGROUND) for (const e of 
 function openFilters() {
   if (mq.matches) return;
   $('fpanel').classList.add('open'); $('fback').hidden = false; $('fbtn').setAttribute('aria-expanded', 'true'); setBackgroundInert(true);
-  $('fpanel').setAttribute('role', 'dialog'); $('fpanel').setAttribute('aria-modal', 'true'); $('city').focus();
+  $('fpanel').setAttribute('role', 'dialog'); $('fpanel').setAttribute('aria-modal', 'true'); $('fpanel').setAttribute('aria-labelledby', 'h-filters'); $('city').focus();
 }
 function closeFilters(refocus) {
   const p = $('fpanel'), was = p.classList.contains('open');
   p.classList.remove('open'); $('fback').hidden = true; $('fbtn').setAttribute('aria-expanded', 'false'); setBackgroundInert(false);
-  p.removeAttribute('role'); p.removeAttribute('aria-modal');
+  p.removeAttribute('role'); p.removeAttribute('aria-modal'); p.removeAttribute('aria-labelledby');
   if (was && refocus) $('fbtn').focus();
 }
 $('fbtn').onclick = openFilters; $('fclose').onclick = () => closeFilters(true); $('fback').onclick = () => closeFilters(true);

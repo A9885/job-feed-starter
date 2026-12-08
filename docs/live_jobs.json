@@ -1,9 +1,9 @@
 {
  "schema": 2,
  "policy": "strict-2",
- "generated_at": "2026-12-08T17:15:57Z",
- "last_verified": "2026-12-08T17:15:57Z",
- "last_attempt": "2026-12-08T17:15:57Z",
+ "generated_at": "2026-12-08T17:43:09Z",
+ "last_verified": "2026-12-08T17:43:09Z",
+ "last_attempt": "2026-12-08T17:43:09Z",
  "sources": [
   {
    "company": "Databricks",
@@ -14,7 +14,7 @@
    "listed": 825,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -23,10 +23,10 @@
    "id": "okta",
    "status": "ok",
    "count": 0,
-   "listed": 345,
+   "listed": 344,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -38,7 +38,7 @@
    "listed": 231,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -47,10 +47,10 @@
    "id": "elastic",
    "status": "ok",
    "count": 0,
-   "listed": 362,
+   "listed": 361,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -59,10 +59,10 @@
    "id": "twilio",
    "status": "ok",
    "count": 0,
-   "listed": 99,
+   "listed": 100,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -74,7 +74,7 @@
    "listed": 40,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -83,10 +83,10 @@
    "id": "sumologic",
    "status": "ok",
    "count": 0,
-   "listed": 25,
+   "listed": 26,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -98,7 +98,7 @@
    "listed": 10,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -110,7 +110,7 @@
    "listed": 65,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -122,7 +122,7 @@
    "listed": 191,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -131,10 +131,10 @@
    "id": "coinbase",
    "status": "ok",
    "count": 0,
-   "listed": 253,
+   "listed": 255,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -143,10 +143,10 @@
    "id": "datadog",
    "status": "ok",
    "count": 0,
-   "listed": 394,
+   "listed": 395,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -158,7 +158,7 @@
    "listed": 189,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -170,7 +170,7 @@
    "listed": 61,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -182,7 +182,7 @@
    "listed": 10,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -194,7 +194,7 @@
    "listed": 16,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -206,7 +206,7 @@
    "listed": 37,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -218,7 +218,7 @@
    "listed": 48,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -230,7 +230,7 @@
    "listed": 886,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -239,10 +239,10 @@
    "id": "notion",
    "status": "ok",
    "count": 0,
-   "listed": 173,
+   "listed": 174,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -254,7 +254,7 @@
    "listed": 81,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -266,7 +266,7 @@
    "listed": 48,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -278,7 +278,7 @@
    "listed": 41,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -290,7 +290,7 @@
    "listed": 515,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -302,7 +302,7 @@
    "listed": 16,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -314,7 +314,7 @@
    "listed": 21,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -326,7 +326,7 @@
    "listed": 58,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -338,7 +338,7 @@
    "listed": 9,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -350,7 +350,7 @@
    "listed": 9,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -362,7 +362,7 @@
    "listed": 19,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -374,7 +374,7 @@
    "listed": 22,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -386,7 +386,7 @@
    "listed": 360,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -398,7 +398,7 @@
    "listed": 119,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -407,10 +407,10 @@
    "id": "cloudflare",
    "status": "ok",
    "count": 0,
-   "listed": 539,
+   "listed": 541,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -422,7 +422,7 @@
    "listed": 881,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -434,7 +434,7 @@
    "listed": 31,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -446,7 +446,7 @@
    "listed": 397,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -458,7 +458,7 @@
    "listed": 212,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -467,10 +467,10 @@
    "id": "coupa",
    "status": "ok",
    "count": 0,
-   "listed": 36,
+   "listed": 35,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -479,10 +479,10 @@
    "id": "elevenlabs",
    "status": "ok",
    "count": 0,
-   "listed": 93,
+   "listed": 92,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -491,10 +491,10 @@
    "id": "anthropic",
    "status": "ok",
    "count": 0,
-   "listed": 678,
+   "listed": 677,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -506,7 +506,7 @@
    "listed": 15,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -518,7 +518,7 @@
    "listed": 34,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -530,7 +530,7 @@
    "listed": 31,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -542,7 +542,7 @@
    "listed": 37,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -554,7 +554,7 @@
    "listed": 238,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -563,10 +563,10 @@
    "id": "amplitude",
    "status": "ok",
    "count": 0,
-   "listed": 49,
+   "listed": 50,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -578,7 +578,7 @@
    "listed": 138,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -590,7 +590,7 @@
    "listed": 159,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   },
   {
@@ -602,7 +602,7 @@
    "listed": 103,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-08T17:15:57Z",
+   "last_ok": "2026-12-08T17:43:09Z",
    "empty_streak": 0
   }
  ],
@@ -652,7 +652,7 @@
    "apply_url": "https://job-boards.greenhouse.io/sigmoid/jobs/8974090002",
    "posted_at": "2026-12-07T12:04:38Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. As a pioneer of the mobile QR payments revolution, Paytm enables small businesses and consumers through innovative…",
@@ -673,7 +673,7 @@
    "apply_url": "https://jobs.lever.co/paytm/c42f8700-4d2f-4278-9046-328c1a5ae923",
    "posted_at": "2026-12-07T10:15:56Z",
    "first_seen": "2026-12-07T21:59:05Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "About the Team Our Human Resources team operates as a strategic partner to the business, focused on cultivating a high-performance culture where exceptional talent thrives. Our work is fundamentally guided by the DICE…",
@@ -694,7 +694,7 @@
    "apply_url": "https://jobs.lever.co/meesho/4699e2bb-8067-46dd-8be7-e8f94e5b476c",
    "posted_at": "2026-12-02T06:00:36Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "WHO ARE WE? We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy! CloudSEK…",
@@ -715,7 +715,7 @@
    "apply_url": "https://job-boards.greenhouse.io/cloudsek/jobs/6272366004",
    "posted_at": "2026-11-27T11:01:58Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "WHO ARE WE? We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy! CloudSEK…",
@@ -737,7 +737,7 @@
    "apply_url": "https://job-boards.greenhouse.io/cloudsek/jobs/6272361004",
    "posted_at": "2026-11-27T10:48:38Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "About Us: Paytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants and online platforms. The company is on a mission to bring half a…",
@@ -758,7 +758,7 @@
    "apply_url": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e",
    "posted_at": "2026-11-26T12:25:25Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "About Groww: We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial…",
@@ -779,7 +779,7 @@
    "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5049076101",
    "posted_at": "2026-11-26T12:19:15Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "About Zeta Zeta is a Next-Gen Banking Tech company that empowers banks and fintechs to launch banking products for the future. It was founded by Bhavin Turakhia and Ramki Gaddipati in 2015. Our flagship processing…",
@@ -801,7 +801,7 @@
    "apply_url": "https://jobs.lever.co/zeta/331526ff-cb2d-4b93-a812-ff37ebb7edc2",
    "posted_at": "2026-11-26T06:40:13Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading digital payments and financial services company, serving millions of consumers and merchants across the country. Our Product teams build the experiences that power payments…",
@@ -823,7 +823,7 @@
    "apply_url": "https://jobs.lever.co/paytm/088a2cf3-101d-4ce8-91a7-880551d9cfd1",
    "posted_at": "2026-11-25T07:07:37Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "Role Overview 1. Video Production & Multimedia Content Creation Assist in creating training videos, explainer videos, and basic animated content. Support video editing activities, including trimming, adding transitions…",
@@ -844,7 +844,7 @@
    "apply_url": "https://jobs.lever.co/paytm/c8886602-f1b7-4c08-b181-f4d36b2d0e80",
    "posted_at": "2026-11-24T09:57:00Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "Zscaler (NASDAQ: ZS) accelerates digital transformation so customers can be more agile, efficient, resilient, and secure. The Zscaler Zero Trust Exchange platform protects thousands of customers from cyberattacks and…",
@@ -865,7 +865,7 @@
    "apply_url": "https://job-boards.greenhouse.io/zscaler/jobs/5261002007",
    "posted_at": "2026-10-16T15:27:41Z",
    "first_seen": "2026-12-08T17:11:21Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
@@ -888,7 +888,7 @@
    "apply_url": "https://jobs.lever.co/paytm/426a6834-1397-4e65-94af-69874c790805",
    "posted_at": "2026-10-07T12:58:47Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "About Fam (previously FamPay) Fam is India's first payments app for everyone above 11. FamApp helps make online and offline payments through UPI and FamCard. We are on a mission to raise a new, financially aware…",
@@ -909,7 +909,7 @@
    "apply_url": "https://jobs.lever.co/fampay/bbbbbfd2-1855-4991-82d5-84ef57607c24",
    "posted_at": "2026-09-23T12:29:36Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "Location: Noida Duration: 3-6 months Working days: 5 days work from office About Paytm: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution…",
@@ -930,7 +930,7 @@
    "apply_url": "https://jobs.lever.co/paytm/36f0fe45-a771-4f97-aac1-0a9ca1d73f18",
    "posted_at": "2026-09-09T05:46:39Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "What you’ll own as SDE I at Hevo: . Implement SaaS connectors for assigned applications, learning application specific nuances like basic auth and data extraction. . Assist in building simple REST API components…",
@@ -952,7 +952,7 @@
    "apply_url": "https://jobs.lever.co/hevodata/6cbbe304-e065-4711-bf3e-756795d2bc2a",
    "posted_at": "2026-07-27T06:58:22Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "WHO ARE WE? We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy! CloudSEK…",
@@ -973,7 +973,7 @@
    "apply_url": "https://job-boards.greenhouse.io/cloudsek/jobs/6115382004",
    "posted_at": "2026-07-14T13:46:45Z",
    "first_seen": "2026-12-08T16:43:11Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   },
   {
    "summary": "About the Team The BizFin team at Meesho is a close-knit and high-performing team comprising professionals from Big 4 consulting firms, FMCG companies, and leading investment firms. The team includes Chartered…",
@@ -995,7 +995,7 @@
    "apply_url": "https://jobs.lever.co/meesho/22c4a7a0-43be-439e-9473-2f8074b3e8d5",
    "posted_at": "2026-05-21T13:58:00Z",
    "first_seen": "2026-12-08T14:21:12Z",
-   "last_verified": "2026-12-08T17:15:57Z"
+   "last_verified": "2026-12-08T17:43:09Z"
   }
  ]
 }

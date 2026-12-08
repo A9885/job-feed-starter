@@ -71,6 +71,7 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
             e.append(f"{k} not a UTC 'Z' timestamp: {d[k]!r}")
     if not (isinstance(jobs, list) and isinstance(srcs, list) and isinstance(t, dict) and isinstance(d["stats"], dict)):
         return e + ["jobs/sources must be lists and totals/stats objects"]
+    seen_src = set()
     for i, sc in enumerate(srcs):
         w = f"sources[{i}]"
         if not isinstance(sc, dict):
@@ -80,6 +81,12 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
             e.append(f"{w}: status {sc.get('status')!r} not in {STATUSES}")
         if sc.get("ats") not in SOURCES or not nstr(sc.get("id")) or not nstr(sc.get("company")):
             e.append(f"{w}: ats/id/company invalid")
+        key = (sc.get("ats"), sc.get("id"))
+        if key in seen_src:
+            e.append(f"{w}: duplicate source identity {key[0]}:{key[1]}")
+        seen_src.add(key)
+        if "count" not in sc:
+            e.append(f"{w}: count is required")
         for k in ("count", "listed", "skipped", "empty_streak"):
             v = sc.get(k, 0)
             if not (isinstance(v, int) and not isinstance(v, bool) and v >= 0):
@@ -168,9 +175,29 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
     for k, v in want.items():
         if t.get(k) != v:
             e.append(f"totals.{k}={t.get(k)!r} but data says {v}")
-    for k, v in (t.get("by_source") or {}).items():
-        if by.get(k, 0) != v:
-            e.append(f"totals.by_source.{k}={v} but data says {by.get(k, 0)}")
+    bs = t.get("by_source")
+    if not isinstance(bs, dict):
+        e.append("totals.by_source is required (an object with greenhouse/lever/ashby counts)")
+    else:
+        for k in SOURCES:  # contract: all three keys, zeros included, equal to the published records per ATS
+            if bs.get(k) != by.get(k, 0):
+                e.append(f"totals.by_source.{k}={bs.get(k)!r} but data says {by.get(k, 0)}")
+        e += [f"totals.by_source.{k} is not a known source" for k in bs if k not in SOURCES]
+    # source.count = published jobs whose id starts with '<ats>:<board>:' (the documented semantics); sources and records agree
+    per = {}
+    for j in jobs:
+        p = id_parts(j.get("id")) if isinstance(j, dict) else None
+        if p:
+            per[(p[0], p[1])] = per.get((p[0], p[1]), 0) + 1
+    for i, sc in enumerate(srcs):
+        if isinstance(sc, dict) and isinstance(sc.get("count"), int) and not isinstance(sc.get("count"), bool):
+            want_c = per.get((sc.get("ats"), sc.get("id")), 0)
+            if sc["count"] != want_c:
+                e.append(f"sources[{i}]: count={sc['count']} but {want_c} published jobs belong to {sc.get('ats')}:{sc.get('id')}")
+    known = {(sc.get("ats"), sc.get("id")) for sc in srcs if isinstance(sc, dict)}
+    orphans = sum(n for k, n in per.items() if k not in known)
+    if orphans:
+        e.append(f"{orphans} published jobs belong to no listed source")
     return e
 
 

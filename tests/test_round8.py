@@ -195,7 +195,7 @@ def test_strict_candidate_check_rejects_malformed_and_accepts_valid_empty():
     block = re.search(r"// VALIDATION-BEGIN.*?// VALIDATION-END", HTML, re.S).group(0)
     d = json.loads((ROOT / "docs/live_jobs.json").read_text())
     now = int(datetime.fromisoformat(d["generated_at"].replace("Z", "+00:00")).timestamp() * 1000) + 60000
-    empty = dict(d, jobs=[], totals=dict(d["totals"], jobs=0, fresher=0, ambiguous=0, by_source={}))
+    empty = dict(d, jobs=[], totals=dict(d["totals"], jobs=0, fresher=0, ambiguous=0, by_source={"greenhouse": 0, "lever": 0, "ashby": 0}), sources=[dict(x, count=0) for x in d["sources"]])
     cases = {"good": d, "empty": empty, "one_empty_record": dict(d, jobs=[{}]), "good_plus_empty": dict(d, jobs=d["jobs"] + [{}]),
              "legacy": {k: v for k, v in d.items() if k != "policy"}, "bad_totals": dict(d, totals=dict(d["totals"], jobs=999)),
              "ambiguous": dict(d, jobs=[dict(d["jobs"][0], experience_ambiguous=True)] + d["jobs"][1:])}
