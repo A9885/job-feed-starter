@@ -116,6 +116,7 @@ def build(companies, previous, now, fetch=fetch_json):
                     stats[EXCLUSION_STAT.get(kind, "excluded_no_signal")] += 1
                     if kind == "closed":
                         closed.add(prefix + p["native_id"])
+        new = [j for j in new if j["id"] not in closed]  # explicit closure beats an open duplicate with the same requisition id
         if carry:  # not authoritative: previous jobs stay (flagged stale) until they age out
             have = {j["id"] for j in new}
             for j in old_jobs:

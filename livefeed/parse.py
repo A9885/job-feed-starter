@@ -199,7 +199,10 @@ def _valid(j, id_k, title_k, *url_ks):
 
 
 def _finish(res):
-    if res.listed and res.bad * 2 > res.listed:
+    """Records are isolated: one bad record never aborts the response or hides another record's closure evidence.
+    Only a response with NO structurally usable record at all is rejected (ValueError -> board treated as failed);
+    otherwise `res.bad > 0` marks it incomplete (run.py suspends expiry for the board)."""
+    if res.listed and res.bad >= res.listed:
         raise ValueError(f"malformed response: {res.bad}/{res.listed} entries invalid")
     return res
 
@@ -211,29 +214,52 @@ def _add(res, job):
         res.skipped += 1
 
 
+def _each(items, res, evidence, valid, one):
+    """Per record: (1) record explicit closure evidence FIRST (needs only an id), (2) validate, (3) parse, each guarded so
+    any exception (malformed nested field, wrong type) counts that record as bad and moves on."""
+    for j in items:
+        closed = False
+        try:
+            closed = bool(evidence(j))
+            if closed:
+                res.closed += 1
+                res.closed_ids.add(str(j["id"]))
+        except Exception:
+            pass
+        if closed:
+            continue
+        try:
+            if not valid(j):
+                raise ValueError("invalid record")
+            one(j)
+        except Exception:
+            res.bad += 1
+            res.skipped += 1
+
+
+def _has_id(j):
+    return isinstance(j, dict) and j.get("id") not in (None, "")
+
+
 def parse_greenhouse(data):
     items, res = _items(data, "jobs")
-    name = None
-    for j in items:
-        if not _valid(j, "id", "title", "absolute_url"):
-            res.bad += 1; res.skipped += 1
-            continue
-        name = name or (j.get("company_name") or "").strip() or None
+    name = []
+
+    def one(j):
+        name.append((j.get("company_name") or "").strip() or None)
         loc = (j.get("location") or {}).get("name") or ""
         pairs = [(loc, None)] + [(o.get("location") or o.get("name"), None) for o in j.get("offices") or [] if isinstance(o, dict)]
         if conflicts(pairs):
             res.conflicts += 1
-            continue
+            return
         cities, location = india_cities(pairs)
-        if not cities:
-            continue
-        if _deadline_passed(j.get("application_deadline")):
-            res.closed += 1
-            res.closed_ids.add(str(j["id"]))
-            continue
-        _add(res, _job(j["id"], j["title"], cities, location, j["absolute_url"],
-                       j.get("first_published") or j.get("updated_at"), to_paragraphs(j.get("content"))))
-    return _finish(res), name
+        if cities:
+            _add(res, _job(j["id"], j["title"], cities, location, j["absolute_url"],
+                           j.get("first_published") or j.get("updated_at"), to_paragraphs(j.get("content"))))
+
+    _each(items, res, lambda j: _has_id(j) and _deadline_passed(j.get("application_deadline")),
+          lambda j: _valid(j, "id", "title", "absolute_url"), one)
+    return _finish(res), next((n for n in name if n), None)
 
 
 def _deadline_passed(v):
@@ -243,10 +269,8 @@ def _deadline_passed(v):
 
 def parse_lever(data):
     items, res = _items(data, None)
-    for j in items:
-        if not _valid(j, "id", "text", "hostedUrl", "applyUrl"):
-            res.bad += 1; res.skipped += 1
-            continue
+
+    def one(j):
         cat = j.get("categories") or {}
         loc = cat.get("location") or ""
         country = j.get("country")
@@ -255,43 +279,42 @@ def parse_lever(data):
         pairs = [(loc, ov)] + [(x, None) for x in extra]
         if conflicts(pairs):
             res.conflicts += 1
-            continue
+            return
         cities, location = india_cities(pairs)
         if not cities:
-            continue
+            return
         desc = "\n\n".join(to_paragraphs(x) for x in [j.get("descriptionPlain") or ""] + [
             (x.get("text") or "") + "\n\n" + (x.get("content") or "") for x in j.get("lists") or [] if isinstance(x, dict)]
             + [j.get("additionalPlain") or ""] if x)
         _add(res, _job(j["id"], j["text"], cities, location, j.get("hostedUrl") or j.get("applyUrl"), j.get("createdAt"), desc))
+
+    _each(items, res, lambda j: False, lambda j: _valid(j, "id", "text", "hostedUrl", "applyUrl"), one)
     return _finish(res), None
+
+
+def _ctry(a):  # structured country of an Ashby address block: True/False/None (unknown)
+    c = ((a or {}).get("postalAddress") or {}).get("addressCountry") if isinstance(a, dict) else None
+    c = c.strip().lower() if isinstance(c, str) else ""
+    return (c in ("india", "in")) if c else None
 
 
 def parse_ashby(data):
     items, res = _items(data, "jobs")
-    for j in items:
-        if not _valid(j, "id", "title", "jobUrl", "applyUrl"):
-            res.bad += 1; res.skipped += 1
-            continue
-        if j.get("isListed") is False:
-            res.closed += 1
-            res.closed_ids.add(str(j["id"]))
-            continue
-        def _ctry(a):  # structured country of an Ashby address block: True/False/None (unknown)
-            c = ((a or {}).get("postalAddress") or {}).get("addressCountry") if isinstance(a, dict) else None
-            c = c.strip().lower() if isinstance(c, str) else ""
-            return (c in ("india", "in")) if c else None
+
+    def one(j):
         pairs = [(j.get("location") or "", _ctry(j.get("address")))]
         for sl in j.get("secondaryLocations") or []:  # secondary locations carry their own country metadata
             pairs.append((sl.get("location", "") if isinstance(sl, dict) else str(sl), _ctry(sl.get("address")) if isinstance(sl, dict) else None))
         if conflicts(pairs):
             res.conflicts += 1
-            continue
+            return
         cities, location = india_cities(pairs)
-        if not cities:
-            continue
-        _add(res, _job(j["id"], j["title"], cities, location, j.get("jobUrl") or j.get("applyUrl"),
-                       j.get("publishedAt"),
-                       to_paragraphs(j.get("descriptionPlain") or j.get("descriptionHtml"))))
+        if cities:
+            _add(res, _job(j["id"], j["title"], cities, location, j.get("jobUrl") or j.get("applyUrl"),
+                           j.get("publishedAt"), to_paragraphs(j.get("descriptionPlain") or j.get("descriptionHtml"))))
+
+    _each(items, res, lambda j: _has_id(j) and j.get("isListed") is False,
+          lambda j: _valid(j, "id", "title", "jobUrl", "applyUrl"), one)
     return _finish(res), None
 
 

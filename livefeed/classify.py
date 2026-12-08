@@ -41,6 +41,8 @@ PREFERRED = re.compile(r"\b(?:preferred|prefer|nice[- ]to[- ]have|good[- ]to[- ]
 MANDATORY = re.compile(r"\b(?:requires?d?|requirements?\s*:|mandatory|must|minimum|min\.?|at least|needs?|needed|essential|compulsory)", re.I)
 NOT_REQUIRED = re.compile(r"\b(?:not|n't|no)\s+(?:\w+\s+){0,2}?(?:required|needed|necessary|mandatory|essential|compulsory)\b", re.I)
 CONTRACT = re.compile(r"\b(?:contract\w*|tenure|duration|period|stipend|probation|notice)\b", re.I)
+# A sentence can hold opposite statements ("3 years not required, but 2 years of experience required"): each clause is judged alone.
+CLAUSE = re.compile(r",?\s+(?:but|however|although|though|whereas|while|yet)\b\s*|,\s*(?=\d)", re.I)
 EXPWORD = re.compile(r"\b(?:experience|exposure|background|working|work|industry|professional|hands[- ]on|track record)\b", re.I)
 # qualification requirements worth preserving on the card ("Qualified CA", "MBA", ...); CA is case-sensitive (not "ca")
 QUAL = re.compile(r"\b(?:(?:newly |recently )?qualified (?:(?-i:CA)|chartered accountants?|CMA|(?-i:CS)|company secretary)|(?-i:CA)[- ]qualified|"
@@ -100,19 +102,21 @@ class _Req:
 
 def _year_reqs(desc):
     """All years/months phrases that state a REQUIREMENT -> [_Req].
-    Skipped: company age / team statistics (ORG without requirement words), sentences that only say 'preferred / nice
-    to have / a plus', and sentences that NEGATE the requirement ('3 years of experience is not required')."""
+    Skipped: company age / team statistics (ORG without requirement words), clauses that only say 'preferred / nice
+    to have / a plus', and clauses that NEGATE the requirement ('3 years of experience is not required'). Clauses are
+    judged separately: '3 years not required, but 2 years of experience required' -> a mandatory 2 years."""
     out = []
     for sent in SENTENCE.split(desc):
         if ORG.search(sent) and not REQ.search(sent):
             continue
-        if NOT_REQUIRED.search(sent) or (PREFERRED.search(sent) and not MANDATORY.search(sent)):
-            continue
-        for y in YEARS.finditer(sent):
-            # "6 months contractual" is a contract length, not experience: months count only in an experience sentence
-            if y.group(3).lower().startswith("m") and (not EXPWORD.search(sent) or CONTRACT.search(sent)):
+        for clause in CLAUSE.split(sent):
+            if NOT_REQUIRED.search(clause) or (PREFERRED.search(clause) and not MANDATORY.search(clause)):
                 continue
-            out.append(_Req(y, bool(MANDATORY.search(sent))))
+            for y in YEARS.finditer(clause):
+                # "6 months contractual" is a contract length, not experience: months count only in an experience sentence
+                if y.group(3).lower().startswith("m") and (not EXPWORD.search(sent) or CONTRACT.search(sent)):
+                    continue
+                out.append(_Req(y, bool(MANDATORY.search(clause))))
     return out
 
 
@@ -142,9 +146,9 @@ def classify(title, desc):
         mand = [r for r in reqs if r.mandatory]
         if any(r.hard for r in mand):
             return "years", None
-        one = next((r for r in mand if r.one), None)
-        if one:  # conflicting evidence: flag, never confirm
-            return "ambiguous", f"{one.text} required, conflicts with fresher title"
+        unclear = next((r for r in reqs if r.hard or r.one), None)  # any stated 1+ years, required or not
+        if unclear:  # conflicting or unclear evidence: flag, never confirm
+            return "ambiguous", f"{unclear.text} stated, conflicts with fresher title"
         kw = m.group(1).lower()
         return "fresher", "Internship" if kw.startswith("intern") else f"{kw.capitalize()} (stated in title)"
     if TITLE_SENIOR.search(NOT_SENIOR.sub(" ", title)):

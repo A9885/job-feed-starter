@@ -23,7 +23,7 @@ def apply_url_ok(ats, board, native_id, url):
         if ats == "greenhouse":
             if host in ATS_HOSTS["greenhouse"]:
                 return path == f"/{board}/jobs/{native_id}"
-            ids = parse_qs(u.query).get("gh_jid", [])
+            ids = parse_qs(u.query, keep_blank_values=True).get("gh_jid", [])  # blanks kept: "?gh_jid=42&gh_jid=" is ambiguous
             return host in EMPLOYER_HOSTS.get(board, ()) and bool(ids) and all(i == native_id for i in ids)
     except ValueError:
         pass

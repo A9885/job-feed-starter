@@ -71,7 +71,7 @@ def fetch_json(ats, board_id, timeout=20, retries=2, sleep=time.sleep, deadline=
         if rem is not None and rem <= 0:
             raise RuntimeError("run time budget exhausted")
         try:
-            with _opener.open(req, timeout=timeout if rem is None else max(1, min(timeout, rem))) as r:
+            with _opener.open(req, timeout=timeout if rem is None else min(timeout, rem)) as r:
                 body = b""
                 while True:
                     chunk = r.read(65536)

@@ -744,6 +744,38 @@
    "top_set": {
     "last_verified": "x"
    }
+  },
+  {
+   "name": "employer url with blank duplicate gh_jid (?gh_jid=55&gh_jid=)",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=55&gh_jid="
+   }
+  },
+  {
+   "name": "employer url with blank gh_jid first",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=&gh_jid=55"
+   }
+  },
+  {
+   "name": "employer url with only a blank gh_jid",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid="
+   }
+  },
+  {
+   "name": "employer url with unrelated blank param stays valid",
+   "valid": true,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=55&utm="
+   }
   }
  ]
 }

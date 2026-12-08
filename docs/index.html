@@ -58,6 +58,7 @@
   .tog{margin-top:6px;border-color:var(--line);font-size:.9rem}
   .foot{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;font-size:.85rem;color:var(--mute)}
   .apply{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:44px;padding:10px 24px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;text-decoration:none}
+  .apply.off{opacity:.55;cursor:not-allowed}
   @media(min-width:480px){.foot{flex-direction:row;align-items:center;justify-content:space-between}}
   .sk{height:96px;border-radius:12px;background:var(--line);opacity:.5;animation:p 1.2s ease-in-out infinite alternate}
   @keyframes p{to{opacity:.2}}
@@ -242,8 +243,22 @@ function updateStale() {
   if (b.textContent !== msg) b.textContent = msg;
 }
 // Periodic refresh touches only text/banners, never the inputs or the list DOM, so focus and filters survive.
+// A vacancy crosses the 7-day verification limit while the page is open: Apply is disabled in place (same element, so focus
+// and expanded details survive). Run from tick(), on visibilitychange, and right before an Apply press (see liveCard).
+function lockApply(a, j) {
+  for (const k of ['href', 'target', 'rel']) a.removeAttribute(k);
+  a.setAttribute('aria-disabled', 'true'); a.setAttribute('role', 'link'); a.tabIndex = 0; a.classList.add('off');
+  a.textContent = 'Apply unavailable';
+  a.setAttribute('aria-label', 'Apply unavailable: ' + j.title + ' at ' + j.company + ' (not re-verified for ' + STALE_DAYS + ' days)');
+}
+function recheckApply(a) {
+  const art = a.closest('article'), j = art && DS.live.jobs.find(x => x.id === art.dataset.id);
+  if (a.hasAttribute('href') && (!j || !applyHref(j, Date.now()))) lockApply(a, j || {title: 'vacancy', company: ''});
+  return a.hasAttribute('href');
+}
 function tick() {
   updateHeader(); updateStale();
+  document.querySelectorAll('a.apply').forEach(recheckApply);
   for (const t of document.querySelectorAll('time[data-ts]')) t.textContent = t.dataset.prefix + rel(+t.dataset.ts);
 }
 
@@ -342,6 +357,8 @@ function liveCard(j) {
     const a = el('a', 'apply', 'Apply Now', foot);
     a.dataset.role = 'apply'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.setAttribute('aria-label', 'Apply Now: ' + j.title + ' at ' + j.company);
+    // Eligibility is re-checked against the clock right before the URL can be opened (touch/mouse press, click, middle click).
+    for (const ev of ['pointerdown', 'click', 'auxclick']) a.addEventListener(ev, e => { if (!recheckApply(a)) e.preventDefault(); });
   } else el('span', null, 'Link unavailable', foot);
   return c;
 }
@@ -373,6 +390,7 @@ $('city').addEventListener('change', render);
 render();
 load('live'); load('demo');
 setInterval(tick, TICK_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });  // timers are throttled in background tabs
 </script>
 </body>
 </html>

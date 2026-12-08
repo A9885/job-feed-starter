@@ -75,3 +75,19 @@ def test_frontend_matches_fixture_and_backend():
 
 def test_fixture_has_both_verdicts_and_enough_cases():
     assert len(CASES) >= 80 and any(c["valid"] for c in CASES) and any(not c["valid"] for c in CASES)
+
+
+def test_ingestion_agrees_with_the_fixtures_for_every_url_case():
+    """Ingestion (livefeed.provenance.apply_url_ok, used by the refresh) gets the same verdict as the fixtures, for every
+    case that only varies id/source/apply_url, so URL rules cannot drift between ingestion, validator and browser."""
+    from livefeed.provenance import apply_url_ok, id_parts
+    n = 0
+    for case, snap in zip(CASES, SNAPS):
+        if set(case.get("job_set", {})) - {"apply_url", "id", "source"} or case.get("job_unset") or case.get("top_set") or case.get("top_unset"):
+            continue
+        job = snap["jobs"][0]
+        parts = id_parts(job["id"])
+        got = bool(parts) and parts[0] == job["source"] and apply_url_ok(parts[0], parts[1], parts[2], job["apply_url"])
+        assert got is case["valid"], case["name"]
+        n += 1
+    assert n >= 30
