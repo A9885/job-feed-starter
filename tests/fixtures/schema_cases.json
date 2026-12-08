@@ -1,0 +1,781 @@
+{
+ "now": "2026-12-08T12:00:00Z",
+ "bases": {
+  "lever": {
+   "id": "lever:acme:u1",
+   "company": "Acme",
+   "title": "Data Intern",
+   "city": "Pune",
+   "cities": [
+    "Pune"
+   ],
+   "country": "IN",
+   "location": "Pune, India",
+   "source": "lever",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/acme/u1",
+   "posted_at": "2026-12-07T10:00:00Z",
+   "first_seen": "2026-12-07T10:00:00Z",
+   "last_verified": "2026-12-08T11:30:00Z"
+  },
+  "ashby": {
+   "id": "ashby:acme:u1",
+   "company": "Acme",
+   "title": "Data Intern",
+   "city": "Pune",
+   "cities": [
+    "Pune"
+   ],
+   "country": "IN",
+   "location": "Pune, India",
+   "source": "ashby",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.ashbyhq.com/acme/u1",
+   "posted_at": "2026-12-07T10:00:00Z",
+   "first_seen": "2026-12-07T10:00:00Z",
+   "last_verified": "2026-12-08T11:30:00Z"
+  },
+  "greenhouse_board": {
+   "id": "greenhouse:acme:55",
+   "company": "Acme",
+   "title": "Data Intern",
+   "city": "Pune",
+   "cities": [
+    "Pune"
+   ],
+   "country": "IN",
+   "location": "Pune, India",
+   "source": "greenhouse",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://job-boards.eu.greenhouse.io/acme/jobs/55",
+   "posted_at": "2026-12-07T10:00:00Z",
+   "first_seen": "2026-12-07T10:00:00Z",
+   "last_verified": "2026-12-08T11:30:00Z"
+  },
+  "greenhouse_employer": {
+   "id": "greenhouse:elastic:55",
+   "company": "Acme",
+   "title": "Data Intern",
+   "city": "Pune",
+   "cities": [
+    "Pune"
+   ],
+   "country": "IN",
+   "location": "Pune, India",
+   "source": "greenhouse",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.elastic.co/jobs?gh_jid=55",
+   "posted_at": "2026-12-07T10:00:00Z",
+   "first_seen": "2026-12-07T10:00:00Z",
+   "last_verified": "2026-12-08T11:30:00Z"
+  }
+ },
+ "cases": [
+  {
+   "name": "baseline lever",
+   "valid": true
+  },
+  {
+   "name": "ashby",
+   "valid": true,
+   "base": "ashby"
+  },
+  {
+   "name": "greenhouse ATS host",
+   "valid": true,
+   "base": "greenhouse_board"
+  },
+  {
+   "name": "greenhouse employer host bound to its board",
+   "valid": true,
+   "base": "greenhouse_employer"
+  },
+  {
+   "name": "explicit default https port",
+   "valid": true,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co:443/acme/u1"
+   }
+  },
+  {
+   "name": "uppercase host",
+   "valid": true,
+   "job_set": {
+    "apply_url": "https://JOBS.LEVER.CO/acme/u1"
+   }
+  },
+  {
+   "name": "query and fragment ignored",
+   "valid": true,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co/acme/u1?lever-source=x#top"
+   }
+  },
+  {
+   "name": "all optional fields",
+   "valid": true,
+   "job_set": {
+    "summary": {
+     "$repeat": [
+      "s",
+      220
+     ]
+    },
+    "details": {
+     "$repeat": [
+      "d",
+      1500
+     ]
+    },
+    "qualification": "Qualified CA",
+    "details_truncated": true,
+    "stale": true,
+    "posted_at": null
+   }
+  },
+  {
+   "name": "summary 220 astral chars (code points, not UTF-16 units)",
+   "valid": true,
+   "job_set": {
+    "summary": {
+     "$repeat": [
+      "😀",
+      220
+     ]
+    }
+   }
+  },
+  {
+   "name": "multi-city",
+   "valid": true,
+   "job_set": {
+    "cities": [
+     "Pune",
+     "Mumbai"
+    ]
+   }
+  },
+  {
+   "name": "exactly 7 days since verification",
+   "valid": true,
+   "job_set": {
+    "last_verified": "2026-12-01T12:00:00Z"
+   }
+  },
+  {
+   "name": "last_verified 4 minutes ahead (skew)",
+   "valid": true,
+   "job_set": {
+    "last_verified": "2026-12-08T12:04:00Z"
+   }
+  },
+  {
+   "name": "missing id",
+   "valid": false,
+   "job_unset": [
+    "id"
+   ]
+  },
+  {
+   "name": "missing company",
+   "valid": false,
+   "job_unset": [
+    "company"
+   ]
+  },
+  {
+   "name": "missing title",
+   "valid": false,
+   "job_unset": [
+    "title"
+   ]
+  },
+  {
+   "name": "missing city",
+   "valid": false,
+   "job_unset": [
+    "city"
+   ]
+  },
+  {
+   "name": "missing cities",
+   "valid": false,
+   "job_unset": [
+    "cities"
+   ]
+  },
+  {
+   "name": "missing country",
+   "valid": false,
+   "job_unset": [
+    "country"
+   ]
+  },
+  {
+   "name": "missing location",
+   "valid": false,
+   "job_unset": [
+    "location"
+   ]
+  },
+  {
+   "name": "missing source",
+   "valid": false,
+   "job_unset": [
+    "source"
+   ]
+  },
+  {
+   "name": "missing experience",
+   "valid": false,
+   "job_unset": [
+    "experience"
+   ]
+  },
+  {
+   "name": "missing experience_ambiguous",
+   "valid": false,
+   "job_unset": [
+    "experience_ambiguous"
+   ]
+  },
+  {
+   "name": "missing apply_url",
+   "valid": false,
+   "job_unset": [
+    "apply_url"
+   ]
+  },
+  {
+   "name": "missing first_seen",
+   "valid": false,
+   "job_unset": [
+    "first_seen"
+   ]
+  },
+  {
+   "name": "missing last_verified",
+   "valid": false,
+   "job_unset": [
+    "last_verified"
+   ]
+  },
+  {
+   "name": "blank title",
+   "valid": false,
+   "job_set": {
+    "title": "   "
+   }
+  },
+  {
+   "name": "company not a string",
+   "valid": false,
+   "job_set": {
+    "company": 7
+   }
+  },
+  {
+   "name": "location empty",
+   "valid": false,
+   "job_set": {
+    "location": ""
+   }
+  },
+  {
+   "name": "country US",
+   "valid": false,
+   "job_set": {
+    "country": "US"
+   }
+  },
+  {
+   "name": "country lowercase in",
+   "valid": false,
+   "job_set": {
+    "country": "in"
+   }
+  },
+  {
+   "name": "country null",
+   "valid": false,
+   "job_set": {
+    "country": null
+   }
+  },
+  {
+   "name": "ambiguous as string",
+   "valid": false,
+   "job_set": {
+    "experience_ambiguous": "false"
+   }
+  },
+  {
+   "name": "ambiguous as int",
+   "valid": false,
+   "job_set": {
+    "experience_ambiguous": 0
+   }
+  },
+  {
+   "name": "source unknown",
+   "valid": false,
+   "job_set": {
+    "source": "workday",
+    "id": "workday:acme:u1"
+   }
+  },
+  {
+   "name": "id prefix differs from source",
+   "valid": false,
+   "job_set": {
+    "id": "ashby:acme:u1"
+   }
+  },
+  {
+   "name": "id has two parts",
+   "valid": false,
+   "job_set": {
+    "id": "lever:acme"
+   }
+  },
+  {
+   "name": "id board has bad chars",
+   "valid": false,
+   "job_set": {
+    "id": "lever:ac me:u1"
+   }
+  },
+  {
+   "name": "summary 221",
+   "valid": false,
+   "job_set": {
+    "summary": {
+     "$repeat": [
+      "s",
+      221
+     ]
+    }
+   }
+  },
+  {
+   "name": "summary null",
+   "valid": false,
+   "job_set": {
+    "summary": null
+   }
+  },
+  {
+   "name": "summary number",
+   "valid": false,
+   "job_set": {
+    "summary": 5
+   }
+  },
+  {
+   "name": "summary html",
+   "valid": false,
+   "job_set": {
+    "summary": "hi <b>there</b>"
+   }
+  },
+  {
+   "name": "details 1501",
+   "valid": false,
+   "job_set": {
+    "details": {
+     "$repeat": [
+      "d",
+      1501
+     ]
+    }
+   }
+  },
+  {
+   "name": "details null",
+   "valid": false,
+   "job_set": {
+    "details": null
+   }
+  },
+  {
+   "name": "qualification empty",
+   "valid": false,
+   "job_set": {
+    "qualification": ""
+   }
+  },
+  {
+   "name": "qualification 121",
+   "valid": false,
+   "job_set": {
+    "qualification": {
+     "$repeat": [
+      "q",
+      121
+     ]
+    }
+   }
+  },
+  {
+   "name": "details_truncated int",
+   "valid": false,
+   "job_set": {
+    "details_truncated": 1
+   }
+  },
+  {
+   "name": "stale string",
+   "valid": false,
+   "job_set": {
+    "stale": "yes"
+   }
+  },
+  {
+   "name": "stale null",
+   "valid": false,
+   "job_set": {
+    "stale": null
+   }
+  },
+  {
+   "name": "cities empty",
+   "valid": false,
+   "job_set": {
+    "cities": []
+   }
+  },
+  {
+   "name": "cities duplicate",
+   "valid": false,
+   "job_set": {
+    "cities": [
+     "Pune",
+     "Pune"
+    ]
+   }
+  },
+  {
+   "name": "cities first differs",
+   "valid": false,
+   "job_set": {
+    "cities": [
+     "Mumbai",
+     "Pune"
+    ]
+   }
+  },
+  {
+   "name": "cities non-string",
+   "valid": false,
+   "job_set": {
+    "cities": [
+     "Pune",
+     3
+    ]
+   }
+  },
+  {
+   "name": "cities not a list",
+   "valid": false,
+   "job_set": {
+    "cities": "Pune"
+   }
+  },
+  {
+   "name": "first_seen bad format",
+   "valid": false,
+   "job_set": {
+    "first_seen": "yesterday"
+   }
+  },
+  {
+   "name": "first_seen no Z",
+   "valid": false,
+   "job_set": {
+    "first_seen": "2026-12-07T10:00:00"
+   }
+  },
+  {
+   "name": "last_verified Feb 30",
+   "valid": false,
+   "job_set": {
+    "last_verified": "2026-02-30T10:00:00Z"
+   }
+  },
+  {
+   "name": "last_verified hour 24",
+   "valid": false,
+   "job_set": {
+    "last_verified": "2026-12-08T24:00:00Z"
+   }
+  },
+  {
+   "name": "last_verified offset instead of Z",
+   "valid": false,
+   "job_set": {
+    "last_verified": "2026-12-08T11:00:00+00:00"
+   }
+  },
+  {
+   "name": "posted_at epoch",
+   "valid": false,
+   "job_set": {
+    "posted_at": 1790000000000
+   }
+  },
+  {
+   "name": "posted_at garbage",
+   "valid": false,
+   "job_set": {
+    "posted_at": "soon"
+   }
+  },
+  {
+   "name": "last_verified 1 day in future",
+   "valid": false,
+   "job_set": {
+    "last_verified": "2026-12-09T12:00:00Z"
+   }
+  },
+  {
+   "name": "first_seen in future",
+   "valid": false,
+   "job_set": {
+    "first_seen": "2026-12-09T12:00:00Z"
+   }
+  },
+  {
+   "name": "last_verified 8 days old (7-day expiry)",
+   "valid": false,
+   "job_set": {
+    "last_verified": "2026-11-30T11:59:00Z"
+   }
+  },
+  {
+   "name": "http not https",
+   "valid": false,
+   "job_set": {
+    "apply_url": "http://jobs.lever.co/acme/u1"
+   }
+  },
+  {
+   "name": "non-default port",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co:8443/acme/u1"
+   }
+  },
+  {
+   "name": "credentials in url",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://user:pw@jobs.lever.co/acme/u1"
+   }
+  },
+  {
+   "name": "untrusted host",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://evil.example/acme/u1"
+   }
+  },
+  {
+   "name": "lookalike host",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co.evil.example/acme/u1"
+   }
+  },
+  {
+   "name": "trailing-dot host",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co./acme/u1"
+   }
+  },
+  {
+   "name": "another board on the same ATS",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co/other/u1"
+   }
+  },
+  {
+   "name": "another requisition",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co/acme/u2"
+   }
+  },
+  {
+   "name": "trailing slash",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co/acme/u1/"
+   }
+  },
+  {
+   "name": "backslash",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co/acme\\u1"
+   }
+  },
+  {
+   "name": "dot segments",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co/other/../acme/u1"
+   }
+  },
+  {
+   "name": "percent escape",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.lever.co/acme/%75%31"
+   }
+  },
+  {
+   "name": "lever id with ashby host",
+   "valid": false,
+   "job_set": {
+    "apply_url": "https://jobs.ashbyhq.com/acme/u1"
+   }
+  },
+  {
+   "name": "apply_url not a string",
+   "valid": false,
+   "job_set": {
+    "apply_url": 5
+   }
+  },
+  {
+   "name": "greenhouse: Elastic job pointing to Airbnb (requisition matches)",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://careers.airbnb.com/x?gh_jid=55"
+   }
+  },
+  {
+   "name": "greenhouse employer host without gh_jid",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs"
+   }
+  },
+  {
+   "name": "greenhouse employer wrong gh_jid",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=56"
+   }
+  },
+  {
+   "name": "greenhouse employer mixed gh_jid",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=55&gh_jid=9"
+   }
+  },
+  {
+   "name": "greenhouse unknown board on employer host",
+   "valid": false,
+   "job_set": {
+    "id": "greenhouse:acme:55",
+    "source": "greenhouse",
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=55"
+   }
+  },
+  {
+   "name": "greenhouse ATS host wrong board",
+   "valid": false,
+   "base": "greenhouse_board",
+   "job_set": {
+    "apply_url": "https://job-boards.eu.greenhouse.io/other/jobs/55"
+   }
+  },
+  {
+   "name": "greenhouse ATS host subpath",
+   "valid": false,
+   "base": "greenhouse_board",
+   "job_set": {
+    "apply_url": "https://job-boards.eu.greenhouse.io/acme/jobs/55/apply"
+   }
+  },
+  {
+   "name": "top: schema 1",
+   "valid": false,
+   "top_set": {
+    "schema": 1
+   }
+  },
+  {
+   "name": "top: generated_at date only",
+   "valid": false,
+   "top_set": {
+    "generated_at": "2026-12-08"
+   }
+  },
+  {
+   "name": "top: generated_at future",
+   "valid": false,
+   "top_set": {
+    "generated_at": "2026-12-09T12:00:00Z"
+   }
+  },
+  {
+   "name": "top: last_verified missing",
+   "valid": false,
+   "top_unset": [
+    "last_verified"
+   ]
+  },
+  {
+   "name": "top: last_verified bad",
+   "valid": false,
+   "top_set": {
+    "last_verified": "x"
+   }
+  },
+  {
+   "name": "employer url with blank duplicate gh_jid (?gh_jid=55&gh_jid=)",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=55&gh_jid="
+   }
+  },
+  {
+   "name": "employer url with blank gh_jid first",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=&gh_jid=55"
+   }
+  },
+  {
+   "name": "employer url with only a blank gh_jid",
+   "valid": false,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid="
+   }
+  },
+  {
+   "name": "employer url with unrelated blank param stays valid",
+   "valid": true,
+   "base": "greenhouse_employer",
+   "job_set": {
+    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=55&utm="
+   }
+  }
+ ]
+}

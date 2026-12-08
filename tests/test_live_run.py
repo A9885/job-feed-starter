@@ -4,7 +4,7 @@ import pytest
 from livefeed.run import build, main, load_previous
 
 KEYS = {"id", "company", "title", "city", "location", "source", "experience", "experience_ambiguous",
-        "apply_url", "posted_at", "first_seen", "last_verified"}
+        "apply_url", "posted_at", "first_seen", "last_verified", "cities", "country"}
 T1 = datetime(2026, 12, 8, 10, 0, tzinfo=timezone.utc)
 T2 = datetime(2026, 12, 9, 10, 0, tzinfo=timezone.utc)
 CO = [{"name": "Acme", "ats": "lever", "id": "acme"}, {"name": "Beta", "ats": "ashby", "id": "beta"}]
@@ -37,18 +37,18 @@ def test_contract_shape_and_dedupe_and_sort():
     acme = lever(("a1", "Data Intern", "Bangalore", ""), ("a2", "data intern", "Bengaluru", ""),
                  ("a3", "Eng", "Pune", "nothing"), ("a4", "Ops Associate", "Delhi", ""))
     out = build(CO, PREV, T1, fetcher(acme, ashby(("b1", "Platform Intern"))))
-    assert set(out) == {"schema", "generated_at", "last_verified", "sources", "totals", "stats", "jobs"}
+    assert set(out) == {"schema", "generated_at", "last_verified", "last_attempt", "sources", "totals", "stats", "jobs"}
     assert out["generated_at"] == "2026-12-08T10:00:00Z"
     for j in out["jobs"]:
         assert set(j) == KEYS and j["apply_url"].startswith("https://")
     titles = [j["title"] for j in out["jobs"]]
-    assert len(titles) == 3 and "Eng" not in titles  # dup (case/alias) and no-signal removed
+    assert len(titles) == 4 and "Eng" not in titles  # no-signal removed; same title+city but distinct ids are kept (QA fix)
     t = out["totals"]
-    assert (t["jobs"], t["fresher"], t["ambiguous"], t["sources_ok"]) == (3, 2, 1, 2)
-    assert t["by_source"] == {"greenhouse": 0, "lever": 2, "ashby": 1}
+    assert (t["jobs"], t["fresher"], t["ambiguous"], t["sources_ok"]) == (4, 3, 1, 2)
+    assert t["by_source"] == {"greenhouse": 0, "lever": 3, "ashby": 1}
     assert out["jobs"][-1]["posted_at"] is None  # nulls last
     assert out["stats"]["excluded_no_signal"] == 1
-    assert {s["company"]: s["count"] for s in out["sources"]} == {"Acme": 2, "Beta": 1}
+    assert {s["company"]: s["count"] for s in out["sources"]} == {"Acme": 3, "Beta": 1}
 
 
 def test_expiry_and_first_seen_kept():

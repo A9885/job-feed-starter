@@ -1,14 +1,26 @@
-"""GET /jobs?city=Pune&q=analyst[&fresher_only=false] -> JSON, newest first. Run: python -m jobfeed.server"""
+"""GET /jobs?city=Pune&q=analyst[&fresher_only=false] -> JSON, newest first. GET /version, GET /health. Run: python -m jobfeed.server"""
 import json, os
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 from jobfeed.feed import load, search
 
 JOBS = load(os.path.join(os.path.dirname(__file__), "..", "data", "jobs.json"))
 
+STARTED_AT = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+def version_info():
+    """Deployed revision (Render sets RENDER_GIT_COMMIT) so a deploy can be matched to a tested commit."""
+    return {"status": "ok", "commit": os.environ.get("RENDER_GIT_COMMIT") or "unknown", "started_at": STARTED_AT,
+            "dataset": "fictional-demo", "jobs": len(JOBS)}
+
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
+        if u.path == "/version":
+            return self._send(200, version_info())
+        if u.path == "/health":
+            return self._send(200, {"status": "ok"})
         if u.path != "/jobs":
             return self._send(404, {"error": "not found"})
         q = parse_qs(u.query)
