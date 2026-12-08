@@ -7,14 +7,49 @@ cron */30 / manual / push to main
         |
    publish.yml (concurrency group "pages", one at a time)
         |
-   test --> refresh (schedule/manual only) --> deploy --> verify (Pages checksum)
+   test --> refresh (schedule/manual only) --> deploy (main ONLY) --> verify (Pages checksum)
               |  python -m livefeed                |
               |  validate_snapshot                 +--> GitHub Pages (artifact, not a branch)
               v
    branch live-data (orphan, 1 force-pushed commit, only live_jobs.json)
 
-push to main --> Render auto-deploy --> verify-render (/version commit == $GITHUB_SHA)
+push to main --> [checks: ci/publish `test`, Pages deploy/verify] --> Render auto-deploy ("After CI Checks Pass")
+
+verify-render.yml (hourly + manual; NOT on push/PR): one fast GET /version vs main HEAD; "not deployed yet" within 20 min = pending
 ```
+
+## Render gate: no circular dependency
+
+Render's "After CI Checks Pass" waits for every check on the pushed commit. Nothing in `publish.yml`/`ci.yml` waits for Render
+(the old `verify-render` job did, which would deadlock the deploy it was waiting for). Pre-deploy gate = `test` (+ Pages
+deploy/verify, which finish without Render). Post-deploy verification is `verify-render.yml`, on its own clock, single request,
+with a 20-minute grace for young commits so it can never be the thing a deploy waits on. Manual poll when you want to block:
+`python scripts/verify_render.py --url ... --commit "$(git rev-parse origin/main)"`.
+
+## Pages deploys: main only (mandatory protection)
+
+`deploy` has `if: github.ref == 'refs/heads/main'` plus a first step that fails otherwise, so `workflow_dispatch` from a branch
+cannot publish. The workflow condition is not a security boundary on its own: ALSO set the environment rule below (step c is
+MANDATORY, not optional) so GitHub itself refuses `github-pages` deployments from any other branch.
+
+## Job lifecycle (stale / expired)
+
+| State | When |
+|---|---|
+| fresh | seen in a fully successful, well-formed fetch of its board this run (`last_verified` = now) |
+| stale (`stale: true`, old `last_verified`) | board could not answer authoritatively: fetch failed, response malformed, **any malformed entry** (source `incomplete`, expiry suspended), or a valid empty response not yet confirmed |
+| expired (dropped) | absent from a fully successful response; OR **3 consecutive valid empty responses** (any previous board size; about 90 min at the 30-min cadence); OR not verified for 7 days (a board that fails forever cannot keep ghost vacancies) |
+
+A non-empty well-formed response resets the empty streak (`sources[].empty_streak`). `incomplete` and `failed` sources both count
+as not ok (`sources_failed`).
+
+## Remaining hidden-test risk (original assignment)
+
+Public signatures are unchanged and `tests/test_feed.py` / `tests/test_search.py` are byte-identical to the originals. Judgement
+calls ISSUE.md does not fix: (1) `search`/`fresher_feed` filter freshers BEFORE dedupe (demo = 176 rows; filter-after would give
+164, `dedupe` itself is unchanged); (2) `search` sorts by `posted_on` descending with a stable tie order; (3) `min_years` returns
+None for unparseable text (excluded), maps months to years (6 months -> 0) and a graduation year ("2025 batch") to 0, never to
+2025. A hidden test asserting the dedupe-first row count or the old first-number behaviour on odd strings would disagree.
 
 - main is code only. docs/live_jobs.json on main is a hand-committed seed/fallback.
 - Bot data commits go to `live-data` with GITHUB_TOKEN, so they trigger nothing (no Render redeploy, no CI).
@@ -48,7 +83,7 @@ git push origin "$C:refs/heads/live-data"
 gh api -X PUT repos/A9885/job-feed-starter/pages -f build_type=workflow
 ```
 
-(c) Optional: restrict the `github-pages` environment to main:
+(c) MANDATORY: restrict the `github-pages` environment to main (Settings > Environments > github-pages > Deployment branches: Selected branches = main), or via API:
 
 ```bash
 gh api -X PUT repos/A9885/job-feed-starter/environments/github-pages \
@@ -71,12 +106,12 @@ python scripts/compare_api.py --spawn-local --remote-url https://job-feed-starte
 python scripts/compare_api.py --spawn-local --local-only   # local counts + sha only
 ```
 
-The workflow's own `verify` job performs the Pages sha256 + generated_at comparison and fails if they differ.
+Expected `scripts/compare_api.py` result and `/version` match only after the merge deploys. The workflow's own `verify` job performs the Pages sha256 + generated_at comparison and fails if they differ.
 
 ## Rollback
 
 - Bad data: `gh workflow run publish.yml` after fixing, or restore an earlier snapshot by force-pushing a commit with the good file to `live-data` and re-running publish (live-data has no history, so keep a copy of a known-good file; the Pages artifact of an earlier run can also be redeployed by re-running that run).
-- Bad code: `git revert <sha>` on main, push; publish.yml redeploys Pages and Render, and `verify-render` confirms the commit.
+- Bad code: `git revert <sha>` on main, push; publish.yml redeploys Pages and Render; `verify-render.yml` (or `scripts/verify_render.py`) confirms the commit.
 - Stop the cron: Actions tab > publish > Disable workflow (push triggers stop too).
 - Back to legacy Pages (docs/ on main; live_jobs.json then comes from the committed seed):
 

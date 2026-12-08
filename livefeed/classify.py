@@ -5,18 +5,24 @@ Order (first match wins):
  0. Closed: title/description says "no longer accepting applications", "position has been filled",
     "this job is closed/expired", "applications are closed" -> 'closed'. (Structured closed flags -- Ashby
     isListed=false, Greenhouse past application_deadline -- are handled in parse.py and counted the same way.)
- 1. Negation: "not for freshers", "no freshers", "not suitable for entry level (candidates)", "not an entry-level role",
-    "freshers will not be considered" -> 'negated' (excluded even if the title looks junior).
+ 1. Negation: "not for freshers", "no freshers", "not looking for / not hiring / do not consider freshers",
+    "not suitable for entry level (candidates)", "not an entry-level role", "freshers will not be considered",
+    "freshers need not apply" -> 'negated' (excluded even if the title looks junior).
  2. Title has intern/internship/graduate/new grad/entry level/fresher/trainee/apprentice/campus/articleship/
-    article assistant -> fresher, label from the title. Overrides seniority words ('Product Manager Intern').
+    article assistant -> fresher, label from the title. Overrides seniority words ('Product Manager Intern') but NOT a
+    mandatory experience requirement: "Intern ... minimum 3 years of experience required" -> 'years' (a requirement
+    sentence with N>=2 years, an experience word, and no "preferred/nice to have/plus" wording).
  3. Title has senior|sr|staff|lead|principal|manager|director|head|vp|architect|II-IV -> excluded ('senior').
     Phrases that only contain those words are neutralised first: "Lead Generation", "Head Start",
     "Senior Citizen(s)". A real seniority title ("Lead Engineer", "Head of X") stays excluded.
- 4. Years in the description: first 'N+ years' / 'N-M years' / 'N years' in a sentence that is a requirement.
+ 4. Years in the description: EVERY 'N+ years' / 'N-M years' / 'N years' in a sentence that is a requirement.
     Sentences about the company/team ("Founded 12 years ago", "10+ years in business", "for over 8 years we have...",
     "our team has 10 years of combined experience") are ignored UNLESS they also use requirement words
     (must/should/required/minimum/at least/candidates/looking for ...). "18+ years of age" is not experience.
-    N>=2 or a range topping out at 5+ -> 'years'; N==0 -> fresher ('0-2 years (stated)').
+    Sentences that only state a PREFERRED level ("preferred", "nice to have", "a plus", "ideally", "bonus") are ignored unless
+    they also say must/required/minimum/at least. ANY remaining N>=2 or a range topping out at 5+ -> 'years' (so a later
+    "4+ years required" beats an earlier "0-2 years"); otherwise min N==0 -> fresher ('0-2 years (stated)').
+    "Assistant Manager" is not a seniority signal on its own (a description saying Fresher / newly qualified makes it fresher).
  5. Description says fresher(s)/entry level/new grad/recent or fresh graduate/no experience required, or explicit graduate
     eligibility (2024/2025 batch, final-year students, pursuing B.Tech/B.E/BCA/MCA/MBA/CA...) -> fresher.
  6. N==1 ('1+ year', '1-3 years'), or only 'completed B.Tech/BCA/MBA' (a degree alone says nothing about experience),
@@ -30,11 +36,19 @@ import re
 
 TITLE_FRESHER = re.compile(r"\b(intern|internship|graduate|new grad|entry[- ]level|fresher|trainee|apprentice|campus|"
                            r"articleship|article assistant|article trainee)\b", re.I)
+PREFERRED = re.compile(r"\b(?:preferred|prefer|nice[- ]to[- ]have|good[- ]to[- ]have|a plus|plus point|bonus|desirable|desired|"
+                       r"advantage|ideally|optional|not (?:mandatory|required|necessary|essential))\b", re.I)
+MANDATORY = re.compile(r"\b(?:requires?d?|mandatory|must|minimum|min\.?|at least|needs?|needed|essential|compulsory)\b", re.I)
+EXPWORD = re.compile(r"\b(?:experience|exposure|background|working|work|industry|professional|hands[- ]on|track record)\b", re.I)
+# qualification requirements worth preserving on the card ("Qualified CA", "MBA", ...); CA is case-sensitive (not "ca")
+QUAL = re.compile(r"\b(?:(?:newly |recently )?qualified (?:(?-i:CA)|chartered accountants?|CMA|(?-i:CS)|company secretary)|(?-i:CA)[- ]qualified|"
+                  r"chartered accountants?|ICAI|CMA|CFA|B\.?\s?Tech|M\.?\s?Tech|BCA|MCA|MBA|PGDM|B\.?\s?Com|M\.?\s?Com|B\.?\s?Sc|M\.?\s?Sc)\b|(?-i:\bCA\b)", re.I)
 TITLE_SENIOR = re.compile(r"\b(senior|sr|staff|lead|principal|manager|director|head|vp|architect|ii|iii|iv)\b", re.I)
-NOT_SENIOR = re.compile(r"\b(?:lead[- ]gen(?:eration)?|lead development|lead qualification|head[- ]?start|senior citizens?)\b", re.I)
+NOT_SENIOR = re.compile(r"\b(?:lead[- ]gen(?:eration)?|lead development|lead qualification|head[- ]?start|senior citizens?|"
+                        r"assistant manager|asst\.? manager)\b", re.I)
 TITLE_JUNIOR = re.compile(r"\b(junior|jr|associate|early career)\b", re.I)
 YEARS = re.compile(r"\b(\d{1,2})\s*(?:\+\s*|(?:-|–|to)\s*(\d{1,2})\s*)?(?:years?|yrs?)\b(?!\s*(?:of age|old))", re.I)
-DESC_FRESHER = re.compile(r"\b(freshers?|entry[- ]level|new grads?|recent graduates?|fresh graduates?|"
+DESC_FRESHER = re.compile(r"\b(freshers?|entry[- ]level|new grads?|recent graduates?|fresh graduates?|(?:newly|recently) qualified|"
                           r"no (?:prior |previous )?(?:work )?experience (?:is )?(?:required|needed|necessary))\b", re.I)
 CLOSED = re.compile(r"\b(?:no longer (?:accepting|taking) (?:any )?applications?|has been filled|"
                     r"(?:position|role|job|vacancy|opening|requisition|posting)(?: has| is| was)? (?:been |now )?(?:filled|closed|expired|cancelled)|"
@@ -45,6 +59,11 @@ NEGATED = re.compile(
     rf"(?:for\s+|to\s+)?(?:any\s+)?(?:an?\s+)?{_LEVEL}\b|"
     rf"\b{_LEVEL}\b\s+(?:will\s+|need\s+|should\s+|can\s+|are\s+|is\s+)?(?:not|n't|cannot|can't|won't)\s+(?:be\s+)?"
     rf"(?:considered|eligible|apply|suitable|accepted|welcome)", re.I)
+_AUX = r"(?:\bnot|n't|\bnever|\bcannot|\bno longer)"
+_VERB = (r"(?:hir(?:e|ing)|consider(?:ing)?|accept(?:ing)?|entertain(?:ing)?|welcom(?:e|ing)|recruit(?:ing)?|"
+         r"look(?:ing)? (?:for|to hire)|seek(?:ing)?|open to|interested in|tak(?:e|ing))")
+NEGATED2 = re.compile(rf"{_AUX}\s+(?:currently\s+|actively\s+|presently\s+)?{_VERB}\s+(?:(?:for|to|any|the)\s+)*(?:an?\s+)?{_LEVEL}\b|"
+                      rf"\b{_LEVEL}\b\s+(?:please\s+)?(?:do\s+not|don't|need\s+not|should\s+not|shouldn't)\s+apply", re.I)
 GRAD_STRONG = re.compile(
     r"\b(?:20\d\d(?:\s*(?:,|/|&|and|or|-)\s*20\d\d)*\s+(?:batch|graduates?|pass[- ]?outs?)|(?:batch|class) of\s+20\d\d|"
     r"final[- ]year\s+(?:students?|b\.?\s?tech|engineering|undergrad\w*|graduat\w*)|"
@@ -61,13 +80,34 @@ REQ = re.compile(r"\b(?:requires?d?|requirements?|must|should|needs?|needed|mini
                  r"candidates?|applicants?|prefer(?:red)?|qualifications?|eligib\w+|ideal|expected|experience (?:of|in|with))\b", re.I)
 
 
-def _years(desc):
-    """First years phrase in a sentence that states a requirement (not company age / team statistics)."""
-    for s in SENTENCE.split(desc):
-        y = YEARS.search(s)
-        if y and not (ORG.search(s) and not REQ.search(s)):
-            return y
-    return None
+def _year_reqs(desc):
+    """All years phrases that state a REQUIREMENT: -> [(match, has_experience_word)].
+    Skipped: company age / team statistics (ORG without requirement words) and sentences that only say
+    'preferred / nice to have / a plus' (PREFERRED without a must/required/minimum word)."""
+    out = []
+    for sent in SENTENCE.split(desc):
+        if ORG.search(sent) and not REQ.search(sent):
+            continue
+        if PREFERRED.search(sent) and not MANDATORY.search(sent):
+            continue
+        out += [(y, bool(EXPWORD.search(sent))) for y in YEARS.finditer(sent)]
+    return out
+
+
+def _too_senior(y):
+    return int(y.group(1)) >= 2 or int(y.group(2) or 0) >= 5
+
+
+def qualification(title, desc):
+    """Qualification wording found in the text (e.g. 'Qualified CA, MBA'), or None. Shown on the card so an eligibility
+    decision keeps its requirement ('Fresher' + 'Qualified CA' is not 'any fresher')."""
+    found = []
+    for m in QUAL.finditer(f"{title}. {desc or ''}"):
+        t = re.sub(r"\s+", " ", m.group(0)).strip()
+        t = t.upper() if len(t) <= 4 else t.title().replace("Ca", "CA").replace("Icai", "ICAI")
+        if t not in found:
+            found.append(t)
+    return ", ".join(found[:3])[:120] or None
 
 
 def classify(title, desc):
@@ -75,26 +115,31 @@ def classify(title, desc):
     desc = desc or ""
     if CLOSED.search(title) or CLOSED.search(desc):
         return "closed", None
-    if NEGATED.search(title) or NEGATED.search(desc):
+    if NEGATED.search(title) or NEGATED.search(desc) or NEGATED2.search(title) or NEGATED2.search(desc):
         return "negated", None
+    reqs = _year_reqs(desc)
     m = TITLE_FRESHER.search(title)
     if m:
+        # A mandatory experience requirement beats an internship/entry-level title ("Intern ... 3 years required").
+        if any(_too_senior(y) and exp for y, exp in reqs):
+            return "years", None
         kw = m.group(1).lower()
         return "fresher", "Internship" if kw.startswith("intern") else f"{kw.capitalize()} (stated in title)"
     if TITLE_SENIOR.search(NOT_SENIOR.sub(" ", title)):
         return "senior", None
-    y = _years(desc)
-    n = int(y.group(1)) if y else None
-    if n is not None and (n >= 2 or int(y.group(2) or 0) >= 5):
+    # Any requirement of 2+ years wins, even if an earlier sentence says "0-2 years".
+    if any(_too_senior(y) for y, _ in reqs):
         return "years", None
-    if n == 0:
-        return "fresher", f"{y.group(0)} (stated)"
+    zero = next((y for y, _ in reqs if int(y.group(1)) == 0), None)
+    one = next((y for y, _ in reqs if int(y.group(1)) == 1), None)
+    if zero:
+        return "fresher", f"{zero.group(0)} (stated)"
     if DESC_FRESHER.search(desc):
         return "fresher", "Entry level (stated in description)"
     if GRAD_STRONG.search(desc):
         return "fresher", "Graduate eligibility (stated in description)"
-    if n == 1:
-        return "ambiguous", f"{y.group(0)} (stated, not clearly entry level)"
+    if one:
+        return "ambiguous", f"{one.group(0)} (stated, not clearly entry level)"
     if GRAD_DONE.search(desc):
         return "ambiguous", "Graduate eligibility stated, experience not stated"
     if TITLE_JUNIOR.search(title):

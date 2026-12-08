@@ -45,29 +45,56 @@ def test_malformed_response_never_expires_jobs():
     assert next(s for s in second["sources"] if s["id"] == "acme")["status"] == "failed"
 
 
-def test_genuinely_empty_board_expires_jobs():
+def _two(f):
     co = CO + [{"name": "Beta", "ats": "ashby", "id": "beta"}]
-    f = lambda items: (lambda a, i: items if a == "lever" else {"jobs": []})
+    return co, lambda items: (lambda a, i: items if a == "lever" else {"jobs": []})
+
+
+def _acme(out):
+    return next(s for s in out["sources"] if s["id"] == "acme")
+
+
+@pytest.mark.parametrize("n_items", [1, 2, 7])  # the policy no longer depends on the previous board size
+def test_empty_board_needs_three_consecutive_empties_before_expiry(n_items):
+    co, f = _two(None)
+    items = [lv("a1")] + [lv(f"x{i}", title="Other Role") for i in range(n_items - 1)]
+    out = build(co, PREV, T1, f(items))
+    for k in (1, 2):  # unconfirmed: kept, stale, flagged, not counted ok
+        out = build(co, out, T2, f([]))
+        s = _acme(out)
+        assert s["status"] == "incomplete" and s["empty_streak"] == k and "unconfirmed" in s["error"]
+        assert [j["id"] for j in out["jobs"]] == ["lever:acme:a1"] and out["jobs"][0]["stale"] is True
+    out = build(co, out, T2, f([]))  # third consecutive valid empty response: confirmed
+    assert out["jobs"] == [] and _acme(out)["status"] == "ok"
+
+
+def test_non_empty_response_resets_empty_streak():
+    co, f = _two(None)
+    out = build(co, PREV, T1, f([lv("a1")]))
+    out = build(co, out, T2, f([]))
+    out = build(co, out, T2, f([lv("a1")]))
+    assert _acme(out)["empty_streak"] == 0 and "stale" not in out["jobs"][0]
+
+
+def test_partially_malformed_response_suspends_expiry():
+    co, f = _two(None)
+    first = build(co, PREV, T1, f([lv("a1"), lv("a2"), lv("a3")]))
+    second = build(co, first, T2, f([lv("a1"), lv("a2"), {"id": "a3"}]))  # a3 now malformed, not removed
+    s = _acme(second)
+    assert s["status"] == "incomplete" and "malformed" in s["error"]
+    got = {j["id"]: j for j in second["jobs"]}
+    assert set(got) == {"lever:acme:a1", "lever:acme:a2", "lever:acme:a3"}
+    assert got["lever:acme:a3"]["stale"] is True and "stale" not in got["lever:acme:a1"]
+    third = build(co, second, T2, f([lv("a1"), lv("a2")]))  # clean response: a3 is authoritatively gone
+    assert {j["id"] for j in third["jobs"]} == {"lever:acme:a1", "lever:acme:a2"} and _acme(third)["status"] == "ok"
+
+
+def test_unverified_jobs_age_out_after_seven_days():
+    co, f = _two(None)
     first = build(co, PREV, T1, f([lv("a1")]))
-    second = build(co, first, T2, f([]))
-    assert second["jobs"] == [] and next(s for s in second["sources"] if s["id"] == "acme")["status"] == "ok"
-
-
-def test_suddenly_empty_big_board_is_suspicious_and_kept():
-    items = [lv(f"x{i}", title="Other Role") for i in range(6)] + [lv("a1")]
-    co = CO + [{"name": "Beta", "ats": "ashby", "id": "beta"}]
-    f = lambda items: (lambda a, i: items if a == "lever" else {"jobs": []})
-    first = build(co, PREV, T1, f(items))
-    assert next(s for s in first["sources"] if s["id"] == "acme")["listed"] == 7
-    second = build(co, first, T2, f([]))
-    s = next(s for s in second["sources"] if s["id"] == "acme")
-    assert s["status"] == "failed" and "empty" in s["error"] and [j["id"] for j in second["jobs"]] == ["lever:acme:a1"]
-
-
-def test_malformed_entries_skipped_and_counted_not_crash():
-    out = run([lv("a1"), lv("a5"), lv("a6"), lv("a7"), {"id": "b"}, "junk", lv("a2", text=None)])
-    assert [j["id"] for j in out["jobs"]] == ["lever:acme:a1", "lever:acme:a5", "lever:acme:a6", "lever:acme:a7"]
-    assert out["sources"][0]["status"] == "ok" and out["stats"]["skipped_malformed"] == 3
+    late = datetime(2026, 12, 20, tzinfo=timezone.utc)
+    out = build(co, first, late, lambda a, i: (_ for _ in ()).throw(RuntimeError("down")) if a == "lever" else {"jobs": []})
+    assert out["jobs"] == [] and out["stats"]["expired_unverified"] == 1 and _acme(out)["status"] == "failed"
 
 
 def test_greenhouse_requires_jobs_key_ashby_requires_jobs_list():
@@ -116,7 +143,9 @@ def test_same_requisition_and_same_canonical_url_collapse():
     a = lv("a1")
     b = lv("a2", hostedUrl="https://JOBS.lever.co/acme/a1?utm_source=x&lever-source=y#top")
     out = run([a, b, a])
-    assert [j["id"] for j in out["jobs"]] == ["lever:acme:a1"] and out["stats"]["duplicates_merged"] == 2
+    # b's URL names requisition a1, not a2: provenance rejects it; the repeated a1 is a duplicate id
+    assert [j["id"] for j in out["jobs"]] == ["lever:acme:a1"]
+    assert out["stats"]["duplicates_merged"] == 1 and out["stats"]["skipped_provenance"] == 1
 
 
 def test_distinct_requisitions_same_title_city_preserved():

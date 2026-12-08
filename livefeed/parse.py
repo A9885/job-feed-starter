@@ -17,7 +17,10 @@ from livefeed.hosts import TRUSTED_HOSTS
 
 CITIES = ("bengaluru|bangalore|mumbai|pune|hyderabad|gurugram|gurgaon|new delhi|delhi|noida|chennai|"
           "kolkata|ahmedabad|kochi|jaipur|chandigarh|thiruvananthapuram|coimbatore|indore|mysuru|mysore|"
-          "bhubaneswar|lucknow|nagpur|vadodara|navi mumbai|gandhinagar|visakhapatnam")
+          "bhubaneswar|lucknow|nagpur|vadodara|navi mumbai|gandhinagar|visakhapatnam|surat|thane|nashik|aurangabad|"
+          "rajkot|bhopal|patna|ranchi|raipur|guwahati|dehradun|mangaluru|mangalore|madurai|tiruchirappalli|trichy|"
+          "kozhikode|mohali|panchkula|faridabad|ghaziabad|greater noida|kanpur|agra|varanasi|amritsar|ludhiana|jodhpur|"
+          "udaipur|vijayawada|trivandrum|goa|panaji")
 INDIA_RE = re.compile(rf"\b(india|{CITIES})\b", re.I)
 CITY_RE = re.compile(rf"\b({CITIES})\b", re.I)
 WORD_INDIA = re.compile(r"\bindia\b", re.I)
@@ -27,6 +30,13 @@ OTHER_COUNTRY = re.compile(
     r"china|indonesia|philippines|poland|israel|italy|sweden|switzerland|south africa|malaysia|thailand|vietnam|"
     r"saudi arabia|new zealand|portugal|romania|ukraine|turkey|egypt|nigeria|kenya|argentina|colombia|chile|"
     r"hong kong|korea|taiwan|denmark|norway|finland|austria|belgium|czech\w*|hungary|greece)\b|\b(?:US|UK)\b")
+# "Delhi, NY" is a town in New York, not India: a city token followed by a US state/territory code or name is not India.
+_STATES = ("AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|"
+           "OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY")
+US_STATE = re.compile(rf"\b(?i:{CITIES})\b\s*,\s*(?:(?:{_STATES})\b|(?i:alabama|alaska|arizona|arkansas|california|colorado|"
+                      r"connecticut|florida|georgia|illinois|indiana|iowa|kansas|kentucky|louisiana|maryland|massachusetts|michigan|"
+                      r"minnesota|missouri|nebraska|nevada|new jersey|new mexico|new york|north carolina|ohio|oklahoma|oregon|"
+                      r"pennsylvania|tennessee|texas|utah|virginia|washington|wisconsin|ontario|british columbia|quebec|alberta)\b)")
 SPLIT_RE = re.compile(r"[;|\n]| / | or ")
 MAXLEN = 200
 
@@ -37,6 +47,9 @@ class Result(list):
     bad = 0      # structurally malformed entries
     skipped = 0  # bad + non-https + untrusted-host entries
     closed = 0   # explicitly closed/unlisted/past-deadline entries
+    conflicts = 0  # entries whose structured country and location text disagree (flagged, not published)
+    # `bad > 0` means the response is INCOMPLETE: a malformed entry might be a still-open job, so absence from this
+    # response is not proof of expiry (run.py keeps last-known-good jobs for the board).
 
 
 def html_to_text(s):
@@ -75,9 +88,22 @@ def _seg_india(seg, override=None):
         return override
     if WORD_INDIA.search(seg):
         return True
-    if OTHER_COUNTRY.search(seg):
+    if OTHER_COUNTRY.search(seg) or US_STATE.search(seg):
         return False
     return bool(CITY_RE.search(seg))
+
+
+def conflicts(pairs):
+    """True when structured country metadata and the location text disagree about India: metadata says India but the text
+    names another country ('London, UK'), or metadata says not-India but the text says India. Such a vacancy is flagged
+    and not published: neither source is trusted enough to invent a location."""
+    for text, ov in pairs:
+        for x in SPLIT_RE.split(text or ""):
+            if ov is True and (OTHER_COUNTRY.search(x) or US_STATE.search(x)) and not WORD_INDIA.search(x):
+                return True
+            if ov is False and WORD_INDIA.search(x):
+                return True
+    return False
 
 
 def is_india(text):
@@ -141,6 +167,7 @@ def _job(native_id, title, cities, location, url, posted, desc):
     if flat:  # only real source text; omitted when the description is missing
         job["summary"] = _clip(flat, SUMMARY_MAX)
         job["details"] = _clip(desc.strip(), DETAILS_MAX)
+        job["details_truncated"] = len(desc.strip()) > DETAILS_MAX  # True => `details` is an excerpt, not the full posting
     return job
 
 
@@ -181,6 +208,9 @@ def parse_greenhouse(data):
         name = name or (j.get("company_name") or "").strip() or None
         loc = (j.get("location") or {}).get("name") or ""
         pairs = [(loc, None)] + [(o.get("location") or o.get("name"), None) for o in j.get("offices") or [] if isinstance(o, dict)]
+        if conflicts(pairs):
+            res.conflicts += 1
+            continue
         cities, location = india_cities(pairs)
         if not cities:
             continue
@@ -208,7 +238,11 @@ def parse_lever(data):
         country = j.get("country")
         ov = (str(country).upper() == "IN") if country else None
         extra = [x for x in cat.get("allLocations") or [] if isinstance(x, str) and x != loc]
-        cities, location = india_cities([(loc, ov)] + [(x, None) for x in extra])
+        pairs = [(loc, ov)] + [(x, None) for x in extra]
+        if conflicts(pairs):
+            res.conflicts += 1
+            continue
+        cities, location = india_cities(pairs)
         if not cities:
             continue
         desc = "\n\n".join(to_paragraphs(x) for x in [j.get("descriptionPlain") or ""] + [
@@ -227,10 +261,17 @@ def parse_ashby(data):
         if j.get("isListed") is False:
             res.closed += 1
             continue
-        country = ((j.get("address") or {}).get("postalAddress") or {}).get("addressCountry") or ""
-        ov = (country.strip().lower() in ("india", "in")) if country.strip() else None
-        sec = [s.get("location", "") if isinstance(s, dict) else str(s) for s in j.get("secondaryLocations") or []]
-        cities, location = india_cities([(j.get("location") or "", ov)] + [(x, None) for x in sec])
+        def _ctry(a):  # structured country of an Ashby address block: True/False/None (unknown)
+            c = ((a or {}).get("postalAddress") or {}).get("addressCountry") if isinstance(a, dict) else None
+            c = c.strip().lower() if isinstance(c, str) else ""
+            return (c in ("india", "in")) if c else None
+        pairs = [(j.get("location") or "", _ctry(j.get("address")))]
+        for sl in j.get("secondaryLocations") or []:  # secondary locations carry their own country metadata
+            pairs.append((sl.get("location", "") if isinstance(sl, dict) else str(sl), _ctry(sl.get("address")) if isinstance(sl, dict) else None))
+        if conflicts(pairs):
+            res.conflicts += 1
+            continue
+        cities, location = india_cities(pairs)
         if not cities:
             continue
         _add(res, _job(j["id"], j["title"], cities, location, j.get("jobUrl") or j.get("applyUrl"),

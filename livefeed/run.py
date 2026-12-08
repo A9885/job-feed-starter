@@ -1,14 +1,24 @@
 """Fetch all companies, classify, merge with the previous file, write atomically."""
 import argparse, json, os, sys, tempfile
 from datetime import datetime, timezone
-from livefeed.classify import classify
+from datetime import timedelta
+from livefeed.classify import classify, qualification
 from livefeed.dedupe import dedupe_live
 from livefeed.fetch import build_url, fetch_all, fetch_json
 from livefeed.parse import PARSERS
+from livefeed.provenance import apply_url_ok
 
 FMT = "%Y-%m-%dT%H:%M:%SZ"
 SCHEMA = 2
-SUSPICIOUS_EMPTY_MIN = 5  # a board that listed >= this many jobs last time and now returns [] is not trusted (kept, flagged)
+# Job lifecycle (documented in docs/DEPLOY.md):
+#   fresh   - seen in a fully successful fetch of its own board this run (last_verified = now).
+#   stale   - carried over because its board could not give an authoritative answer this run (fetch failed, response
+#             malformed/incomplete, or an empty response not yet confirmed); kept with stale=true and its OLD last_verified.
+#   expired - dropped when (a) absent from a fully successful, well-formed response, (b) the board returned a valid empty
+#             response EMPTY_CONFIRMATIONS times in a row (any previous board size), or (c) not verified for
+#             MAX_UNVERIFIED_DAYS, so a board that fails forever cannot keep ghost vacancies alive.
+EMPTY_CONFIRMATIONS = 3
+MAX_UNVERIFIED_DAYS = 7
 EXCLUSION_STAT = {"senior": "excluded_senior_title", "years": "excluded_years", "closed": "excluded_closed",
                   "negated": "excluded_not_fresher"}
 
@@ -51,29 +61,47 @@ def build(companies, previous, now, fetch=fetch_json):
     results = fetch_all(companies, fetch)
     jobs, sources = [], []
     stats = {"india_jobs": 0, "excluded_senior_title": 0, "excluded_years": 0, "excluded_no_signal": 0,
-             "excluded_closed": 0, "excluded_not_fresher": 0, "skipped_malformed": 0, "duplicates_merged": 0}
+             "excluded_closed": 0, "excluded_not_fresher": 0, "excluded_location_conflict": 0, "skipped_malformed": 0,
+             "skipped_provenance": 0, "expired_unverified": 0, "duplicates_merged": 0}
+    cutoff = (now - timedelta(days=MAX_UNVERIFIED_DAYS)).strftime(FMT)
     for c, (data, err) in zip(companies, results):
         prefix = f"{c['ats']}:{c['id']}:"
         name, new, listed, skipped = c["name"], [], 0, 0
         old_src = prev_src.get((c["ats"], c["id"]), {})
+        old_jobs = [j for j in prev_jobs.values() if str(j.get("id", "")).startswith(prefix)]
+        streak, status, carry = 0, "ok", err is not None
         if err is None:
             try:
                 parsed, api_name = PARSERS[c["ats"]](data)
                 name = api_name or name
                 listed, skipped = parsed.listed, parsed.skipped
-                if listed == 0 and old_src.get("listed", 0) >= SUSPICIOUS_EMPTY_MIN:
-                    raise ValueError(f"suspicious empty response (previously {old_src['listed']} listed); keeping previous jobs")
             except Exception as e:
-                err = f"bad response: {e}"[:200]
+                err, carry = f"bad response: {e}"[:200], True
         if err is None:
+            if listed == 0 and (old_jobs or old_src.get("listed", 0) > 0):
+                streak = int(old_src.get("empty_streak") or 0) + 1  # consecutive valid empty responses
+                if streak < EMPTY_CONFIRMATIONS:
+                    status, carry = "incomplete", True
+                    err = f"empty response {streak}/{EMPTY_CONFIRMATIONS} (unconfirmed); keeping previous jobs"
+            elif parsed.bad:  # a malformed entry may be a still-open job: absence proves nothing, so no expiry this run
+                status, carry = "incomplete", True
+                err = f"{parsed.bad} malformed entries; expiry suspended, keeping previous jobs"
+        if err is None or status == "incomplete":
             stats["skipped_malformed"] += skipped
             stats["excluded_closed"] += parsed.closed
+            stats["excluded_location_conflict"] += parsed.conflicts
             for p in parsed:
+                if not apply_url_ok(c["ats"], c["id"], p["native_id"], p["apply_url"]):
+                    stats["skipped_provenance"] += 1  # URL names another board/requisition: never show it as Apply
+                    continue
                 stats["india_jobs"] += 1
                 kind, label = classify(p["title"], p["desc"])
                 if kind in ("fresher", "ambiguous"):
                     old = prev_jobs.get(prefix + p["native_id"])
-                    extra = {k: p[k] for k in ("summary", "details") if p.get(k)}
+                    extra = {k: p[k] for k in ("summary", "details", "details_truncated") if k in p}
+                    qual = qualification(p["title"], p["desc"])
+                    if qual:
+                        extra["qualification"] = qual
                     new.append({**extra, "id": prefix + p["native_id"], "company": name, "title": p["title"],
                                 "city": p["city"], "cities": p["cities"], "country": "IN", "location": p["location"], "source": c["ats"],
                                 "experience": label, "experience_ambiguous": kind == "ambiguous",
@@ -81,15 +109,26 @@ def build(companies, previous, now, fetch=fetch_json):
                                 "first_seen": (old or {}).get("first_seen") or ts, "last_verified": ts})
                 else:
                     stats[EXCLUSION_STAT.get(kind, "excluded_no_signal")] += 1
-            last_ok = ts  # jobs no longer listed are expired: dropped, not kept
-        else:  # keep previous jobs untouched
-            new = [j for j in prev_jobs.values() if str(j.get("id", "")).startswith(prefix)]
-            last_ok = old_src.get("last_ok")
+        if carry:  # not authoritative: previous jobs stay (flagged stale) until they age out
+            have = {j["id"] for j in new}
+            for j in old_jobs:
+                if j["id"] in have:
+                    continue
+                if (j.get("last_verified") or "") < cutoff:
+                    stats["expired_unverified"] += 1
+                else:
+                    new.append(dict(j, stale=True))
+        if err is not None and status == "ok":
+            status = "failed"  # fetch error or unusable response
+        last_ok = ts if status == "ok" else old_src.get("last_ok")
+        if status == "failed":
             listed, skipped = old_src.get("listed", 0), old_src.get("skipped", 0)
+            streak = int(old_src.get("empty_streak") or 0)
         jobs += new
-        sources.append({"company": name, "ats": c["ats"], "id": c["id"], "status": "failed" if err else "ok",
-                        "count": len(new), "listed": listed, "skipped": skipped, "error": err, "last_ok": last_ok})
-    ok = sum(s["status"] == "ok" for s in sources)
+        sources.append({"company": name, "ats": c["ats"], "id": c["id"], "status": status,
+                        "count": len(new), "listed": listed, "skipped": skipped, "error": err, "last_ok": last_ok,
+                        "empty_streak": streak})
+    ok = sum(s["status"] == "ok" for s in sources)  # "failed" and "incomplete" both count as not ok
     if ok == 0:
         return None
     jobs.sort(key=lambda j: j.get("posted_at") or "", reverse=True)

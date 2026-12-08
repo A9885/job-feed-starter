@@ -6,6 +6,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from livefeed.hosts import TRUSTED_HOSTS
+from livefeed.provenance import apply_url_ok, id_parts
 
 try:
     from livefeed.dedupe import canonical_url
@@ -17,6 +18,25 @@ except ImportError:  # fallback until livefeed/dedupe.py exists
 TOP = ("schema", "generated_at", "last_verified", "sources", "totals", "stats", "jobs")
 JOB = ("id", "company", "title", "city", "cities", "country", "location", "source",
        "experience", "experience_ambiguous", "apply_url", "first_seen", "last_verified")
+
+
+ISO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+SOURCES = ("greenhouse", "lever", "ashby")
+STATUSES = ("ok", "failed", "incomplete")
+
+
+def iso_ok(v, nullable=False):
+    """Strict UTC 'Z' timestamp that really parses (frontend mirrors this rule)."""
+    if v is None:
+        return nullable
+    try:
+        return isinstance(v, str) and bool(ISO.fullmatch(v)) and ts(v) is not None
+    except ValueError:
+        return False
+
+
+def nstr(v, cap=None):
+    return isinstance(v, str) and bool(v.strip()) and (cap is None or len(v) <= cap)
 
 
 def ts(s):
@@ -42,19 +62,61 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
     except Exception:
         e.append(f"generated_at not parseable: {d['generated_at']!r}")
     jobs, srcs, t = d["jobs"], d["sources"], d["totals"]
-    ok = sum(1 for s in srcs if s.get("status") == "ok")
+    for k in ("generated_at", "last_verified"):
+        if not iso_ok(d[k]):
+            e.append(f"{k} not a UTC 'Z' timestamp: {d[k]!r}")
+    if not (isinstance(jobs, list) and isinstance(srcs, list) and isinstance(t, dict) and isinstance(d["stats"], dict)):
+        return e + ["jobs/sources must be lists and totals/stats objects"]
+    for i, sc in enumerate(srcs):
+        w = f"sources[{i}]"
+        if not isinstance(sc, dict):
+            e.append(f"{w}: not an object")
+            continue
+        if sc.get("status") not in STATUSES:
+            e.append(f"{w}: status {sc.get('status')!r} not in {STATUSES}")
+        if sc.get("ats") not in SOURCES or not nstr(sc.get("id")) or not nstr(sc.get("company")):
+            e.append(f"{w}: ats/id/company invalid")
+        for k in ("count", "listed", "skipped", "empty_streak"):
+            v = sc.get(k, 0)
+            if not (isinstance(v, int) and not isinstance(v, bool) and v >= 0):
+                e.append(f"{w}: {k} must be a non-negative integer")
+        if not iso_ok(sc.get("last_ok"), nullable=True):
+            e.append(f"{w}: last_ok not a UTC timestamp")
+    ok = sum(1 for sc in srcs if isinstance(sc, dict) and sc.get("status") == "ok")
     if min_sources_ok is not None and ok < min_sources_ok:
         e.append(f"only {ok} sources ok, need >= {min_sources_ok}")
     ids, urls = set(), set()
     for i, j in enumerate(jobs):
+        if not isinstance(j, dict):
+            e.append(f"jobs[{i}]: not an object")
+            continue
         w = f"jobs[{i}] ({j.get('id')})"
         miss = [k for k in JOB if k not in j]
         if miss:
             e.append(f"{w}: missing {miss}")
             continue
+        for k in ("id", "company", "title", "city", "location", "source", "experience", "apply_url"):
+            if not nstr(j[k]):
+                e.append(f"{w}: {k} must be a non-empty string")
+        if j["country"] != "IN":
+            e.append(f"{w}: country must be 'IN', got {j['country']!r}")
+        if not isinstance(j["experience_ambiguous"], bool):
+            e.append(f"{w}: experience_ambiguous must be a boolean")
+        for k in ("stale", "details_truncated"):  # optional booleans
+            if k in j and not isinstance(j[k], bool):
+                e.append(f"{w}: {k} must be a boolean")
+        if "qualification" in j and not nstr(j["qualification"], 120):
+            e.append(f"{w}: qualification must be a non-empty string of <= 120 chars")
+        for k in ("first_seen", "last_verified"):
+            if not iso_ok(j[k]):
+                e.append(f"{w}: {k} not a UTC timestamp")
+        if not iso_ok(j.get("posted_at"), nullable=True):
+            e.append(f"{w}: posted_at must be null or a UTC timestamp")
+        if j["source"] not in SOURCES:
+            e.append(f"{w}: source {j['source']!r} not in {SOURCES}")
         c = j["cities"]
-        if not (isinstance(c, list) and c and c[0] == j["city"]):
-            e.append(f"{w}: cities must be a non-empty list with cities[0]==city")
+        if not (isinstance(c, list) and c and all(nstr(x) for x in c) and len(set(c)) == len(c) and c[0] == j["city"]):
+            e.append(f"{w}: cities must be a non-empty list of unique non-empty strings with cities[0]==city")
         for k, cap in (("summary", 221), ("details", 1501)):  # optional, additive to schema 2
             v = j.get(k)
             if v is None:
@@ -65,11 +127,18 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
                 e.append(f"{w}: {k} longer than {cap - 1} chars")
             elif "<" in v and ">" in v and re.search(r"</?[a-zA-Z][^>]*>", v):
                 e.append(f"{w}: {k} contains HTML")
+        if not isinstance(j["apply_url"], str):
+            continue
         u = urlsplit(j["apply_url"])
         if u.scheme != "https":
             e.append(f"{w}: apply_url is not https")
         elif u.hostname not in TRUSTED_HOSTS:
             e.append(f"{w}: apply_url host {u.hostname!r} not in TRUSTED_HOSTS")
+        parts = id_parts(j["id"])
+        if not parts or parts[0] != j["source"]:
+            e.append(f"{w}: id must be '<source>:<board>:<requisition>'")
+        elif not apply_url_ok(parts[0], parts[1], parts[2], j["apply_url"]):
+            e.append(f"{w}: apply_url does not belong to board {parts[1]!r} / requisition {parts[2]!r}")
         if j["id"] in ids:
             e.append(f"{w}: duplicate id")
         ids.add(j["id"])
@@ -77,11 +146,8 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
         if cu in urls:
             e.append(f"{w}: duplicate canonical apply_url {cu}")
         urls.add(cu)
-        try:
-            if ts(j["last_verified"]) - now > timedelta(minutes=5):
-                e.append(f"{w}: last_verified in the future")
-        except Exception:
-            e.append(f"{w}: last_verified not parseable")
+        if iso_ok(j["last_verified"]) and ts(j["last_verified"]) - now > timedelta(minutes=5):
+            e.append(f"{w}: last_verified in the future")
     amb = sum(1 for j in jobs if j.get("experience_ambiguous"))
     by = {}
     for j in jobs:

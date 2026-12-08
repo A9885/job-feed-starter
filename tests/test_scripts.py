@@ -24,7 +24,8 @@ def job(n=1, **kw):
 def snap(jobs=None, **kw):
     jobs = jobs if jobs is not None else [job(1), job(2)]
     d = {"schema": 2, "generated_at": iso(NOW), "last_verified": iso(NOW),
-         "sources": [{"id": "x", "status": "ok"}],
+         "sources": [{"company": "X", "ats": "lever", "id": "x", "status": "ok", "count": 2, "listed": 2, "skipped": 0,
+                  "error": None, "last_ok": iso(NOW)}],
          "totals": {"jobs": len(jobs), "fresher": len(jobs), "ambiguous": 0, "sources_ok": 1,
                     "sources_failed": 0, "by_source": {"lever": len(jobs)}},
          "stats": {}, "jobs": jobs}
@@ -53,6 +54,54 @@ def test_bad_snapshot(mutate, needle):
     mutate(d)
     errs = vs.check(d, max_age_hours=1)
     assert any(needle in e for e in errs), errs
+
+
+@pytest.mark.parametrize("mutate,needle", [
+    (lambda d: d["jobs"][0].update(country="US"), "country"),
+    (lambda d: d["jobs"][0].update(country=None), "country"),
+    (lambda d: d["jobs"][0].update(experience_ambiguous="false"), "boolean"),
+    (lambda d: d["jobs"][0].update(stale="yes"), "stale must be a boolean"),
+    (lambda d: d["jobs"][0].update(details_truncated=1), "boolean"),
+    (lambda d: d["jobs"][0].update(first_seen="yesterday"), "first_seen"),
+    (lambda d: d["jobs"][0].update(last_verified="2026-12-08 10:00:00"), "last_verified"),
+    (lambda d: d["jobs"][0].update(posted_at="not a date"), "posted_at"),
+    (lambda d: d["jobs"][0].update(posted_at=1790000000000), "posted_at"),
+    (lambda d: d["jobs"][0].update(cities=["Pune", "Pune"]), "cities"),
+    (lambda d: d["jobs"][0].update(cities=["Pune", 3]), "cities"),
+    (lambda d: d["jobs"][0].update(title="  "), "title"),
+    (lambda d: d["jobs"][0].update(company=7), "company"),
+    (lambda d: d["jobs"][0].update(source="workday"), "source"),
+    (lambda d: d["jobs"][0].update(qualification=""), "qualification"),
+    (lambda d: d.update(generated_at="2026-12-08"), "generated_at"),
+    (lambda d: d["sources"][0].update(status="weird"), "status"),
+    (lambda d: d["sources"][0].update(count="2"), "count"),
+    # provenance: trusted host but another board / another requisition
+    (lambda d: d["jobs"][0].update(apply_url="https://jobs.lever.co/someone-else/1"), "does not belong"),
+    (lambda d: d["jobs"][0].update(apply_url="https://jobs.lever.co/x/999"), "does not belong"),
+    (lambda d: d["jobs"][0].update(id="ashby:x:1"), "id must be"),
+])
+def test_strict_schema_and_provenance(mutate, needle):
+    d = copy.deepcopy(snap())
+    mutate(d)
+    errs = vs.check(d)
+    assert any(needle in e for e in errs), errs
+
+
+def test_valid_optional_fields_and_new_statuses_pass():
+    d = snap()
+    d["jobs"][0].update(stale=True, details_truncated=False, qualification="Qualified CA", posted_at=iso(NOW))
+    d["sources"][0].update(status="incomplete", empty_streak=2)
+    d["totals"].update(sources_ok=0, sources_failed=1)
+    assert vs.check(d) == []
+
+
+def test_verify_render_once_grace_and_mismatch():
+    from io import BytesIO
+    op = lambda body: (lambda url, timeout: BytesIO(json.dumps(body).encode()))
+    assert verify_render.once("http://r", "abc123", opener=op({"commit": "abc123def"})) == 0
+    assert verify_render.once("http://r", "abc123", commit_age_min=5, opener=op({"commit": "old"})) == 0   # pending
+    assert verify_render.once("http://r", "abc123", commit_age_min=60, opener=op({"commit": "old"})) == 1  # real drift
+    assert verify_render.once("http://r", "abc123", commit_age_min=60, opener=op({"commit": "unknown"})) == 1
 
 
 def test_min_sources_ok():

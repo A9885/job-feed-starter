@@ -1,7 +1,8 @@
 """Tiny job feed for freshers. Read data/jobs.json, clean it, and filter it."""
 import json, re
 
-CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai"}
+CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai",
+                "mysore": "Mysuru", "mangalore": "Mangaluru", "trivandrum": "Thiruvananthapuram"}
 
 def load(path="data/jobs.json"):
     with open(path) as f:
@@ -11,13 +12,25 @@ def normalize_city(city):
     c = city.strip().lower()
     return CITY_ALIASES.get(c, c.title())
 
+_YEAR_UNIT = re.compile(r"(\d+(?:\.\d+)?)\s*(?:(?:-|\u2013|to)\s*(\d+(?:\.\d+)?))?\s*\+?\s*(years?|yrs?|months?|mos?)\b")
+_GRAD_YEAR = re.compile(r"\b(?:19|20)\d\d\b")
+
 def min_years(experience):
-    """Smallest number of years a post accepts. 'Fresher'/'Internship' = 0."""
+    """Smallest number of years a post accepts. 'Fresher'/'Internship' = 0.
+    Only a number with a year/month unit counts ('0-2 yrs', '6 months' -> 0, '18 months' -> 1). A bare 4-digit year
+    ('2025 batch', 'graduating 2024') is a graduation year, never experience: 0 if it says batch/graduate/pass-out,
+    else unknown. Other unrelated numbers ('10 LPA', 'Level 3') are ignored; a field that is only '2' / '1-3' / '5+' is still read as years."""
     e = experience.lower()
     if "fresher" in e or "intern" in e:
         return 0
-    nums = re.findall(r"\d+", e)
-    return int(nums[0]) if nums else None
+    m = _YEAR_UNIT.search(e)
+    if m:
+        n = float(m.group(1))
+        return int(n // 12) if m.group(3).startswith("m") else int(n)
+    if _GRAD_YEAR.search(e):
+        return 0 if re.search(r"batch|graduat|pass[- ]?out|class of", e) else None
+    bare = re.fullmatch(r"\s*(\d{1,2})(?:\s*(?:-|\u2013|to)\s*\d{1,2})?\s*\+?\s*", e)  # whole field is just '2' / '1-3' / '5+'
+    return int(bare.group(1)) if bare else None
 
 def is_fresher(job):
     """A post is for freshers if it accepts 0 or 1 years."""

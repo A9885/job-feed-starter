@@ -9,7 +9,7 @@ North star: an Indian fresher opens one page and trusts every listed role is rea
   "last_verified": "2026-12-08T10:00:00Z",  // newest time at least one board was fetched OK
   "sources": [                              // one per companies.json entry
     {"company":"Groww","ats":"greenhouse","id":"groww",
-     "status":"ok|failed","count":3,        // count = jobs listed from this company in this file
+     "status":"ok|failed|incomplete","empty_streak":0,"count":3,        // count = jobs listed from this company in this file
      "listed":120,                          // raw jobs the board returned (any country); 0 = genuinely empty board
      "skipped":0,                           // entries dropped as malformed / non-https / untrusted host
      "error":null,                          // string when failed
@@ -46,5 +46,7 @@ Rules: jobs no longer listed by a successfully fetched board are expired (droppe
 - Apply URL: https only AND exact host in the trusted list `livefeed/hosts.py` TRUSTED_HOSTS (mirrored by the `TRUSTED_HOSTS` constant in docs/index.html; a test keeps them equal). The backend already drops off-list URLs, the frontend re-checks.
 - Dedupe (backend): same `id` (ats:board:native id) OR same canonical apply URL (host lowercased, utm_*/gclid/fbclid/ref/gh_src/lever-source etc. and fragment stripped) = same job. Same title+city with different id/URL = different requisitions, both kept.
 - Staleness: banner "feed is over N hours old" when generated_at is older than 2 h, re-evaluated every 60 s while the page is open.
-- Empty board guard: a board returning a valid but empty list keeps its previous jobs if it previously listed >=5 jobs (source status "failed", error "suspicious empty response"); otherwise empty = genuinely empty, its jobs expire.
+- Empty board policy: a valid empty list keeps the board's previous jobs (stale, source `incomplete`) until 3 consecutive empty responses confirm it; `empty_streak` counts them. Malformed entries (`incomplete`) suspend expiry for that board.
 - `summary` / `details` (optional, additive; old files without them are valid): derived only from the ATS description text (Greenhouse escaped HTML, Lever descriptionPlain + lists + additionalPlain, Ashby descriptionPlain, falling back to descriptionHtml), tags/script/style stripped, entities decoded, whitespace normalised. Never paraphrased; omitted when the source has no description. Never HTML. Truncated source text, so quality varies by company. Frontend: card shows `summary` (3-line clamp) and a "View full details" toggle only when `details` is longer than `summary`; the Apply button is labelled "Apply Now". Demo cards have neither field. Validator caps: 220 / 1500 chars, no tags.
+
+Round-2 additions (all optional job fields are additive to schema 2): `details_truncated` (bool: `details` is an excerpt), `qualification` (string <= 120, e.g. "Qualified CA"), `stale` (bool: carried over, not re-verified this run). Required and validated: `country == "IN"`, UTC `Z` timestamps (`first_seen`, `last_verified`, `posted_at` or null), boolean `experience_ambiguous`, unique non-empty `cities` with `cities[0] == city`, `id = <source>:<board>:<requisition>`, and an `apply_url` whose host AND path/`gh_jid` name that board and requisition (`livefeed/provenance.py`, mirrored in the frontend). The backend validator (`scripts/validate_snapshot.py`) and `docs/index.html` apply the same rules.

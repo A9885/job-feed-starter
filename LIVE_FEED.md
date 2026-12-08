@@ -22,7 +22,7 @@ Goal: an Indian fresher opens one page and can trust that each listed role is re
 
 ## Failure, empty boards and expiry
 - Network/5xx/timeout/bad JSON/wrong response shape = failed source: its previous jobs are kept untouched, never expired.
-- A correct-shape empty list is a genuinely empty board and expires its jobs, EXCEPT when that board listed >= 5 jobs last run: then it is flagged "suspicious empty response" and previous jobs are kept (judgement call; guards against API glitches returning `{"jobs":[]}`).
+- A correct-shape empty list expires a board's jobs only after 3 CONSECUTIVE valid empty responses (any board size); before that they are kept, flagged `stale`, and the source is `incomplete`. Any malformed entry also makes the source `incomplete` (expiry suspended). Full lifecycle: docs/DEPLOY.md.
 - All sources failing: file untouched, exit code 1. Writes are atomic.
 - Dedupe: same `id` or same canonical apply URL (host lowercased, tracking params and fragment stripped). Same title+city with different ids are different requisitions and both stay. Greenhouse `requisition_id` is NOT used as a key (one requisition can have several postings; judgement call).
 

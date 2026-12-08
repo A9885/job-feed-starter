@@ -106,7 +106,7 @@ const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby'};
 
 // Each dataset loads and fails independently. state: loading | ok | error
 const DS = {
-  live: {file: 'live_jobs.json', name: 'Live jobs', state: 'loading', jobs: [], skipped: 0, meta: null, err: ''},
+  live: {file: 'live_jobs.json', name: 'Live jobs', state: 'loading', jobs: [], skipped: 0, sources: [], meta: null, err: ''},
   demo: {file: 'jobs.json', name: 'Demo jobs', state: 'loading', jobs: [], skipped: 0, meta: null, err: ''},
 };
 let tab = 'live';
@@ -143,10 +143,34 @@ async function fetchJson(url) {
   } finally { clearTimeout(timer); }
 }
 
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+const isoOk = v => typeof v === 'string' && ISO.test(v) && !isNaN(Date.parse(v));
+const optStr = (v, n) => v === undefined || (typeof v === 'string' && v.length <= n);
+const optBool = v => v === undefined || typeof v === 'boolean';
+const GH_HOSTS = ["boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io"];
+// Mirrors the backend validator: apply URL must come from the job's own board/posting.
+function provenance(u, source, board, native) {
+  let x; try { x = new URL(u); } catch { return false; }
+  if (x.protocol !== 'https:' || x.username || x.password || x.port !== '' || !TRUSTED_HOSTS.includes(x.hostname)) return false;
+  if (source === 'lever') return x.hostname === 'jobs.lever.co' && x.pathname === '/' + board + '/' + native;
+  if (source === 'ashby') return x.hostname === 'jobs.ashbyhq.com' && x.pathname === '/' + board + '/' + native;
+  if (GH_HOSTS.includes(x.hostname)) {
+    const pre = '/' + board + '/jobs/' + native;
+    return x.pathname.startsWith(pre) && (x.pathname.length === pre.length || x.pathname[pre.length] === '/');
+  }
+  const g = x.searchParams.getAll('gh_jid');
+  return g.length > 0 && g.every(v => v === native);
+}
 function cleanLive(j) {
-  if (!j || ![j.id, j.company, j.title, j.city].every(str) || typeof j.apply_url !== 'string' || typeof j.last_verified !== 'string' || typeof j.experience_ambiguous !== 'boolean') return null;
-  const cities = Array.isArray(j.cities) ? [...new Set(j.cities.filter(str))] : [];
-  return {...j, cities: cities.length ? cities : [j.city]};
+  if (!j || typeof j !== 'object') return null;
+  if (!['id', 'company', 'title', 'city', 'location', 'source', 'experience', 'apply_url', 'first_seen', 'last_verified'].every(k => str(j[k]))) return null;
+  if (!SRC[j.source] || j.country !== 'IN' || typeof j.experience_ambiguous !== 'boolean') return null;
+  const p = j.id.split(':'), native = p.slice(2).join(':');
+  if (p.length < 3 || p[0] !== j.source || !/^[A-Za-z0-9_-]+$/.test(p[1]) || !native) return null;
+  if (!Array.isArray(j.cities) || !j.cities.length || !j.cities.every(str) || j.cities[0] !== j.city || new Set(j.cities).size !== j.cities.length) return null;
+  if (!isoOk(j.first_seen) || !isoOk(j.last_verified) || !(j.posted_at == null || isoOk(j.posted_at))) return null;
+  if (!optStr(j.summary, 220) || !optStr(j.details, 1500) || !optStr(j.qualification, 120) || !optBool(j.details_truncated) || !optBool(j.stale)) return null;
+  return provenance(j.apply_url, j.source, p[1], native) ? j : null;
 }
 function cleanDemo(j) {
   if (!j || ![j.title, j.company, j.city, j.experience, j.posted_on].every(str) || pt(j.posted_on) == null) return null;
@@ -158,25 +182,27 @@ function validate(k, d) {
     if (!d || typeof d !== 'object') throw new Error('unexpected file format');
     if (d.schema !== 2) throw new Error('unsupported data version');
     if (!Array.isArray(d.jobs)) throw new Error('unexpected file format');
-    if (pt(d.generated_at) == null) throw new Error('missing or invalid generated_at');
+    if (!isoOk(d.generated_at)) throw new Error('missing or invalid generated_at');
     raw = d.jobs;
   } else {
     if (!Array.isArray(d)) throw new Error('unexpected file format');
     raw = d;
   }
   const jobs = [];
+  const sources = k === 'live' && Array.isArray(d.sources) ? d.sources.filter(x => x && ['ok', 'failed', 'incomplete'].includes(x.status)) : [];
   raw.forEach((j, i) => { const c = clean(j); if (c) jobs.push(c); else console.warn('Skipping malformed ' + k + ' entry #' + i, j); });
-  return {jobs, skipped: raw.length - jobs.length};
+  return {jobs, skipped: raw.length - jobs.length, sources};
 }
 
 async function load(k) {
-  const d = DS[k]; d.state = 'loading'; render();
+  const d = DS[k]; d.state = 'loading'; if (k === tab) render();
   try {
     const raw = await fetchJson(d.file), v = validate(k, raw);
     Object.assign(d, v, {meta: k === 'live' ? raw : null, state: 'ok', err: ''});
   } catch (e) { Object.assign(d, {state: 'error', jobs: [], skipped: 0, meta: null, err: e && e.message || 'failed'}); }
-  if (k === tab) buildCities();
-  render();
+  // A background load of the inactive tab must not rebuild the visible list (keeps focus/expanded state).
+  if (k === tab) { buildCities(); render(); }
+  else $('tab-live').textContent = 'Live jobs' + (DS.live.state === 'ok' ? ' (' + DS.live.jobs.length + ')' : '');
 }
 
 function buildCities() {
@@ -201,8 +227,11 @@ function updateHeader() {
   u.textContent = gen == null ? '' : 'Feed updated ' + new Date(gen).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'}) + ' (' + rel(gen) + ')' + (stale ? ' - out of date' : '');
 }
 function updateStale() {
-  const s = $('stale'), gen = liveGen(); s.replaceChildren();
-  if (tab === 'live' && isStale(gen)) el('div', 'banner warn', 'This feed is over ' + Math.floor((Date.now() - gen) / 3600e3) + ' hours old. Some roles may be closed.', s);
+  const s = $('stale'), gen = liveGen();
+  const msg = tab === 'live' && isStale(gen) ? 'This feed is over ' + Math.floor((Date.now() - gen) / 3600e3) + ' hours old. Some roles may be closed.' : '';
+  if (!msg) return s.replaceChildren();
+  const b = s.firstChild || el('div', 'banner warn', null, s);
+  if (b.textContent !== msg) b.textContent = msg;
 }
 // Periodic refresh touches only text/banners, never the inputs or the list DOM, so focus and filters survive.
 function tick() {
@@ -222,6 +251,7 @@ function render() {
   updateHeader(); updateStale();
 
   const bn = $('banners'), failed = $('failed'), list = $('list');
+  const ae = document.activeElement, fa = ae && list.contains(ae) && ae.closest('[data-id]') && ae.dataset.role ? {id: ae.closest('[data-id]').dataset.id, role: ae.dataset.role} : null;
   bn.replaceChildren(); failed.replaceChildren(); list.replaceChildren();
   if (!isLive) el('div', 'banner info', 'Sample data, not real vacancies. These companies and roles are fictional.', bn);
 
@@ -239,7 +269,7 @@ function render() {
   }
   if (d.skipped > 0) el('div', 'banner warn', d.skipped + (d.skipped === 1 ? ' entry' : ' entries') + ' skipped (malformed)', bn);
   if (isLive) {
-    const bad = (Array.isArray(d.meta.sources) ? d.meta.sources : []).filter(s => s && s.status === 'failed');
+    const bad = d.sources.filter(s => s.status !== 'ok');
     if (bad.length) {
       const dt = el('details', null, null, failed);
       el('summary', null, bad.length + (bad.length === 1 ? ' company' : ' companies') + ' could not be refreshed', dt);
@@ -262,10 +292,12 @@ function render() {
     return;
   }
   for (const j of rows) list.append(isLive ? liveCard(j) : demoCard(j));
+  if (fa) for (const e of list.querySelectorAll('[data-role="' + fa.role + '"]')) if (e.closest('[data-id]').dataset.id === fa.id) { e.focus(); break; }
 }
 
+const expanded = new Set();  // live job ids whose details are open; survives re-renders
 function liveCard(j) {
-  const c = el('article', 'card');
+  const c = el('article', 'card'); c.dataset.id = j.id;
   el('div', 't', j.title, c);
   el('div', 'm', j.company + ' \u00b7 ' + (j.cities.length > 1 ? j.cities.join(', ') : j.city) , c);
   const tags = el('div', 'tags', null, c);
@@ -277,16 +309,22 @@ function liveCard(j) {
   const sum = str(j.summary) ? j.summary.trim() : '', det = str(j.details) ? j.details.trim() : '';
   const sumEl = sum ? el('p', 'sum', sum, c) : null;
   if (det && det.length > sum.length) {
-    const id = 'det-' + (++uid), box = el('p', 'det', det, c);
-    box.id = id; box.hidden = true;
-    const b = el('button', 'tog', 'View full details', c);
-    b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', id);
-    b.onclick = () => {
-      const open = b.getAttribute('aria-expanded') !== 'true';
-      b.setAttribute('aria-expanded', open); box.hidden = !open; b.textContent = open ? 'Hide details' : 'View full details';
+    const id = 'det-' + (++uid), box = el('p', 'det', det, c), tr = j.details_truncated === true;
+    const nt = tr ? el('p', 'note', 'Excerpt of the posting; full text on the official page.', c) : null;
+    const lbl = open => (open ? 'Hide ' : 'View ') + (tr ? 'excerpt' : open ? 'details' : 'full details');
+    box.id = id;
+    const b = el('button', 'tog', null, c);
+    b.type = 'button'; b.setAttribute('aria-controls', id); b.dataset.role = 'tog';
+    const set = open => {
+      b.setAttribute('aria-expanded', open); box.hidden = !open; b.textContent = lbl(open);
+      if (nt) nt.hidden = !open;
       if (sumEl) sumEl.hidden = open;  // details text already starts with the summary
     };
+    set(expanded.has(j.id));
+    b.onclick = () => { const open = b.getAttribute('aria-expanded') !== 'true'; open ? expanded.add(j.id) : expanded.delete(j.id); set(open); };
   }
+  if (str(j.qualification)) el('div', 'm', 'Requires: ' + j.qualification, c);
+  if (j.stale === true) el('div', 'note', 'Not re-checked in the latest refresh', c);
   const foot = el('div', 'foot', null, c);
   const left = el('span', null, null, foot);
   const lv = pt(j.last_verified);
@@ -294,8 +332,8 @@ function liveCard(j) {
   const url = safeUrl(j.apply_url);
   if (url) {
     const a = el('a', 'apply', 'Apply Now', foot);
-    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', 'Apply to ' + j.title + ' at ' + j.company);
+    a.dataset.role = 'apply'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', 'Apply Now: ' + j.title + ' at ' + j.company);
   } else el('span', null, 'Link unavailable', foot);
   return c;
 }

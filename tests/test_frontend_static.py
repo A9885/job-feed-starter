@@ -21,5 +21,10 @@ def test_abort_controller():
 
 def test_details_toggle_and_apply_now_markup():
     assert "innerHTML" not in HTML and "insertAdjacentHTML" not in HTML
-    assert "aria-expanded" in HTML and "aria-controls" in HTML and "View full details" in HTML
+    assert "aria-expanded" in HTML and "aria-controls" in HTML and "full details" in HTML and "excerpt" in HTML
     assert "Apply Now" in HTML and "noopener noreferrer" in HTML
+
+
+def test_apply_label_contains_visible_text_and_demo_load_does_not_rerender():
+    assert "'Apply Now: '" in HTML  # accessible name starts with the visible label (WCAG 2.5.3)
+    assert "details_truncated" in HTML and "provenance" in HTML

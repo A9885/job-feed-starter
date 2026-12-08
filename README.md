@@ -13,7 +13,7 @@ Run the tests: `pip install pytest && python -m pytest -q`.
 ## Deployment architecture (details and owner steps: `docs/DEPLOY.md`)
 - Pages: `.github/workflows/publish.yml` runs tests, optionally refreshes the live snapshot (cron every 30 min + manual), validates it (`scripts/validate_snapshot.py`), deploys `docs/` as a Pages artifact, then checks the public file's `generated_at` and sha256.
 - Snapshot persistence: the orphan branch `live-data` (one commit, only `live_jobs.json`). `main` stays code-only, so data refreshes do not redeploy Render. `docs/live_jobs.json` on main is a seed.
-- Render: service created by hand, auto-deploys from main (recommended setting: "After CI Checks Pass"). After a push, `scripts/verify_render.py` waits for `/version` to report the pushed commit. `scripts/compare_api.py` diffs local vs deployed `/jobs` for identical queries.
+- Render: service created by hand, auto-deploys from main (recommended setting: "After CI Checks Pass"). Post-deploy check: `verify-render.yml` (scheduled, non-blocking) and `scripts/verify_render.py` compare `/version` with main. `scripts/compare_api.py` diffs local vs deployed `/jobs` for identical queries.
 - `ci.yml` runs tests on pull requests and non-main branches.
 
 ## Limitations

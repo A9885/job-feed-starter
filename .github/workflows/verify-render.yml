@@ -1,0 +1,31 @@
+# POST-deploy check that Render serves the latest main commit. Deliberately NOT triggered by push/pull_request:
+# Render's "After CI Checks Pass" waits for every check on the pushed commit, so a check that itself waits for Render
+# would deadlock the deploy it is waiting for. This workflow runs on its own clock (hourly + manual), makes ONE fast
+# request, and treats a commit younger than the grace window as "pending", never as a failure.
+name: verify-render
+on:
+  schedule:
+    - cron: '17 * * * *'   # best-effort, like all GitHub cron
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  RENDER_URL: https://job-feed-starter-9tyq.onrender.com
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare /version with main HEAD
+        run: |
+          set -euo pipefail
+          AGE_MIN=$(( ( $(date +%s) - $(git log -1 --format=%ct HEAD) ) / 60 ))
+          python scripts/verify_render.py --url "$RENDER_URL" --commit "$(git rev-parse HEAD)" --once --commit-age-min "$AGE_MIN" --grace-min 20
