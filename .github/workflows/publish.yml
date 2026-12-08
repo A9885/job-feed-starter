@@ -7,7 +7,7 @@ name: publish
 
 on:
   schedule:
-    - cron: '*/30 * * * *'   # best-effort on GitHub's side; see docs/DEPLOY.md (UNVERIFIED until a schedule run shows up)
+    - cron: '7,37 * * * *'    # every 30 min, off the :00/:30 peaks where GitHub drops/delays cron; best-effort, see docs/DEPLOY.md (UNVERIFIED until a schedule run shows up)
   workflow_dispatch:
   push:
     branches: [main]         # no paths filter: every main push republishes site + docs

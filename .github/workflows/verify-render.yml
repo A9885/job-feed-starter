@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: verify-render
+  cancel-in-progress: false
 defaults:
   run:
     shell: bash
