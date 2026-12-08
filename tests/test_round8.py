@@ -187,7 +187,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not i
 
 
 def _node(js):
-    return json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    return json.loads(subprocess.run(["node", "-"], input=js, capture_output=True, text=True, check=True)  # stdin: the script can exceed the argv limit on Linux.stdout)
 
 
 @needs_node
