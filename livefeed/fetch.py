@@ -9,7 +9,12 @@ URLS = {
     "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{}/jobs?content=true",
     "lever": "https://api.lever.co/v0/postings/{}?mode=json",
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/{}",
+    "smartrecruiters": "https://api.smartrecruiters.com/v1/companies/{}/postings?country=in&limit=100",
 }
+SR_DETAIL = "https://api.smartrecruiters.com/v1/companies/{}/postings/{}"
+SR_MAX_PAGES = 20      # 2,000 India postings per company per run
+SR_MAX_DETAILS = 150   # description fetches per company per run (the list has no description; the classifier needs one)
+SR_PROMISING = re.compile(r"\b(intern(?:ship)?s?|trainee|graduate|fresher|apprentice\w*|entry|junior|campus|associate)\b", re.I)
 ID_RE = re.compile(r"[A-Za-z0-9_-]+")
 MAX_BYTES = 30_000_000
 MAX_RETRY_WAIT = 30      # seconds: longest single Retry-After we will sit through
@@ -46,13 +51,15 @@ def retry_after(value, now=None):
         return None
 
 
-def fetch_json(ats, board_id, timeout=20, retries=2, sleep=time.sleep, deadline=None, clock=time.monotonic):
+def fetch_json(ats, board_id, timeout=20, retries=2, sleep=time.sleep, deadline=None, clock=time.monotonic, url=None):
     """GET + parse JSON. Retries network errors, 5xx and 429. Honors Retry-After (429/503) within MAX_RETRY_WAIT per wait
     and FETCH_BUDGET total: a longer demand fails fast (board keeps its previous jobs) instead of stalling the run.
     `deadline` (monotonic seconds) is the run's end: no attempt starts after it, each socket timeout is capped by the time
     left, the body is read in chunks with the deadline checked between chunks, and a retry wait that would cross it is
     refused. NOT a hard kill: one socket operation already in flight may overrun by up to `timeout` seconds."""
-    req = urllib.request.Request(build_url(ats, board_id), headers={"User-Agent": UA, "Accept": "application/json"})
+    if ats == "smartrecruiters" and url is None:
+        return _fetch_sr(board_id, timeout=timeout, retries=retries, sleep=sleep, deadline=deadline, clock=clock)
+    req = urllib.request.Request(url or build_url(ats, board_id), headers={"User-Agent": UA, "Accept": "application/json"})
     slept = 0
 
     def left():
@@ -96,6 +103,33 @@ def fetch_json(ats, board_id, timeout=20, retries=2, sleep=time.sleep, deadline=
             if attempt == retries:
                 raise RuntimeError(f"network error: {e}") from e
         wait(2 ** attempt)
+
+
+def _fetch_sr(board_id, **kw):
+    """SmartRecruiters public Posting API (no key): India postings listed page by page, then ONE detail request per promising posting
+    (entry/internship/associate level or a fresher-like title) for the description and the official posting URL.
+    Anything beyond SR_MAX_DETAILS is counted in `truncated` (the parser marks the response incomplete: never read as closed)."""
+    build_url("smartrecruiters", board_id)  # validates the id
+    base = build_url("smartrecruiters", board_id)
+    content, total = [], None
+    for page in range(SR_MAX_PAGES):
+        d = fetch_json("smartrecruiters", board_id, url=f"{base}&offset={page * 100}", **kw)
+        got = d.get("content") if isinstance(d, dict) else None
+        if not isinstance(got, list):
+            raise RuntimeError("unexpected SmartRecruiters response")
+        content += got
+        total = d.get("totalFound")
+        if not got or len(content) >= (total or 0):
+            break
+    else:
+        total = max(total or 0, len(content) + 1)  # page cap hit: more exist than we read
+    def promising(p):
+        lvl = ((p.get("experienceLevel") or {}).get("id") or "")
+        return lvl in ("entry_level", "internship", "associate") or bool(SR_PROMISING.search(p.get("name") or ""))
+    todo = [p for p in content if isinstance(p, dict) and promising(p) and str(p.get("id", "")).isdigit()]
+    for p in todo[:SR_MAX_DETAILS]:
+        p["_detail"] = fetch_json("smartrecruiters", board_id, url=SR_DETAIL.format(board_id, p["id"]), **kw)
+    return {"content": content, "totalFound": total, "truncated": max(0, len(todo) - SR_MAX_DETAILS) + (1 if total and len(content) < total else 0)}
 
 
 def fetch_all(companies, fetch=fetch_json, workers=4, budget=RUN_BUDGET):

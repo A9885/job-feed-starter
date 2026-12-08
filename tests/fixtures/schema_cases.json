@@ -72,6 +72,24 @@
    "posted_at": "2026-12-07T10:00:00Z",
    "first_seen": "2026-12-07T10:00:00Z",
    "last_verified": "2026-12-08T11:30:00Z"
+  },
+  "smartrecruiters": {
+   "id": "smartrecruiters:acme:744000165995918",
+   "company": "Acme",
+   "title": "Data Intern",
+   "city": "Pune",
+   "cities": [
+    "Pune"
+   ],
+   "country": "IN",
+   "location": "Pune, India",
+   "source": "smartrecruiters",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.smartrecruiters.com/acme/744000165995918-data-intern",
+   "posted_at": "2026-12-07T10:00:00Z",
+   "first_seen": "2026-12-07T10:00:00Z",
+   "last_verified": "2026-12-08T11:30:00Z"
   }
  },
  "cases": [
@@ -1217,6 +1235,170 @@
     "jobs": [
      null
     ]
+   }
+  },
+  {
+   "name": "v3: smartrecruiters apply url with title slug",
+   "valid": true,
+   "base": "smartrecruiters"
+  },
+  {
+   "name": "v3: smartrecruiters apply url without slug",
+   "valid": true,
+   "base": "smartrecruiters",
+   "job_set": {
+    "apply_url": "https://jobs.smartrecruiters.com/Acme/744000165995918"
+   }
+  },
+  {
+   "name": "v3: smartrecruiters url for another board",
+   "valid": false,
+   "base": "smartrecruiters",
+   "job_set": {
+    "apply_url": "https://jobs.smartrecruiters.com/other/744000165995918-x"
+   }
+  },
+  {
+   "name": "v3: smartrecruiters url for another posting",
+   "valid": false,
+   "base": "smartrecruiters",
+   "job_set": {
+    "apply_url": "https://jobs.smartrecruiters.com/acme/744000165995999-x"
+   }
+  },
+  {
+   "name": "v3: smartrecruiters url on a foreign host",
+   "valid": false,
+   "base": "smartrecruiters",
+   "job_set": {
+    "apply_url": "https://evil.example/acme/744000165995918-x"
+   }
+  },
+  {
+   "name": "v3: smartrecruiters url with posting id prefix only",
+   "valid": false,
+   "base": "smartrecruiters",
+   "job_set": {
+    "apply_url": "https://jobs.smartrecruiters.com/acme/7440001659959180"
+   }
+  },
+  {
+   "name": "v3: multiple states and cities",
+   "valid": true,
+   "job_set": {
+    "cities": [
+     "Pune",
+     "Hyderabad"
+    ],
+    "states": [
+     "Maharashtra",
+     "Telangana"
+    ],
+    "work_mode": "hybrid"
+   }
+  },
+  {
+   "name": "v3: remote India job",
+   "valid": true,
+   "job_set": {
+    "city": "Remote (India)",
+    "cities": [
+     "Remote (India)"
+    ],
+    "work_mode": "remote",
+    "location": "Remote (India)"
+   }
+  },
+  {
+   "name": "v3: unknown work mode and no optional fields",
+   "valid": true,
+   "job_set": {
+    "work_mode": "unknown"
+   }
+  },
+  {
+   "name": "v3: all optional v3 fields",
+   "valid": true,
+   "job_set": {
+    "states": [
+     "Maharashtra"
+    ],
+    "work_mode": "onsite",
+    "employment_type": "Full-time",
+    "category": "Engineering"
+   }
+  },
+  {
+   "name": "v3: unknown work mode value",
+   "valid": false,
+   "job_set": {
+    "work_mode": "anywhere"
+   }
+  },
+  {
+   "name": "v3: work mode null",
+   "valid": false,
+   "job_set": {
+    "work_mode": null
+   }
+  },
+  {
+   "name": "v3: state not in India",
+   "valid": false,
+   "job_set": {
+    "states": [
+     "California"
+    ]
+   }
+  },
+  {
+   "name": "v3: states empty list",
+   "valid": false,
+   "job_set": {
+    "states": []
+   }
+  },
+  {
+   "name": "v3: states duplicated",
+   "valid": false,
+   "job_set": {
+    "states": [
+     "Goa",
+     "Goa"
+    ]
+   }
+  },
+  {
+   "name": "v3: states not a list",
+   "valid": false,
+   "job_set": {
+    "states": "Goa"
+   }
+  },
+  {
+   "name": "v3: employment type with html",
+   "valid": false,
+   "job_set": {
+    "employment_type": "<b>Full</b>"
+   }
+  },
+  {
+   "name": "v3: category empty",
+   "valid": false,
+   "job_set": {
+    "category": ""
+   }
+  },
+  {
+   "name": "v3: category too long",
+   "valid": false,
+   "job_set": {
+    "category": {
+     "$repeat": [
+      "x",
+      61
+     ]
+    }
    }
   }
  ]

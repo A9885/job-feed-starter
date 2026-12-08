@@ -40,7 +40,7 @@ def test_contract_shape_and_dedupe_and_sort():
     assert set(out) == {"schema", "policy", "generated_at", "last_verified", "last_attempt", "sources", "totals", "stats", "jobs"}
     assert out["generated_at"] == "2026-12-08T10:00:00Z"
     for j in out["jobs"]:
-        assert set(j) == KEYS and j["apply_url"].startswith("https://")
+        assert KEYS <= set(j) <= KEYS | {"states", "work_mode", "employment_type", "category"} and j["work_mode"] in ("remote", "hybrid", "onsite", "unknown") and j["apply_url"].startswith("https://")
     titles = [j["title"] for j in out["jobs"]]
     assert len(titles) == 3 and "Eng" not in titles and "Ops Associate" not in titles  # no-signal and (strict feed) ambiguous removed
     t = out["totals"]

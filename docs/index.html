@@ -447,10 +447,10 @@ setTheme(document.documentElement.dataset.theme || 'system', false);
 const STALE_MS = 2 * 3600e3, TICK_MS = 60e3, FETCH_TIMEOUT_MS = 10e3, POLL_MS = 5 * 60e3, PAGE = 12;
 // VALIDATION-BEGIN: pure functions (no DOM). tests/test_schema_parity.py runs this block under node against the SAME
 // fixtures as scripts/validate_snapshot.py. Host tables must equal livefeed/hosts.py (tests/test_frontend_static.py).
-const TRUSTED_HOSTS = ["jobs.lever.co", "boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io", "jobs.ashbyhq.com", "www.okta.com", "databricks.com", "jobs.elastic.co", "careers.airbnb.com", "www.coinbase.com", "careers.datadoghq.com"];
-const ATS_HOSTS = {lever: ["jobs.lever.co"], ashby: ["jobs.ashbyhq.com"], greenhouse: ["boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io"]};
+const TRUSTED_HOSTS = ["jobs.lever.co", "boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io", "jobs.ashbyhq.com", "jobs.smartrecruiters.com", "www.okta.com", "databricks.com", "jobs.elastic.co", "careers.airbnb.com", "www.coinbase.com", "careers.datadoghq.com"];
+const ATS_HOSTS = {lever: ["jobs.lever.co"], ashby: ["jobs.ashbyhq.com"], smartrecruiters: ["jobs.smartrecruiters.com"], greenhouse: ["boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io"]};
 const EMPLOYER_HOSTS = {databricks: ["databricks.com"], okta: ["www.okta.com"], elastic: ["jobs.elastic.co"], airbnb: ["careers.airbnb.com"], coinbase: ["www.coinbase.com"], datadog: ["careers.datadoghq.com"]};
-const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby'};
+const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', smartrecruiters: 'SmartRecruiters'};
 const STALE_DAYS = 7, SKEW_MS = 5 * 60e3, POLICY = 'strict-2';
 const pt = s => { if (typeof s !== 'string') return null; const t = Date.parse(s); return isNaN(t) ? null : t; };
 const str = v => typeof v === 'string' && v.trim() !== '';
@@ -466,6 +466,7 @@ function applyOk(u, source, board, native) {
   if (typeof u !== 'string' || /\\/.test(u) || /\/\.{1,2}(?:[\/?#]|$)/.test(u) || u.split(/[?#]/)[0].includes('%')) return false;
   let x; try { x = new URL(u); } catch { return false; }
   if (x.protocol !== 'https:' || x.username || x.password || x.port !== '' || !TRUSTED_HOSTS.includes(x.hostname)) return false;
+  if (source === 'smartrecruiters') return ATS_HOSTS.smartrecruiters.includes(x.hostname) && new RegExp('^' + ('/' + board + '/' + native).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:-[a-z0-9_-]*)?$', 'i').test(x.pathname);
   if (source === 'lever' || source === 'ashby') return ATS_HOSTS[source].includes(x.hostname) && pathIs(x.pathname, board, native);
   if (source === 'greenhouse') {
     if (ATS_HOSTS.greenhouse.includes(x.hostname)) return pathIs(x.pathname, board, native, 'jobs/');
@@ -490,9 +491,15 @@ function cleanLive(j, now = Date.now()) {
   if (!Array.isArray(j.cities) || !j.cities.length || !j.cities.every(str) || j.cities[0] !== j.city || new Set(j.cities).size !== j.cities.length) return null;
   if (!isoOk(j.first_seen) || !isoOk(j.last_verified) || !(j.posted_at == null || isoOk(j.posted_at))) return null;
   if (pt(j.first_seen) - now > SKEW_MS || pt(j.last_verified) - now > SKEW_MS || !fresh(j, now)) return null;
-  if (!optText(j.summary, 220) || !optText(j.details, 1500) || !(j.qualification === undefined || (str(j.qualification) && [...j.qualification].length <= 120)) || !optBool(j.details_truncated) || !optBool(j.stale)) return null;
+  if (!optText(j.summary, 220) || !optText(j.details, 1500) || !(j.qualification === undefined || (str(j.qualification) && [...j.qualification].length <= 120)) || !optBool(j.details_truncated) || !optBool(j.stale) || !v3Ok(j)) return null;
   return applyOk(j.apply_url, j.source, p[1], p[2]) ? j : null;
 }
+const REGIONS = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
+const WORK_MODES = ['remote', 'hybrid', 'onsite', 'unknown'];
+// v3 additive optional fields (absent = not disclosed): states, work_mode, employment_type, category
+const optPlain = (v, n) => v === undefined || (str(v) && [...v].length <= n && !/<\/?[a-zA-Z][^>]*>/.test(v));
+const v3Ok = j => (j.states === undefined || (Array.isArray(j.states) && j.states.length > 0 && new Set(j.states).size === j.states.length && j.states.every(x => REGIONS.includes(x))))
+  && (j.work_mode === undefined || WORK_MODES.includes(j.work_mode)) && optPlain(j.employment_type, 40) && optPlain(j.category, 60);
 function cleanDemo(j) {
   if (!j || ![j.title, j.company, j.city, j.experience, j.posted_on].every(str) || pt(j.posted_on) == null) return null;
   return {...j, cities: [j.city]};
@@ -541,7 +548,8 @@ function validateStrict(d, now = Date.now()) {
   const want = {jobs: n, ambiguous: 0, fresher: n, sources_ok: ok, sources_failed: d.sources.length - ok};
   for (const k of Object.keys(want)) if (t[k] !== want[k]) bad('totals.' + k + ' is ' + t[k] + ' but the data says ' + want[k]);
   if (!t.by_source || typeof t.by_source !== 'object' || Array.isArray(t.by_source)) bad('totals.by_source is required');
-  for (const k of Object.keys(SRC)) if (t.by_source[k] !== (by[k] || 0)) bad('totals.by_source.' + k + ' does not match the data');
+  const usedSrc = new Set(d.sources.map(s => s.ats));
+  for (const k of Object.keys(SRC)) if (['greenhouse', 'lever', 'ashby'].includes(k) || usedSrc.has(k) || k in t.by_source) if (t.by_source[k] !== (by[k] || 0)) bad('totals.by_source.' + k + ' does not match the data');
   for (const k of Object.keys(t.by_source)) if (!Object.hasOwn(SRC, k)) bad('totals.by_source.' + k + ' is not a known source');
   for (const q of Object.keys(per)) if (!ids.has(q)) bad('published jobs belong to unlisted source ' + q);
   return v;

@@ -176,7 +176,7 @@ def iso(v):
         return None
 
 
-def _job(native_id, title, cities, location, url, posted, desc):
+def _job(native_id, title, cities, location, url, posted, desc, extra=None):
     try:  # urlsplit/.port raise ValueError on garbage like "https://[x" or ":abc"; that must not fail the whole board
         u = urlsplit(url) if isinstance(url, str) else None
         if not (u and u.scheme == "https" and u.hostname in TRUSTED_HOSTS and not u.username and not u.password
@@ -187,6 +187,15 @@ def _job(native_id, title, cities, location, url, posted, desc):
     job = {"native_id": str(native_id), "title": re.sub(r"\s+", " ", title).strip()[:MAXLEN], "location": location,
            "city": cities[0], "cities": cities, "country": "IN", "apply_url": url, "posted_at": iso(posted),
            "desc": re.sub(r"\s+", " ", desc).strip()}  # flat text for the classifier
+    x = extra or {}
+    r = _loc.resolve(location, hint=x.get("workplace"))  # states and work mode come ONLY from the source's own location/workplace text
+    if r["states"]:
+        job["states"] = r["states"]
+    job["work_mode"] = r["mode"] or "unknown"
+    for k, cap in (("employment_type", 40), ("category", 60)):  # as the source states them; never derived or invented
+        v = x.get(k)
+        if isinstance(v, str) and v.strip() and "<" not in v:
+            job[k] = re.sub(r"\s+", " ", v).strip()[:cap]
     flat = job["desc"]
     if flat:  # only real source text; omitted when the description is missing
         job["summary"] = _clip(flat, SUMMARY_MAX)
@@ -283,8 +292,9 @@ def parse_greenhouse(data):
             return
         cities, location = india_cities(pairs)
         if cities:
+            dep = next((d.get("name") for d in j.get("departments") or [] if isinstance(d, dict) and d.get("name")), None)
             _add(res, _job(j["id"], j["title"], cities, location, j["absolute_url"],
-                           j.get("first_published") or j.get("updated_at"), to_paragraphs(j.get("content"))))
+                           j.get("first_published") or j.get("updated_at"), to_paragraphs(j.get("content")), {"category": dep}))
 
     _each(items, res, lambda j: _safe(lambda: _deadline_passed(j.get("application_deadline"))) or _text_closed(j, "title", ("content",)),
           lambda j: _valid(j, "id", "title", "absolute_url"), one)
@@ -316,7 +326,9 @@ def parse_lever(data):
         desc = "\n\n".join(to_paragraphs(x) for x in [j.get("descriptionPlain") or j.get("description") or ""] + [
             (x.get("text") or "") + "\n\n" + (x.get("content") or "") for x in j.get("lists") or [] if isinstance(x, dict)]
             + [j.get("additionalPlain") or j.get("additional") or ""] if x)
-        _add(res, _job(j["id"], j["text"], cities, location, j.get("hostedUrl") or j.get("applyUrl"), j.get("createdAt"), desc))
+        _add(res, _job(j["id"], j["text"], cities, location, j.get("hostedUrl") or j.get("applyUrl"), j.get("createdAt"), desc,
+                       {"employment_type": cat.get("commitment"), "category": cat.get("team") or cat.get("department"),
+                        "workplace": j.get("workplaceType")}))
 
     _each(items, res, lambda j: _text_closed(j, "text", ("descriptionPlain", "description", "lists", "additionalPlain", "additional")),
           lambda j: _valid(j, "id", "text", "hostedUrl", "applyUrl"), one)
@@ -342,11 +354,47 @@ def parse_ashby(data):
         cities, location = india_cities(pairs)
         if cities:
             _add(res, _job(j["id"], j["title"], cities, location, j.get("jobUrl") or j.get("applyUrl"),
-                           j.get("publishedAt"), to_paragraphs(j.get("descriptionPlain") or j.get("descriptionHtml"))))
+                           j.get("publishedAt"), to_paragraphs(j.get("descriptionPlain") or j.get("descriptionHtml")),
+                           {"employment_type": j.get("employmentType"), "category": j.get("department") or j.get("team"),
+                            "workplace": j.get("workplaceType") or ("Remote" if j.get("isRemote") is True else None)}))
 
     _each(items, res, lambda j: j.get("isListed") is False or _text_closed(j, "title", ("descriptionPlain", "descriptionHtml")),
           lambda j: _valid(j, "id", "title", "jobUrl", "applyUrl"), one)
     return _finish(res), None
 
 
-PARSERS = {"greenhouse": parse_greenhouse, "lever": parse_lever, "ashby": parse_ashby}
+def parse_smartrecruiters(data):
+    """SmartRecruiters: the list (India only, server-side) carries location/level; `_detail` (fetched for promising postings only)
+    carries the description, the official posting URL and `active`. A posting without detail is NOT published (nothing to verify)."""
+    items, res = _items(data, "content")
+
+    def one(j):
+        d = j.get("_detail")
+        if not isinstance(d, dict):
+            return  # listed, India, but not promising/fetched: not verifiable, not published
+        loc = j.get("location") or {}
+        text = loc.get("fullLocation") or ", ".join(x for x in (loc.get("city"), loc.get("region")) if x)
+        ctry = loc.get("country")
+        pairs = [(text, (str(ctry).lower() == "in") if ctry else None)]
+        if conflicts(pairs):
+            res.conflicts += 1
+            return
+        cities, location = india_cities(pairs)
+        if not cities:
+            return
+        secs = (d.get("jobAd") or {}).get("sections") or {}
+        desc = "\n\n".join(to_paragraphs((secs.get(k) or {}).get("text") or "")
+                            for k in ("jobDescription", "qualifications", "additionalInformation") if isinstance(secs.get(k), dict))
+        _add(res, _job(j["id"], j["name"], cities, location, d.get("postingUrl"), j.get("releasedDate"), desc,
+                       {"employment_type": (j.get("typeOfEmployment") or {}).get("label"), "category": (j.get("function") or {}).get("label"),
+                        "workplace": "Remote" if loc.get("remote") is True else "Hybrid" if loc.get("hybrid") is True else None}))
+
+    _each(items, res, lambda j: (isinstance(j.get("_detail"), dict) and j["_detail"].get("active") is False)
+          or _text_closed(j.get("_detail") or {}, "name", ()),
+          lambda j: isinstance(j, dict) and j.get("id") not in (None, "") and isinstance(j.get("name"), str) and j["name"].strip(), one)
+    _finish(res)
+    res.bad += int(data.get("truncated") or 0)  # postings we could not read: incomplete response, never proof of expiry (not part of the all-bad check)
+    return res, None
+
+
+PARSERS = {"greenhouse": parse_greenhouse, "lever": parse_lever, "ashby": parse_ashby, "smartrecruiters": parse_smartrecruiters}

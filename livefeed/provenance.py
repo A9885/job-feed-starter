@@ -24,6 +24,9 @@ def apply_url_ok(ats, board, native_id, url):
         host, path, native_id = u.hostname, u.path, str(native_id)
         if u.scheme != "https" or u.username or u.password or u.port not in (None, 443) or not host:
             return False
+        if ats == "smartrecruiters":  # /<Company>/<postingId>[-title-slug]
+            pre = f"/{board}/{native_id}".lower()
+            return host in ATS_HOSTS[ats] and re.fullmatch(re.escape(pre) + r"(?:-[a-z0-9_-]*)?", path.lower()) is not None
         if ats in ("lever", "ashby"):
             return host in ATS_HOSTS[ats] and _path_is(path, board, native_id)
         if ats == "greenhouse":
