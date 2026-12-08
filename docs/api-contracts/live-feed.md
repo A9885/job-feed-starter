@@ -31,7 +31,9 @@ North star: an Indian fresher opens one page and trusts every listed role is rea
     "experience_ambiguous":false,           // true => no explicit evidence, shown with a visible flag
     "apply_url":"https://...",              // official URL from the ATS payload, https only
     "posted_at":"2026-09-14T07:49:28Z|null",
-    "first_seen":"...Z","last_verified":"...Z"   // per job; last_verified frozen when its board fails
+    "first_seen":"...Z","last_verified":"...Z",  // per job; last_verified frozen when its board fails
+    "summary":"...",                        // OPTIONAL (additive, schema stays 2): plain text <= 220 chars, word-boundary cut + "…"
+    "details":"..."                         // OPTIONAL: plain text <= 1500 chars, paragraphs separated by "\n\n"
   }]
 }
 ```
@@ -45,3 +47,4 @@ Rules: jobs no longer listed by a successfully fetched board are expired (droppe
 - Dedupe (backend): same `id` (ats:board:native id) OR same canonical apply URL (host lowercased, utm_*/gclid/fbclid/ref/gh_src/lever-source etc. and fragment stripped) = same job. Same title+city with different id/URL = different requisitions, both kept.
 - Staleness: banner "feed is over N hours old" when generated_at is older than 2 h, re-evaluated every 60 s while the page is open.
 - Empty board guard: a board returning a valid but empty list keeps its previous jobs if it previously listed >=5 jobs (source status "failed", error "suspicious empty response"); otherwise empty = genuinely empty, its jobs expire.
+- `summary` / `details` (optional, additive; old files without them are valid): derived only from the ATS description text (Greenhouse escaped HTML, Lever descriptionPlain + lists + additionalPlain, Ashby descriptionPlain, falling back to descriptionHtml), tags/script/style stripped, entities decoded, whitespace normalised. Never paraphrased; omitted when the source has no description. Never HTML. Truncated source text, so quality varies by company. Frontend: card shows `summary` (3-line clamp) and a "View full details" toggle only when `details` is longer than `summary`; the Apply button is labelled "Apply Now". Demo cards have neither field. Validator caps: 220 / 1500 chars, no tags.

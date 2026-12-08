@@ -136,3 +136,10 @@ def test_workflows_cheap_checks():
     assert "pull_request" not in pub.replace("NO pull_request", "")
     assert "pull_request" in read(".github/workflows/ci.yml")
     assert not os.path.exists(os.path.join(ROOT, ".github/workflows/refresh-live-jobs.yml"))
+
+
+def test_optional_summary_details_validated():
+    assert vs.check(snap([job(1, summary="ok", details="ok\n\nmore"), job(2)])) == []
+    for kw, needle in [({"summary": "x" * 300}, "summary longer"), ({"details": "y" * 2000}, "details longer"),
+                       ({"summary": 5}, "must be a string"), ({"details": "<p>hi</p>"}, "HTML")]:
+        assert any(needle in m for m in vs.check(snap([job(1, **kw)]))), kw

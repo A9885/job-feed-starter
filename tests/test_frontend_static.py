@@ -17,3 +17,9 @@ def test_trusted_hosts_mirror():
 
 def test_abort_controller():
     assert "AbortController" in HTML
+
+
+def test_details_toggle_and_apply_now_markup():
+    assert "innerHTML" not in HTML and "insertAdjacentHTML" not in HTML
+    assert "aria-expanded" in HTML and "aria-controls" in HTML and "View full details" in HTML
+    assert "Apply Now" in HTML and "noopener noreferrer" in HTML

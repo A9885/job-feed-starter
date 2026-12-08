@@ -1,4 +1,4 @@
-import json, os
+import json, os, re
 import pytest
 from livefeed.fetch import build_url, fetch_all
 from livefeed.parse import PARSERS, is_india, city_of, html_to_text
@@ -93,3 +93,54 @@ def test_fetch_all_captures_errors():
         return {"ok": 1}
     r = fetch_all([{"ats": "lever", "id": "a"}, {"ats": "lever", "id": "bad"}], f)
     assert r[0] == ({"ok": 1}, None) and "HTTP 500" in r[1][1]
+
+
+# ---- summary / details (optional fields) ----
+from livefeed.parse import to_paragraphs, _clip, SUMMARY_MAX, DETAILS_MAX
+
+
+@pytest.mark.parametrize("name", ["greenhouse", "lever", "ashby"])
+def test_real_fixtures_give_clean_summary_and_details(name):
+    jobs, _ = PARSERS[name](fx(name + ".json"))
+    assert jobs
+    for j in jobs:
+        assert 0 < len(j["summary"]) <= SUMMARY_MAX and len(j["details"]) <= DETAILS_MAX
+        assert len(j["details"]) > len(j["summary"])
+        for k in ("summary", "details"):
+            assert not re.search(r"</?[a-zA-Z][^>]*>|&[a-z]+;|&lt;", j[k]), j[k][:200]
+        assert j["summary"].rstrip("…").split()[0] in j["details"]
+
+
+def test_greenhouse_paragraphs_preserved():
+    jobs, _ = PARSERS["greenhouse"](fx("greenhouse.json"))
+    assert any("\n\n" in j["details"] for j in jobs)
+
+
+def test_html_entities_script_style_stripped():
+    # SYNTHETIC
+    raw = "&lt;style&gt;p{color:red}&lt;/style&gt;&lt;p&gt;Fish &amp;amp; Chips&lt;/p&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;p&gt;Second&lt;/p&gt;"
+    assert to_paragraphs(raw) == "Fish & Chips\n\nSecond"
+    assert to_paragraphs("<script>x") == ""  # unterminated script dropped
+    assert "<" not in to_paragraphs("&amp;lt;b&amp;gt;hi&amp;lt;/b&amp;gt;")
+
+
+def test_missing_or_empty_description_omits_fields():
+    # SYNTHETIC
+    j = {"id": 1, "title": "Intern", "absolute_url": "https://boards.greenhouse.io/x/1", "location": {"name": "Pune"}}
+    for content in (None, "", "&lt;p&gt;&lt;/p&gt;"):
+        p = PARSERS["greenhouse"]({"jobs": [dict(j, content=content)]})[0][0]
+        assert "summary" not in p and "details" not in p
+
+
+def test_clip_word_boundary_and_long_text():
+    # SYNTHETIC
+    t = "word " * 1000
+    c = _clip(t.strip(), 220)
+    assert len(c) <= 220 and c.endswith("…") and c[:-1].split()[-1] == "word"
+    assert _clip("short", 220) == "short"
+    assert len(_clip("x" * 5000, 220)) == 220  # no spaces: hard cut
+
+
+def test_unicode_preserved():
+    # SYNTHETIC
+    assert to_paragraphs("<p>नमस्ते café – 日本</p>") == "नमस्ते café – 日本"

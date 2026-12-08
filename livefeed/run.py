@@ -73,7 +73,8 @@ def build(companies, previous, now, fetch=fetch_json):
                 kind, label = classify(p["title"], p["desc"])
                 if kind in ("fresher", "ambiguous"):
                     old = prev_jobs.get(prefix + p["native_id"])
-                    new.append({"id": prefix + p["native_id"], "company": name, "title": p["title"],
+                    extra = {k: p[k] for k in ("summary", "details") if p.get(k)}
+                    new.append({**extra, "id": prefix + p["native_id"], "company": name, "title": p["title"],
                                 "city": p["city"], "cities": p["cities"], "country": "IN", "location": p["location"], "source": c["ats"],
                                 "experience": label, "experience_ambiguous": kind == "ambiguous",
                                 "apply_url": p["apply_url"], "posted_at": p["posted_at"],

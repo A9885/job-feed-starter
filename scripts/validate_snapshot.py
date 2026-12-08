@@ -1,6 +1,6 @@
 """Validate a live_jobs.json snapshot (schema 2). Exit 1 with one message per problem.
 Usage: python scripts/validate_snapshot.py FILE [--max-age-hours N] [--min-sources-ok N]"""
-import argparse, hashlib, json, os, sys
+import argparse, hashlib, json, os, re, sys
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit, urlunsplit
 
@@ -55,6 +55,16 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
         c = j["cities"]
         if not (isinstance(c, list) and c and c[0] == j["city"]):
             e.append(f"{w}: cities must be a non-empty list with cities[0]==city")
+        for k, cap in (("summary", 221), ("details", 1501)):  # optional, additive to schema 2
+            v = j.get(k)
+            if v is None:
+                continue
+            if not isinstance(v, str):
+                e.append(f"{w}: {k} must be a string")
+            elif len(v) > cap:
+                e.append(f"{w}: {k} longer than {cap - 1} chars")
+            elif "<" in v and ">" in v and re.search(r"</?[a-zA-Z][^>]*>", v):
+                e.append(f"{w}: {k} contains HTML")
         u = urlsplit(j["apply_url"])
         if u.scheme != "https":
             e.append(f"{w}: apply_url is not https")

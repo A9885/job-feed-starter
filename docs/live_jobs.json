@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "generated_at": "2026-12-07T21:59:05Z",
- "last_verified": "2026-12-07T21:59:05Z",
+ "generated_at": "2026-12-08T12:12:52Z",
+ "last_verified": "2026-12-08T12:12:52Z",
  "sources": [
   {
    "company": "Databricks",
@@ -9,10 +9,10 @@
    "id": "databricks",
    "status": "ok",
    "count": 0,
-   "listed": 838,
+   "listed": 833,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Okta",
@@ -23,7 +23,7 @@
    "listed": 350,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "GitLab",
@@ -31,10 +31,10 @@
    "id": "gitlab",
    "status": "ok",
    "count": 0,
-   "listed": 227,
+   "listed": 229,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Elastic",
@@ -42,10 +42,10 @@
    "id": "elastic",
    "status": "ok",
    "count": 1,
-   "listed": 372,
+   "listed": 366,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Twilio",
@@ -53,10 +53,10 @@
    "id": "twilio",
    "status": "ok",
    "count": 0,
-   "listed": 105,
+   "listed": 101,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "New Relic",
@@ -64,10 +64,10 @@
    "id": "newrelic",
    "status": "ok",
    "count": 0,
-   "listed": 39,
+   "listed": 40,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Sumo Logic",
@@ -75,10 +75,10 @@
    "id": "sumologic",
    "status": "ok",
    "count": 0,
-   "listed": 26,
+   "listed": 25,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Groww",
@@ -86,10 +86,10 @@
    "id": "groww",
    "status": "ok",
    "count": 2,
-   "listed": 8,
+   "listed": 10,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "InMobi",
@@ -97,10 +97,10 @@
    "id": "inmobi",
    "status": "ok",
    "count": 0,
-   "listed": 66,
+   "listed": 65,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Airbnb",
@@ -108,10 +108,10 @@
    "id": "airbnb",
    "status": "ok",
    "count": 0,
-   "listed": 193,
+   "listed": 192,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Coinbase",
@@ -119,10 +119,10 @@
    "id": "coinbase",
    "status": "ok",
    "count": 0,
-   "listed": 256,
+   "listed": 253,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Datadog",
@@ -130,10 +130,10 @@
    "id": "datadog",
    "status": "ok",
    "count": 0,
-   "listed": 388,
+   "listed": 390,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Paytm",
@@ -141,10 +141,10 @@
    "id": "paytm",
    "status": "ok",
    "count": 19,
-   "listed": 187,
+   "listed": 189,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Meesho",
@@ -152,10 +152,10 @@
    "id": "meesho",
    "status": "ok",
    "count": 1,
-   "listed": 60,
+   "listed": 61,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "CRED",
@@ -163,10 +163,10 @@
    "id": "cred",
    "status": "ok",
    "count": 1,
-   "listed": 11,
+   "listed": 10,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Mindtickle",
@@ -174,10 +174,10 @@
    "id": "mindtickle",
    "status": "ok",
    "count": 1,
-   "listed": 17,
+   "listed": 16,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Zeta",
@@ -188,7 +188,7 @@
    "listed": 37,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Sarvam",
@@ -196,10 +196,10 @@
    "id": "sarvam",
    "status": "ok",
    "count": 0,
-   "listed": 47,
+   "listed": 48,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "OpenAI",
@@ -207,10 +207,10 @@
    "id": "openai",
    "status": "ok",
    "count": 0,
-   "listed": 887,
+   "listed": 885,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   },
   {
    "company": "Notion",
@@ -221,7 +221,7 @@
    "listed": 173,
    "skipped": 0,
    "error": null,
-   "last_ok": "2026-12-07T21:59:05Z"
+   "last_ok": "2026-12-08T12:12:52Z"
   }
  ],
  "totals": {
@@ -237,10 +237,10 @@
   }
  },
  "stats": {
-  "india_jobs": 673,
+  "india_jobs": 672,
   "excluded_senior_title": 458,
-  "excluded_years": 146,
-  "excluded_no_signal": 43,
+  "excluded_years": 144,
+  "excluded_no_signal": 44,
   "excluded_closed": 0,
   "excluded_not_fresher": 0,
   "skipped_malformed": 0,
@@ -248,6 +248,8 @@
  },
  "jobs": [
   {
+   "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. As a pioneer of the mobile QR payments revolution, Paytm enables small businesses and consumers through innovative…",
+   "details": "About Paytm\n\nPaytm is India's leading mobile payments and financial services distribution company. As a pioneer of the mobile QR payments revolution, Paytm enables small businesses and consumers through innovative technology and digital\n\nsolutions.\n\nRole Overview\n\nWe are looking for enthusiastic and detail-oriented candidates to join our Content Team. The role involves content onboarding, partner coordination, content acquisition, research, and operational support. The ideal candidate should have excellent communication skills, strong follow-up capabilities, and the ability to manage multiple activities efficiently.\n\nKey Responsibilities\n\n• Identify and acquire new content partners through research and outreach.\n\n• Coordinate with content partners for onboarding and content-related requirements.\n\n• Manage content databases, trackers, reports, and presentations.\n\n• Conduct market research to identify potential content sources and partnership opportunities.\n\n• Follow up with internal stakeholders and external partners to ensure timely execution.\n\n• Support content management and coordination activities.\n\n• Maintain accurate records of partner interactions, onboarding progress, and deliverables.\n\n• Assist the team in streamlining content acquisition and operational processes.\n\nCandidate Requirements\n\n• Fresh graduates (UG/PG) are welcome to apply.\n\n• Excellent verbal and written communication skills.\n\n• Strong research, coordination, and follow-up abilities.\n\n• Good working…",
    "id": "lever:paytm:c42f8700-4d2f-4278-9046-328c1a5ae923",
    "company": "Paytm",
    "title": "Content - Telco (Business Development)",
@@ -263,9 +265,11 @@
    "apply_url": "https://jobs.lever.co/paytm/c42f8700-4d2f-4278-9046-328c1a5ae923",
    "posted_at": "2026-12-07T10:15:56Z",
    "first_seen": "2026-12-07T21:59:05Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About the Team Our Human Resources team operates as a strategic partner to the business, focused on cultivating a high-performance culture where exceptional talent thrives. Our work is fundamentally guided by the DICE…",
+   "details": "About the Team\n\nOur Human Resources team operates as a strategic partner to the business, focused on cultivating a high-performance culture where exceptional talent thrives. Our work is fundamentally guided by the DICE (Democratize Internet Commerce for Everyone) mission, which underpins our approach to all people strategies. Our core mandate centers on two critical pillars: driving world-class Talent Density and continuously elevating Employee Experience. We achieve this by relentlessly attracting, developing, and retaining the highest caliber of professionals, ensuring that every individual contributes significantly to our success. Concurrently, we are committed to shaping an unparalleled employee experience—one defined by transparent communication, meaningful development, and a deeply engaging, inclusive culture. As stewards of the company's most valuable asset—its people—we design, implement, and champion people strategies that directly translate into sustained business growth and a position as one of India’s most sought-after e-commerce destinations.\n\nAbout the Role\n\nAs Talent Acquisition Trainee, you’ll work closely with the TA team and will help in handling the hiring process for our multiple vacancies. You’ll work on numbers, and get an idea of what a metrics-driven team looks like. You'll also support the team in preparing reports and dashboards.\n\nWhat you will do\n\nCollaborate with all stakeholders through strong candidate/employee/alumni orientation.\n\nScheduling…",
    "id": "lever:meesho:4699e2bb-8067-46dd-8be7-e8f94e5b476c",
    "company": "Meesho",
    "title": "Trainee - Recruitment Coordinator",
@@ -281,9 +285,11 @@
    "apply_url": "https://jobs.lever.co/meesho/4699e2bb-8067-46dd-8be7-e8f94e5b476c",
    "posted_at": "2026-12-02T06:00:36Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "Talent Acquisition Intern (Non-IT Hiring) Company: Paytm | Location: Gurgaon (5 days work from office) Duration: 3 months | Joining: Immediate joiners only About the Role Join Paytm's Talent Acquisition team and get…",
+   "details": "Talent Acquisition Intern (Non-IT Hiring)\n\nCompany: Paytm | Location: Gurgaon (5 days work from office)\n\nDuration: 3 months | Joining: Immediate joiners only\n\nAbout the Role\n\nJoin Paytm's Talent Acquisition team and get hands-on exposure to end-to-end recruitment for non-IT roles such as sales, operations, risk, finance and support functions.\n\nKey Responsibilities\n\nSource candidates through job portals (Naukri, LinkedIn), databases and referrals\n\nScreen resumes and conduct initial telephonic screening calls\n\nSchedule and coordinate interviews with candidates and hiring managers\n\nMaintain candidate trackers and update the ATS accurately\n\nSupport offer follow-ups and joining formalities\n\nAssist with walk-in drives and other hiring campaigns as needed\n\nWho Can Apply\n\nGraduates or postgraduates (preferably MBA/PGDM in HR) who have completed their education, or candidates who can commit a full 3 months to the internship\n\nStrong communication skills (verbal and written)\n\nGood Excel/Google Sheets skills\n\nEager to learn, organised, and comfortable with high-volume calling\n\nMust be available to join immediately and work from the Gurgaon office, 5 days a week\n\nWhat You'll Gain\n\nPractical exposure to the full recruitment lifecycle\n\nMentorship from experienced recruiters\n\nOpportunity to work in a fast-paced fintech environment",
    "id": "lever:paytm:7da888f0-9a71-4941-a0c9-db906eb89447",
    "company": "Paytm",
    "title": "Talent Acquisition Intern",
@@ -299,9 +305,11 @@
    "apply_url": "https://jobs.lever.co/paytm/7da888f0-9a71-4941-a0c9-db906eb89447",
    "posted_at": "2026-12-01T05:00:24Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Us: Paytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants and online platforms. The company is on a mission to bring half a…",
+   "details": "About Us:\n\nPaytm is India's leading financial services company that offers full-stack payments & financial\n\nsolutions to consumers, offline merchants and online platforms. The company is on a mission to bring half a\n\nbillion Indians into the mainstream economy through payments, commerce, banking, investments, and\n\nfinancial services. One97 Communications Limited that owns the brand Paytm is founded by Vijay Shekhar\n\nSharma.\n\nAbout the role:\n\nA Talent Acquisition (TA) Intern supports the recruitment team by sourcing and screening candidates, coordinating interviews, and maintaining recruitment trackers. They assist with job postings, initial candidate communication, and documentation like offer letters and onboarding forms. The role also involves helping with employer branding activities and ensuring smooth coordination between candidates and hiring managers.\n\nSkills Required\n\n-Strong communication and interpersonal skills\n\n-Basic understanding of recruitment and hiring processes, candidate sourcing and screening skills\n\n-Good stakeholder and candidate coordination abilities\n\n-Proficiency in MS Excel, Google Sheets, and Microsoft Office\n\n-Strong organizational and time-management skills\n\n-Attention to detail and accuracy in documentation\n\n-Ability to maintain recruitment trackers and reports\n\n-Professional email writing and verbal communication skills\n\n-Ability to work in a fast-paced environment and manage multiple tasks\n\n-Positive attitude, willingness to learn, and…",
    "id": "lever:paytm:c6b86cd8-7f07-4469-992b-8968ed92739e",
    "company": "Paytm",
    "title": "Talent Acquisition Internship",
@@ -317,9 +325,11 @@
    "apply_url": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e",
    "posted_at": "2026-11-26T12:25:25Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Groww: We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial…",
+   "details": "About Groww:\n\nWe are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial journey. Customer obsession is in our DNA. Every product, every design, every algorithm down to the tiniest detail is executed keeping the customers’ needs and convenience in mind. Our people are our greatest strength. Everyone at Groww is driven by ownership, customer-centricity, integrity and the passion to constantly challenge the status quo.\n\nAre you as passionate about defying conventions and creating something extraordinary as we are? Let’s chat.\n\nOur Vision\n\nEvery individual deserves the knowledge, tools, and confidence to make informed financial decisions. At Groww, we are making sure every Indian feels empowered to do so through a cutting-edge multi-product platform offering a variety of financial services. Our long-term vision is to become the trusted financial partner for millions of Indians.\n\nOur Values\n\nOur culture enables us to be what we are — India’s fastest-growing financial services company. It fosters an environment where collaboration, transparency, and open communication take center-stage and hierarchies fade away. There is space for every individual to be themselves and feel motivated to bring their best to the table, as well as craft a promising career for themselves.\n\nThe values that form our foundation are:\n\nRadical customer centricity…",
    "id": "greenhouse:groww:5049076101",
    "company": "Groww",
    "title": "Content - Intern",
@@ -335,9 +345,11 @@
    "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5049076101",
    "posted_at": "2026-11-26T12:19:15Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Zeta Zeta is a Next-Gen Banking Tech company that empowers banks and fintechs to launch banking products for the future. It was founded by Bhavin Turakhia and Ramki Gaddipati in 2015. Our flagship processing…",
+   "details": "About Zeta\n\nZeta is a Next-Gen Banking Tech company that empowers banks and fintechs to launch banking products for the future. It was founded by Bhavin Turakhia and Ramki Gaddipati in 2015.\n\nOur flagship processing platform - Zeta Tachyon - is the industry’s first modern, cloud-native, and fully API-enabled stack that brings together issuance, processing, lending, core banking, fraud & risk, and many more capabilities as a single-vendor stack. 20M+ cards have been issued on our platform globally.\n\nZeta is actively working with the largest Banks and Fintechs in multiple global markets transforming customer experience for multi-million card portfolios.\n\nZeta has over 1700+ employees - with over 70% roles in R&D - across locations in the US, EMEA, and Asia. We raised $280 million at a $1.5 billion valuation from Softbank, Mastercard, and other investors in 2021.\n\nLearn more @ www.zeta.tech, careers.zeta.tech, Linkedin, Twitter\n\nResponsibilities\n\nSupport the People Partner team with key projects and BAU's\n\nHelp set up and improve HR processes\n\nTrack team goals and keep project updates organized\n\nReview policies and suggest ways to make them clearer\n\nConduct external benchmarking to bring in relevant industry practices.\n\nMust be familiar with designing user guides/product documents\n\nResponsible for research and analysis of zeta products\n\nCreate and curate content based on requirements\n\nDeliver product training\n\nSkills\n\nInterest in setting HR processes\n\nGood at organizing…",
    "id": "lever:zeta:331526ff-cb2d-4b93-a812-ff37ebb7edc2",
    "company": "Zeta",
    "title": "Intern - People Partner",
@@ -353,9 +365,11 @@
    "apply_url": "https://jobs.lever.co/zeta/331526ff-cb2d-4b93-a812-ff37ebb7edc2",
    "posted_at": "2026-11-26T06:40:13Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Paytm Paytm is India's leading digital payments and financial services company, serving millions of consumers and merchants across the country. Our Product teams build the experiences that power payments…",
+   "details": "About Paytm\n\nPaytm is India's leading digital payments and financial services company, serving millions of consumers and merchants across the country. Our Product teams build the experiences that power payments, commerce, and financial services at scale. Hiring great product talent is central to that mission, and this internship puts you right at the center of it.\n\nAbout the Role\n\nWe are looking for a driven and curious Talent Acquisition Intern to support end-to-end hiring for our Product function. You will work closely with the Talent Acquisition team and hiring managers to source, screen, and engage candidates. This is a hands-on role with real ownership, ideal for someone who wants to build a career in recruitment or HR.\n\nRoles and Responsibilities\n\nSourcing candidates: Identify and build pipelines of product talent using LinkedIn, job portals, internal databases, referrals, and social platforms.\n\nJob description support: Work with recruiters and hiring managers to draft and refine job descriptions for product roles.\n\nResume screening: Review applications, shortlist candidates against role requirements, and maintain a quality pipeline.\n\nCandidate outreach: Reach out to prospects through email, LinkedIn, and calls to pitch opportunities and gauge interest.\n\nInitial screening calls: Conduct preliminary conversations to assess experience, expectations, notice period, and cultural fit.\n\nInterview coordination: Schedule interviews across candidates, interviewers, and hiring…",
    "id": "lever:paytm:088a2cf3-101d-4ce8-91a7-880551d9cfd1",
    "company": "Paytm",
    "title": "Talent Acquisition Intern- Product hiring",
@@ -371,7 +385,7 @@
    "apply_url": "https://jobs.lever.co/paytm/088a2cf3-101d-4ce8-91a7-880551d9cfd1",
    "posted_at": "2026-11-25T07:07:37Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
    "id": "lever:paytm:c8886602-f1b7-4c08-b181-f4d36b2d0e80",
@@ -389,7 +403,7 @@
    "apply_url": "https://jobs.lever.co/paytm/c8886602-f1b7-4c08-b181-f4d36b2d0e80",
    "posted_at": "2026-11-24T09:57:00Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
    "id": "lever:paytm:7da6d28a-6f4b-4d70-975b-5e358f1b3af0",
@@ -407,9 +421,11 @@
    "apply_url": "https://jobs.lever.co/paytm/7da6d28a-6f4b-4d70-975b-5e358f1b3af0",
    "posted_at": "2026-11-16T11:06:13Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "Elastic, the Search AI Company, enables everyone to find the answers they need in real time, using all their data, at scale — unleashing the potential of businesses and people. The Elastic Search AI Platform, used by…",
+   "details": "Elastic, the Search AI Company, enables everyone to find the answers they need in real time, using all their data, at scale — unleashing the potential of businesses and people. The Elastic Search AI Platform, used by more than 50% of the Fortune 500, brings together the precision of search and the intelligence of AI to enable everyone to accelerate the results that matter. By taking advantage of all structured and unstructured data — securing and protecting private information more effectively — Elastic’s complete, cloud-based solutions for search, security, and observability help organizations deliver on the promise of AI.\n\nWhat is The Role\n\nWe need a Marketing Technology Specialist for our APJ region. You will be the main contact for regional marketing teams. You will make sure they can use our tools for campaigns, events, and webinars.\n\nYour work will cover three main areas:\n\nFix technical issues quickly.\n\nSet up virtual events, live events, and mail campaigns.\n\nTrain users on our platforms so they can do tasks on their own.\n\nWhat You Will Be Doing\n\nRegional Contact: Be the main tech contact for the APJ region. Answer questions and fix system problems.\n\nEvents & Campaigns: Build and assist with virtual events and live events. You will be using tools such as ON24, Splash, Cvent, and Sendoso.\n\nUser Training: Teach regional teams how to use our tools. Show them best practices so they can work independently .\n\nSystem Setup: Learn our different marketing tools, like Demandbase…",
    "id": "greenhouse:elastic:8337068",
    "company": "Elastic",
    "title": "Associate, Marketing Technology",
@@ -425,9 +441,11 @@
    "apply_url": "https://jobs.elastic.co/jobs?gh_jid=8337068&gh_jid=8337068",
    "posted_at": "2026-11-11T05:44:14Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "what is CRED? CRED is an exclusive community for India’s most trustworthy and creditworthy individuals, where the members are rewarded for good financial behavior. CRED was born out of a need to bring back the focus on…",
+   "details": "what is CRED?\n\nCRED is an exclusive community for India’s most trustworthy and creditworthy individuals, where the members are rewarded for good financial behavior. CRED was born out of a need to bring back the focus on a long lost virtue, one of trust, the idea being to create a community centered around this virtue. a community that constantly strives to become more virtuous in this regard till they finally scale their behavior to create a utopia where being trustworthy is the norm and not the exception. to build a community like this requires a community of its own; a community special in its own way, working towards making this vision come true.\n\nhere’s a thought experiment: what do you get when you put a group of incredibly passionate and driven people and entrust them with the complete freedom to chase down their goals in a completely uninhibited manner? answer: you get something close to what we have at CRED; CRED just has it better.\n\nhere’s what will be in store for you at CRED once you join as a part of the datascience fraud team:\n\nrole overview\n\nas a fraud analyst at CRED, you’ll work at the intersection of data, technology and fraud prevention to identify and prevent emerging fraud patterns across products.\n\nfraud patterns continue to evolve, making it important to identify and address emerging risks and vulnerabilities. you’ll think like an adversary -analyse data and system behaviour, spot unusual patterns and vulnerabilities, and work closely with data science…",
    "id": "lever:cred:913a6616-78c9-4ca3-8c92-67ddea8a80df",
    "company": "CRED",
    "title": "fraud analytics engineer",
@@ -443,9 +461,11 @@
    "apply_url": "https://jobs.lever.co/cred/913a6616-78c9-4ca3-8c92-67ddea8a80df",
    "posted_at": "2026-11-05T08:36:05Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "Talent Acquisition Intern - Noida Noida, Uttar Pradesh HR – Recruitment / Intern / On-site Location: Noida Duration: 6 months Working days: 5 days work from office About Paytm Group: Paytm is India's leading mobile…",
+   "details": "Talent Acquisition Intern - Noida\n\nNoida, Uttar Pradesh\n\nHR – Recruitment /\n\nIntern /\n\nOn-site\n\nLocation: Noida\n\nDuration: 6 months\n\nWorking days: 5 days work from office\n\nAbout Paytm Group: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the role: A Talent Acquisition (TA) Intern will support the recruitment team in sourcing and screening candidates for technology roles. The role will involve working on real-time tech hiring requirements, coordinating interviews, candidate communication, maintaining recruitment trackers, and supporting hiring drives.\n\nKey Responsibilities:\n\n* Source and screen candidates for Tech roles through LinkedIn, Naukri and other platforms.\n\n* Identify relevant profiles based on technical requirements and job descriptions.\n\n* Conduct initial candidate communication and HR screening calls.\n\n* Coordinate interviews between candidates, recruiters and hiring managers.\n\n* Support tech hiring drives, including weekend drives, as required.\n\n* Maintain recruitment trackers, candidate databases and hiring reports.\n\n* Support job postings, offer documentation and candidate follow-ups.\n\n* Work closely with recruiters and stakeholders to ensure smooth hiring.\n\n*…",
    "id": "lever:paytm:95eadc2b-27bf-40fe-b6e6-93aaeadd08f7",
    "company": "Paytm",
    "title": "Talent Acquisition Intern - IT Recruitment",
@@ -461,9 +481,11 @@
    "apply_url": "https://jobs.lever.co/paytm/95eadc2b-27bf-40fe-b6e6-93aaeadd08f7",
    "posted_at": "2026-10-20T06:18:18Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "Location: Noida Duration: 3 months Working days: 5 days work from office About Paytm Group: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments…",
+   "details": "Location: Noida\n\nDuration: 3 months\n\nWorking days: 5 days work from office\n\nAbout Paytm Group: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the role: A Talent Acquisition (TA) Intern will support the recruitment team in sourcing and screening candidates for technology roles. The role will involve working on real-time tech hiring requirements, coordinating interviews, candidate communication, maintaining recruitment trackers, and supporting hiring drives.\n\nKey Responsibilities:\n\n* Source and screen candidates for roles through LinkedIn, Naukri and other platforms.\n\n* Identify relevant profiles based on technical requirements and job descriptions.\n\n* Conduct initial candidate communication and HR screening calls.\n\n* Coordinate interviews between candidates, recruiters and hiring managers.\n\n* Maintain recruitment trackers, candidate databases and hiring reports.\n\n* Support job postings, offer documentation and candidate follow-ups.\n\n* Work closely with recruiters and stakeholders to ensure smooth hiring.\n\n* Assist with employer branding and other TA initiatives.\n\nSkills & Qualifications:\n\n* Strong communication and interpersonal skills.\n\n* Basic understanding of Talent…",
    "id": "lever:paytm:6d7551f7-34c3-46a2-a4e4-18b29f15338c",
    "company": "Paytm",
    "title": "Talent Acquisition Intern",
@@ -479,9 +501,11 @@
    "apply_url": "https://jobs.lever.co/paytm/6d7551f7-34c3-46a2-a4e4-18b29f15338c",
    "posted_at": "2026-10-19T05:47:40Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Groww: We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial…",
+   "details": "About Groww:\n\nWe are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial journey. Customer obsession is in our DNA. Every product, every design, every algorithm down to the tiniest detail is executed keeping the customers’ needs and convenience in mind. Our people are our greatest strength. Everyone at Groww is driven by ownership, customer-centricity, integrity and the passion to constantly challenge the status quo.\n\nAre you as passionate about defying conventions and creating something extraordinary as we are? Let’s chat.\n\nOur Vision\n\nEvery individual deserves the knowledge, tools, and confidence to make informed financial decisions. At Groww, we are making sure every Indian feels empowered to do so through a cutting-edge multi-product platform offering a variety of financial services. Our long-term vision is to become the trusted financial partner for millions of Indians.\n\nOur Values\n\nOur culture enables us to be what we are — India’s fastest-growing financial services company. It fosters an environment where collaboration, transparency, and open communication take center-stage and hierarchies fade away. There is space for every individual to be themselves and feel motivated to bring their best to the table, as well as craft a promising career for themselves.\n\nThe values that form our foundation are:\n\nRadical customer centricity…",
    "id": "greenhouse:groww:5000706101",
    "company": "Groww",
    "title": "Finance Content Creator",
@@ -497,9 +521,11 @@
    "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5000706101",
    "posted_at": "2026-10-09T07:18:37Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Us – Paytm is India's payment Super App offering consumers and merchants most comprehensive payment services. Pioneer of mobile QR payments revolution in India, today, Paytm is India’s largest payment company by…",
+   "details": "About Us – Paytm is India's payment Super App offering consumers and merchants most comprehensive payment services. Pioneer of mobile QR payments revolution in India, today, Paytm is India’s largest payment company by Users, Merchants, Payment Transactions and Revenue. Paytm’s mission is to drive financial inclusion in India and bring half a billion Indians into the mainstream economy through technology-led financial Services. Paytm enables commerce for small merchants and distributes various financial services offerings to its consumers and merchants in partnership with financial institutions.\n\nPaytm has been a pioneer in the merchant space by introducing innovative solutions like QR codes to accept payments and Sound-box to recon payments by voice alerts. We are also distributing loans to these partners via our ‘Paytm for Business’ App.\n\nAbout the Team: Onboarding & HR Operations (SG-Grade Vertical), you will lead the onboarding function for new joiners, ensuring they receive a seamless, structured, and welcoming start at Paytm. You will manage end-to-end onboarding processes\n\nLocation : Noida\n\nKey Responsibilities\n\nMaintain accurate and up-to-date employee records, both physical (if needed) and digital — update HRIS / internal trackers/database for all onboarding activities, and ensure data integrity.\n\nLiaise with internal stakeholders , IT, Payroll/Finance, Hiring Managers, Facility/Office Admin to ensure smooth onboarding: ation.\n\nTrack onboarding progress: new-joiner…",
    "id": "lever:paytm:7261405f-4ba8-48b9-9e9d-6dc4e4c1d3be",
    "company": "Paytm",
    "title": "SG Grade- HR Onboarding",
@@ -515,9 +541,11 @@
    "apply_url": "https://jobs.lever.co/paytm/7261405f-4ba8-48b9-9e9d-6dc4e4c1d3be",
    "posted_at": "2026-10-08T05:58:40Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
+   "details": "About Paytm\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce.Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nJob Title\n\nTalent Acquisition Intern – Non-Tech Recruitment\n\nAbout the Role\n\nAs a Talent Acquisition Intern (Non-Tech), you will play an active role in driving talent identification and engagement across Paytm’s business, sales, operations, and corporate functions. Working closely with recruiters and business stakeholders, you will help source, screen, and coordinate candidates to fuel Paytm’s fast-paced growth.\n\nThis role is ideal for a proactive, energetic individual with strong communication skills, high learning agility, and an interest in modern, technology-enabled hiring practices. You will gain hands-on experience in end-to-end recruitment operations and candidate management in a high-volume fintech ecosystem.\n\nKey Responsibilities\n\nCandidate Sourcing: Leverage job boards, social channels, campus databases, and internal platforms to source qualified candidates for business, sales, and enabling function roles.\n\nScreening & Assessment: Conduct initial resume screening and phone evaluations to assess candidate suitability, communication skills, and role alignment.\n\nInterview Coordination: Manage end-to-end scheduling of…",
    "id": "lever:paytm:426a6834-1397-4e65-94af-69874c790805",
    "company": "Paytm",
    "title": "Intern - Talent Acquisition",
@@ -534,9 +562,11 @@
    "apply_url": "https://jobs.lever.co/paytm/426a6834-1397-4e65-94af-69874c790805",
    "posted_at": "2026-10-07T12:58:47Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Us: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
+   "details": "About Us:\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm’s mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the Role:\n\nJob Description We are looking for energetic and self-driven professionals to join our Offline User Growth Team. The role involves identifying growth opportunities across the city, building relationships with merchants, businesses, institutions and communities, and driving on-ground user acquisition initiatives.\n\nKey Responsibilities:\n\n Visit markets, shops, restaurants, cafés, retail outlets and other high-footfall locations to identify growth opportunities.\n\n Build and manage partnerships with regional/local brands and businesses.\n\n Identify and develop corporate, college, institutional and community partnerships.\n\n Engage with merchants, customers and local communities to understand market needs and provide relevant feedback.\n\n Identify new opportunities for user acquisition, brand visibility and local marketing initiatives.\n\n Support execution of merchant programmes, college activities, community initiatives and other local campaigns.\n\n Work closely with internal teams to take identified opportunities from initiation to closure.\n\n Maintain regular tracking of visits, opportunities, partnerships and…",
    "id": "lever:paytm:df935f72-9721-414e-9a3b-e20a679fef07",
    "company": "Paytm",
    "title": "Associate - User Growth (Field Marketing)",
@@ -561,9 +591,11 @@
    "apply_url": "https://jobs.lever.co/paytm/df935f72-9721-414e-9a3b-e20a679fef07",
    "posted_at": "2026-10-03T10:16:54Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
+   "details": "About Paytm\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm’s mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the Role:\n\nWe are looking for an experienced Campaign Manager who will manage end-to-end growth campaign execution and will analyze campaign performance, run experiments, optimize engagement/conversion, and work with cross-functional teams to ensure smooth and timely execution.\n\nRequirements:\n\n1+ years of experience in Campaign Operations, preferably in consumer tech or fintech.\n\nHands-on experience in executing cashback, CLM, push, and banner campaigns using tools like CleverTap.\n\nGood understanding of campaign setup, segmentation, targeting, scheduling, and QC.\n\nAbility to coordinate with Growth, CLM, Marketing, Design, Promo, and Tech teams.\n\nQuick learner with good problem-solving, communication, and ownership skills.\n\nFlexible with work responsibilities and timings, eager to learn, and adaptable to new challenges.\n\nWhy join us?\n\nA collaborative output driven program that brings cohesiveness across businesses through technology Improve the average revenue per use by increasing the cross-sell opportunities A solid 360 feedback from your peer teams on your support of their goals Respect, that is earned, not demanded…",
    "id": "lever:paytm:9f059149-ed57-4539-9e06-0855096e7842",
    "company": "Paytm",
    "title": "Campaign Management- User Growth- Offrole",
@@ -579,9 +611,11 @@
    "apply_url": "https://jobs.lever.co/paytm/9f059149-ed57-4539-9e06-0855096e7842",
    "posted_at": "2026-09-22T10:31:10Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "Location: Noida Duration: 3-6 months Working days: 5 days work from office About Paytm: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution…",
+   "details": "Location: Noida\n\nDuration: 3-6 months\n\nWorking days: 5 days work from office\n\nAbout Paytm:\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the role:\n\nA Talent Acquisition (TA) Intern will support the recruitment team in sourcing and screening candidates for active roles. The role will involve working on real-time tech hiring requirements, coordinating interviews, candidate communication, maintaining recruitment trackers, and supporting hiring drives.\n\nKey Responsibilities:\n\n1. Candidate Sourcing\n\nSource relevant candidate profiles through job portals, LinkedIn, referrals, and other recruitment channels.\n\nIdentify potential candidates based on the job requirements and hiring needs.\n\nBuild and maintain a database of relevant candidate profiles.\n\n2. Profile Screening\n\nReview resumes and shortlist candidates based on the required skills, experience, and qualifications.\n\nConduct initial screening calls to understand candidates' interest, availability, notice period, and salary expectations.\n\nShare suitable profiles with the recruitment team for further evaluation.\n\n3. Interview Coordination\n\nCoordinate interview schedules between candidates and interview panels.\n\nShare interview…",
    "id": "lever:paytm:36f0fe45-a771-4f97-aac1-0a9ca1d73f18",
    "company": "Paytm",
    "title": "Talent Acquisition Intern - Noida",
@@ -597,9 +631,11 @@
    "apply_url": "https://jobs.lever.co/paytm/36f0fe45-a771-4f97-aac1-0a9ca1d73f18",
    "posted_at": "2026-09-09T05:46:39Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
+   "details": "About Paytm\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the role:\n\nA Talent Acquisition (TA) Intern supports the recruitment team by sourcing and screening candidates, coordinating interviews, and maintaining recruitment trackers. They assist with job postings, initial candidate communication, and documentation like offer letters and onboarding forms. The role also involves helping with employer branding activities and ensuring smooth coordination between candidates and hiring managers.\n\nKey Responsibilities\n\n● Strong communication and interpersonal skills.\n\n● Basic understanding of recruitment and hiring processes.\n\n● Ability to source, screen, and identify relevant candidate profiles.\n\n● Good candidate and stakeholder coordination skills.\n\n● Proficiency in MS Excel, Google Sheets, and Microsoft Office.\n\n● Strong organizational and time-management skills.\n\n● High attention to detail and accuracy in maintaining recruitment documentation.\n\n● Ability to maintain recruitment trackers and reports.\n\n● Strong professional email writing and verbal communication skills.\n\n● Ability to work in a fast-paced environment and manage multiple priorities.\n\n● Positive attitude, willingness…",
    "id": "lever:paytm:88e8b698-8f03-4e09-9581-168f831fb3af",
    "company": "Paytm",
    "title": "Talent Acquisition Intern - Bangalore",
@@ -615,9 +651,11 @@
    "apply_url": "https://jobs.lever.co/paytm/88e8b698-8f03-4e09-9581-168f831fb3af",
    "posted_at": "2026-09-08T11:48:10Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Mindtickle Mindtickle is the leading AI-powered revenue enablement platform, helping sales teams learn faster, practice smarter, and perform at their best. We bring together onboarding, training, coaching…",
+   "details": "About Mindtickle\n\nMindtickle is the leading AI-powered revenue enablement platform, helping sales teams learn faster, practice smarter, and perform at their best. We bring together onboarding, training, coaching, content, digital sales rooms, conversation intelligence, and AI role plays into one platform so revenue teams have everything they need to build winning sellers.\n\nGlobal companies, like Fortune 500 organizations, trust Mindtickle to support their revenue teams. We've also been recognized by customers and industry analysts. G2 has ranked us the #1 Sales Training & Onboarding platform for 28 consecutive quarters, and Forrester has recognized Mindtickle as a Leader in revenue enablement. Mindtickle was also recognized as AI-Based Sales Solution of the Year by the 2025 AI Breakthrough Awards and has received Stevie Awards for Technology Innovation and Customer Support Excellence.\n\nAt Mindtickle, we're helping companies create high-performing revenue teams, and we're looking for people who want to help shape what's next.\n\nThe Opportunity\n\nThis is an automation-first engineering role inside the security function. Your job is to make security, privacy, and compliance continuous by building the automation, integrations, and tooling that replace manual, repetitive work. You'll automate evidence collection and control checks for our compliance frameworks, automate identity and endpoint security tasks, and build internal security tooling that the Information Security…",
    "id": "lever:mindtickle:d62b36db-b088-48c7-a606-4ed458e30208",
    "company": "Mindtickle",
    "title": "Security and Automation Engineer",
@@ -633,9 +671,11 @@
    "apply_url": "https://jobs.lever.co/mindtickle/d62b36db-b088-48c7-a606-4ed458e30208",
    "posted_at": "2026-08-21T13:36:26Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Us: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
+   "details": "About Us:\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm’s mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the team:\n\nCST Team comprises service associates who help customers get onboarded on Paytm and help them have a good experience of Paytm services.\n\nAbout the role:\n\nCandidate has to handle concerns and complaints raised by the customers/merchants on a day-to-day basis and make sure the daily tasks are being closed within the defined TAT with a good customer experience.\n\nExpectations/ Requirements:\n\n● Resolving day-to-day queries of the customers/merchants via call/chat.\n\n● Oversee day-to-day management of campaigns and ensure brand consistency\n\n● Ensure brand consistency in copy through tone, voice, and terminology\n\n● Developing and implementing a timeline to achieve targets.\n\nSuperpowers/ Skills that will help you succeed in this role:\n\n● High level of drive, initiative, and self-motivation\n\n● 1+ years’ experience in customer support\n\n● Exceptional multi-tasking skills\n\n● Strong problem-solving skills\n\nEducational Qualification:\n\nAny Graduate.\n\nWhy join us\n\n1. A collaborative output-driven program that brings cohesiveness across businesses through technology\n\n2. Improve the average revenue per use by increasing the…",
    "id": "lever:paytm:271d28ce-e61c-4216-b7d4-adddd79eefa6",
    "company": "Paytm",
    "title": "CST - Associate - Bill Payments CST",
@@ -651,9 +691,11 @@
    "apply_url": "https://jobs.lever.co/paytm/271d28ce-e61c-4216-b7d4-adddd79eefa6",
    "posted_at": "2026-08-18T11:18:55Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Us: Paytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants, and online platforms. The company is on a mission to bring half a…",
+   "details": "About Us:\n\nPaytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants, and online platforms. The company is on a mission to bring half a billion Indians into the mainstream economy through payments, commerce, banking, investments, and financial services.\n\nOne97 Communications Limited that owns the brand Paytm is founded by Vijay Shekhar Sharma.\n\nAbout the Team:\n\nThe OCL Grievance Redressal Team manages customer grievances, executive escalations, and regulatory complaints through voice, email, and ticketing channels. As a regulated reporting function, the team ensures timely, accurate, and compliant resolutions while upholding the highest standards of quality and customer experience.\n\nAbout the Role:\n\nManage customer grievances, executive escalations, and regulatory complaints across voice and written channels. Drive end-to-end case resolution through customer engagement, RCA preparation, stakeholder coordination, and regulatory reporting while ensuring timely, compliant, and high-quality outcomes.\n\nExpectations / Requirements:\n\n1: Handle customer complaints, grievances, and escalations received through email and ticketing platforms.\n\n2: Manage regulatory complaints received through channels such as GRO, Nodal, Ombudsman, and other regulatory authorities.\n\n3: Ensure timely closure of cases within the defined SLA/TAT while maintaining regulatory compliance.\n\n4: Coordinate with internal business…",
    "id": "lever:paytm:715e52dd-0a51-4ff7-be68-855112e56b99",
    "company": "Paytm",
    "title": "CST - Associate - Email CST",
@@ -669,9 +711,11 @@
    "apply_url": "https://jobs.lever.co/paytm/715e52dd-0a51-4ff7-be68-855112e56b99",
    "posted_at": "2026-08-03T09:54:47Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Us: Paytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants, and online platforms. The company is on a mission to bring half a…",
+   "details": "About Us:\n\nPaytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants, and online platforms. The company is on a mission to bring half a billion Indians into the mainstream economy through payments, commerce, banking, investments, and financial services.\n\nOne97 Communications Limited that owns the brand Paytm is founded by Vijay Shekhar Sharma.\n\nAbout the team:\n\nSocial CST Team comprises service associates who help customers through their journey on Paytm, help them have a good experience of Paytm services.\n\nAbout the role:\n\nCandidate has to handle concerns and complaints raised by the customers on day-to-day basis on multiple social media platforms and make sure the daily task is being closed within the defined TAT with good customer experience.\n\nExpectations/ Requirements:\n\n● Resolving day-to-day queries of the merchants via chat/call.\n\n● Oversee day-to-day management of campaigns and ensure brand consistency.\n\n● Ensure brand consistency in copy through tone, voice, and terminology.\n\n● Supervise all aspects of social media interaction between customers and the company, and ensure a positive customer service experience.\n\n● Developing and implementing a timeline to achieve targets.\n\n● Previous experience in team handling Chat/email Support.\n\nSuperpowers/ Skills that will help you succeed in this role:\n\n● High level of drive, initiative, and self-motivation\n\n● 1+ years’ experience in social media…",
    "id": "lever:paytm:84ffd393-c82b-484c-9a88-9f9ddef1b720",
    "company": "Paytm",
    "title": "CST - Associate - Social CST",
@@ -687,9 +731,11 @@
    "apply_url": "https://jobs.lever.co/paytm/84ffd393-c82b-484c-9a88-9f9ddef1b720",
    "posted_at": "2026-08-03T07:49:52Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "About Us: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
+   "details": "About Us: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce.\n\nPaytm’s mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nJob Summary: We are seeking a highly motivated Associate for Customer Experience within our CST Business. The ideal candidate ensures a seamless and positive experience for our customers booking through our platform.\n\nResponsibilities:\n\nCustomer Experience:\n\nEnsure exceptional customer service across all channels (phone, email, chat, social media). Handle escalated customer issues and complex inquiries.\n\nIdentify and address trends in customer complaints and feedback.\n\nProficiency in using CRM software and other customer service tools. Proactively identify opportunities to improve the customer experience.\n\nOperational Excellence:\n\nImplement process improvements and best practices to enhance team productivity and customer satisfaction.\n\nCollaborate with other departments (e.g., product, engineering, growth and finance) to resolve customer issues and improve the platform.\n\nStay up to date on industry trends and best practices in customer service.\n\nQualifications\n\nCollaborate with other departments to resolve customer issues and improve the platform.\n\nStrong expertise with GDS tool(Amadeus , Galileo) Understanding of ticketing…",
    "id": "lever:paytm:74ce5d90-26b5-41b5-81dc-2ba5b862da60",
    "company": "Paytm",
    "title": "CST - Executive/Associate - Paytm Travel (Flights)",
@@ -705,9 +751,11 @@
    "apply_url": "https://jobs.lever.co/paytm/74ce5d90-26b5-41b5-81dc-2ba5b862da60",
    "posted_at": "2026-04-21T08:05:56Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   },
   {
+   "summary": "Job Role : Telecaller Job Location : Goregaon, Mumbai Education : Graduation About Us: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution…",
+   "details": "Job Role : Telecaller\n\nJob Location : Goregaon, Mumbai\n\nEducation : Graduation\n\nAbout Us:\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer\n\nof the mobile QR payments revolution in India, Paytm builds technologies that help small\n\nbusinesses with payments and commerce. Paytm’s mission is to serve half a billion Indians and\n\nbring them to the mainstream economy with the help of technology.\n\nAbout the team:\n\nLiaison between the creditors and consumers. They are in charge of observing accounts to identify overdue payments, report collection activity, address client queries, and develop repayment plans.\n\nAbout the role:\n\nThey will be responsible for collection targets of the assigned branches. They\n\nwill be required to meet the target of the assigned product. Follow the legal guidelines for\n\ncollection agencies & in-house collections.\n\nExpectations/ Requirements:\n\n1. To achieve collection targets of the Respective Branch assigned.\n\n2. Meeting the Target on the product assigned for Collections.\n\n3. Ensuring legal guidelines are compiled for the entire collection structure in letter and sprits.\n\n4. Ensure that the collection agencies and In-house collectors adhere to the legal guidelines\n\nprovided by the law in force.\n\n5. Ensure adherence to the Code of Conduct.\n\n6. Continuously monitoring collection agencies and In-house collectors to identify fraudulent\n\npractices and ensure that no loss is incurred due to such activities…",
    "id": "lever:paytm:552ba2c8-ffb8-4342-8d8c-ca1903800a68",
    "company": "Paytm",
    "title": "Tele caller - Associate",
@@ -723,7 +771,7 @@
    "apply_url": "https://jobs.lever.co/paytm/552ba2c8-ffb8-4342-8d8c-ca1903800a68",
    "posted_at": "2026-04-08T11:13:19Z",
    "first_seen": "2026-12-07T20:40:43Z",
-   "last_verified": "2026-12-07T21:59:05Z"
+   "last_verified": "2026-12-08T12:12:52Z"
   }
  ]
 }

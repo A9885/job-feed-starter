@@ -45,6 +45,31 @@ def html_to_text(s):
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
 
 
+_DROP = re.compile(r"<(script|style)\b[^>]*>.*?(?:</\1\s*>|$)", re.I | re.S)
+_BLOCK = re.compile(r"</?(?:p|div|li|ul|ol|h[1-6]|br|tr|table|section|article)\b[^>]*>", re.I)
+SUMMARY_MAX, DETAILS_MAX = 220, 1500
+
+
+def to_paragraphs(s):
+    """HTML (possibly escaped) or plain text -> plain text; block boundaries become blank lines. Never contains tags."""
+    s = _DROP.sub(" ", html.unescape(s or ""))
+    s = re.sub(r"<[^>]*>", " ", _BLOCK.sub("\n\n", s))
+    s = _DROP.sub(" ", html.unescape(s))  # second unescape (Greenhouse is escaped once, text entities once more)
+    s = re.sub(r"<[^>]*>", " ", s)
+    paras = (re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n|\n", s))
+    return "\n\n".join(p for p in paras if p)
+
+
+def _clip(s, n):
+    """Truncate to <= n chars on a word boundary with an ellipsis."""
+    if len(s) <= n:
+        return s
+    cut = s[:n - 1]
+    if not s[n - 1].isspace() and any(c.isspace() for c in cut):
+        cut = re.sub(r"\s+\S*$", "", cut)
+    return cut.rstrip(" ,;:.-\n") + "\u2026"
+
+
 def _seg_india(seg, override=None):
     if override is not None:
         return override
@@ -109,8 +134,14 @@ def _job(native_id, title, cities, location, url, posted, desc):
             return None
     except ValueError:
         return None
-    return {"native_id": str(native_id), "title": re.sub(r"\s+", " ", title).strip()[:MAXLEN], "location": location,
-            "city": cities[0], "cities": cities, "country": "IN", "apply_url": url, "posted_at": iso(posted), "desc": desc}
+    job = {"native_id": str(native_id), "title": re.sub(r"\s+", " ", title).strip()[:MAXLEN], "location": location,
+           "city": cities[0], "cities": cities, "country": "IN", "apply_url": url, "posted_at": iso(posted),
+           "desc": re.sub(r"\s+", " ", desc).strip()}  # flat text for the classifier
+    flat = job["desc"]
+    if flat:  # only real source text; omitted when the description is missing
+        job["summary"] = _clip(flat, SUMMARY_MAX)
+        job["details"] = _clip(desc.strip(), DETAILS_MAX)
+    return job
 
 
 def _items(data, key):
@@ -157,7 +188,7 @@ def parse_greenhouse(data):
             res.closed += 1
             continue
         _add(res, _job(j["id"], j["title"], cities, location, j["absolute_url"],
-                       j.get("first_published") or j.get("updated_at"), html_to_text(j.get("content"))))
+                       j.get("first_published") or j.get("updated_at"), to_paragraphs(j.get("content"))))
     return _finish(res), name
 
 
@@ -180,8 +211,9 @@ def parse_lever(data):
         cities, location = india_cities([(loc, ov)] + [(x, None) for x in extra])
         if not cities:
             continue
-        desc = " ".join([j.get("descriptionPlain") or ""] + [html_to_text(x.get("text", "") + " " + x.get("content", ""))
-                        for x in j.get("lists") or [] if isinstance(x, dict)] + [j.get("additionalPlain") or ""])
+        desc = "\n\n".join(to_paragraphs(x) for x in [j.get("descriptionPlain") or ""] + [
+            (x.get("text") or "") + "\n\n" + (x.get("content") or "") for x in j.get("lists") or [] if isinstance(x, dict)]
+            + [j.get("additionalPlain") or ""] if x)
         _add(res, _job(j["id"], j["text"], cities, location, j.get("hostedUrl") or j.get("applyUrl"), j.get("createdAt"), desc))
     return _finish(res), None
 
@@ -202,7 +234,8 @@ def parse_ashby(data):
         if not cities:
             continue
         _add(res, _job(j["id"], j["title"], cities, location, j.get("jobUrl") or j.get("applyUrl"),
-                       j.get("publishedAt"), j.get("descriptionPlain") or ""))
+                       j.get("publishedAt"),
+                       to_paragraphs(j.get("descriptionPlain") or j.get("descriptionHtml"))))
     return _finish(res), None
 
 

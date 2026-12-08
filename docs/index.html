@@ -52,8 +52,12 @@
   .tags span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
   .tags .warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-fg)}
   .tags .info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-fg)}
+  .sum{margin:8px 0 0;font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .sum[hidden]{display:none}
+  .det{margin:8px 0 0;font-size:.9rem;white-space:pre-line;overflow-wrap:anywhere}
+  .tog{margin-top:6px;border-color:var(--line);font-size:.9rem}
   .foot{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:stretch;font-size:.85rem;color:var(--mute)}
-  .apply{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 20px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;text-decoration:none}
+  .apply{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:44px;padding:10px 24px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:1rem;text-decoration:none}
   @media(min-width:480px){.foot{flex-direction:row;align-items:center;justify-content:space-between}}
   .sk{height:96px;border-radius:12px;background:var(--line);opacity:.5;animation:p 1.2s ease-in-out infinite alternate}
   @keyframes p{to{opacity:.2}}
@@ -97,6 +101,7 @@ const el = (tag, cls, text, parent) => { const e = document.createElement(tag); 
 const STALE_MS = 2 * 3600e3, TICK_MS = 60e3, FETCH_TIMEOUT_MS = 10e3;
 // Must equal livefeed/hosts.py TRUSTED_HOSTS (tests/test_frontend_static.py checks it).
 const TRUSTED_HOSTS = ["jobs.lever.co", "boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io", "jobs.ashbyhq.com", "www.okta.com", "databricks.com", "jobs.elastic.co", "careers.airbnb.com", "www.coinbase.com", "careers.datadoghq.com"];
+let uid = 0;
 const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby'};
 
 // Each dataset loads and fails independently. state: loading | ok | error
@@ -247,7 +252,7 @@ function render() {
   }
 
   const q = $('q').value.trim().toLowerCase(), city = $('city').value;
-  const rows = d.jobs.filter(j => (!city || j.cities.includes(city)) && (!q || j.title.toLowerCase().includes(q)));
+  const rows = d.jobs.filter(j => (!city || j.cities.includes(city)) && (!q || j.title.toLowerCase().includes(q) || (isLive && (j.company.toLowerCase().includes(q) || (j.summary || '').toLowerCase().includes(q)))));
   $('count').textContent = rows.length + ' job' + (rows.length === 1 ? '' : 's');
   if (!rows.length) {
     const e = el('div', null, null, list); e.id = 'empty';
@@ -269,13 +274,26 @@ function liveCard(j) {
   const pa = pt(j.posted_at);
   if (pa != null) el('span', null, 'Posted ' + fmtDate(pa), tags);
   if (j.experience_ambiguous) { const w = el('span', 'warn', null, tags); const x = el('span', null, '!', w); x.setAttribute('aria-hidden', 'true'); x.style.cssText = 'border:0;padding:0;background:none'; w.append(' Experience not stated - check posting'); }
+  const sum = str(j.summary) ? j.summary.trim() : '', det = str(j.details) ? j.details.trim() : '';
+  const sumEl = sum ? el('p', 'sum', sum, c) : null;
+  if (det && det.length > sum.length) {
+    const id = 'det-' + (++uid), box = el('p', 'det', det, c);
+    box.id = id; box.hidden = true;
+    const b = el('button', 'tog', 'View full details', c);
+    b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', id);
+    b.onclick = () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', open); box.hidden = !open; b.textContent = open ? 'Hide details' : 'View full details';
+      if (sumEl) sumEl.hidden = open;  // details text already starts with the summary
+    };
+  }
   const foot = el('div', 'foot', null, c);
   const left = el('span', null, null, foot);
   const lv = pt(j.last_verified);
   if (lv != null) timeEl(left, 'verified ', lv);
   const url = safeUrl(j.apply_url);
   if (url) {
-    const a = el('a', 'apply', 'Apply', foot);
+    const a = el('a', 'apply', 'Apply Now', foot);
     a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.setAttribute('aria-label', 'Apply to ' + j.title + ' at ' + j.company);
   } else el('span', null, 'Link unavailable', foot);
