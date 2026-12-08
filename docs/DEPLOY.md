@@ -3,7 +3,7 @@
 ## Architecture
 
 ```
-cron */30 / manual / push to main
+cron 7,37 (every 30 min) / manual / push to main
         |
    publish.yml (concurrency group "pages", one at a time)
         |
@@ -81,6 +81,8 @@ None for unparseable text (excluded), maps months to years (6 months -> 0) and a
 
 - Only one run existed (manual); `gh run list --workflow=refresh-live-jobs.yml --event schedule` was empty when checked, and the repo was under 90 minutes old.
 - GitHub cron is best-effort; new repos often see the first scheduled run delayed. Not confirmed as the cause.
+- 2026-12-08 evidence: the old `refresh-live-jobs` cron (`*/30`) DID fire once (07:00Z, success), so schedules work on this repo; the new `publish` (`*/30`) and `verify-render` (`:17`) had no schedule run after 4+ h. Root cause not established. Mitigation: publish moved to `7,37` (off the :00/:30 peaks).
+- Fallback if cron stays silent (not implemented; needs a token only the owner can create): a free external scheduler (e.g. cron-job.org) POSTing `workflow_dispatch` to `/repos/A9885/job-feed-starter/actions/workflows/publish.yml/dispatches` with a fine-grained PAT limited to Actions: write on this repo. `concurrency: pages` already serialises overlapping runs, and a failed refresh blocks deploy so the last-known-good snapshot stays.
 - Schedules auto-disable after 60 days without repo activity (bot commits to live-data may not count; UNVERIFIED).
 - **Scheduled publication is UNVERIFIED until `gh run list --workflow=publish.yml --event schedule` shows a successful run.**
 - The legacy Pages build ran for bot commits (internally triggered); `[skip ci]` only suppressed push workflows. This design removes both bot commits on main and that dependency.
