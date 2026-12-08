@@ -301,12 +301,13 @@ def parse_lever(data):
         cities, location = india_cities(pairs)
         if not cities:
             return
-        desc = "\n\n".join(to_paragraphs(x) for x in [j.get("descriptionPlain") or ""] + [
+        # plain-text AND HTML sources are normalised the same way (to_paragraphs strips tags/entities); HTML is the fallback
+        desc = "\n\n".join(to_paragraphs(x) for x in [j.get("descriptionPlain") or j.get("description") or ""] + [
             (x.get("text") or "") + "\n\n" + (x.get("content") or "") for x in j.get("lists") or [] if isinstance(x, dict)]
-            + [j.get("additionalPlain") or ""] if x)
+            + [j.get("additionalPlain") or j.get("additional") or ""] if x)
         _add(res, _job(j["id"], j["text"], cities, location, j.get("hostedUrl") or j.get("applyUrl"), j.get("createdAt"), desc))
 
-    _each(items, res, lambda j: _text_closed(j, "text", ("descriptionPlain", "lists", "additionalPlain")),
+    _each(items, res, lambda j: _text_closed(j, "text", ("descriptionPlain", "description", "lists", "additionalPlain", "additional")),
           lambda j: _valid(j, "id", "text", "hostedUrl", "applyUrl"), one)
     return _finish(res), None
 

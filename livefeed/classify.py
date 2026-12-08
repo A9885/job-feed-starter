@@ -40,7 +40,7 @@ PREFERRED = re.compile(r"\b(?:preferred|prefer|nice[- ]to[- ]have|good[- ]to[- ]
                        r"advantage|ideally|optional|not (?:mandatory|required|necessary|essential))\b", re.I)
 MANDATORY = re.compile(r"\b(?:requires?d?|requirements?\s*:|mandatory|must|minimum|min\.?|at least|needs?|needed|essential|compulsory)", re.I)
 NOT_REQUIRED = re.compile(r"\b(?:not|n't|no)\s+(?:\w+\s+){0,2}?(?:required|needed|necessary|mandatory|essential|compulsory)\b", re.I)
-CONTRACT = re.compile(r"\b(?:contract\w*|tenure|duration|period|stipend|probation|notice)\b", re.I)
+CONTRACT = re.compile(r"\b(?:contract\w*|fixed[- ]term|temporary|tenure|duration|period|stipend|probation|notice)\b", re.I)
 # Connectors that separate two experience statements in one sentence; each years expression takes its modifier
 # (required / preferred / not required) only from its OWN span, i.e. the text between the nearest connectors around it.
 CONNECTOR = re.compile(r"\s*(?:[;,]|\b(?:and|but|however|though|although|while|whereas|yet)\b)\s*", re.I)
@@ -132,7 +132,8 @@ def _year_reqs(desc):
             if not neg and PREFERRED.search(span) and not mand:
                 continue
             # "6 months contractual" is a contract length, not experience: months count only in an experience sentence
-            if y.group(3).lower().startswith("m") and (not EXPWORD.search(sent) or CONTRACT.search(sent)):
+            # (contract wording only counts when it is in THIS expression's own span, not elsewhere in the sentence)
+            if y.group(3).lower().startswith("m") and (not EXPWORD.search(sent) or CONTRACT.search(span)):
                 continue
             out.append(_Req(y, bool(mand), unclear=bool(neg and mand)))
     return out
