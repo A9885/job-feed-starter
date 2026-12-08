@@ -9,14 +9,14 @@ North star: an Indian fresher opens one page and trusts every listed role is rea
   "last_verified": "2026-12-08T10:00:00Z",  // newest time at least one board was fetched OK
   "sources": [                              // one per companies.json entry
     {"company":"Groww","ats":"greenhouse","id":"groww",
-     "status":"ok|failed|incomplete","empty_streak":0,"count":3,        // count = jobs listed from this company in this file
+     "status":"ok|failed|incomplete","empty_streak":0,"count":3,        // REQUIRED; must equal the published jobs whose id starts ats:id: (validated)
      "listed":120,                          // raw jobs the board returned (any country); 0 = genuinely empty board
      "skipped":0,                           // entries dropped as malformed / non-https / untrusted host
      "error":null,                          // string when failed
      "last_ok":"2026-12-08T10:00:00Z"}      // last successful fetch (null if never)
   ],
   "totals": {"jobs":0,"fresher":0,"ambiguous":0,"sources_ok":0,"sources_failed":0,
-             "by_source":{"greenhouse":0,"lever":0,"ashby":0}},
+             "by_source":{"greenhouse":0,"lever":0,"ashby":0}},  // by_source REQUIRED with all 3 keys, equal to published jobs per ATS; sources unique by (ats,id); sum(count)=jobs
   "stats": {"india_jobs":0,"excluded_senior_title":0,"excluded_years":0,"excluded_no_signal":0,
             "excluded_closed":0,"excluded_not_fresher":0,"skipped_malformed":0,"duplicates_merged":0},  // this run's counts, informational only
   "jobs": [{
@@ -28,7 +28,7 @@ North star: an Indian fresher opens one page and trusts every listed role is rea
     "location":"Bengaluru-VTP, India",      // raw text from ATS
     "source":"greenhouse|lever|ashby",
     "experience":"Internship",              // human label; never invented
-    "experience_ambiguous":false,           // true => no explicit evidence, shown with a visible flag
+    "experience_ambiguous":false,           // always false: unconfirmed eligibility is never published (validators reject true)
     "apply_url":"https://...",              // official URL from the ATS payload, https only
     "posted_at":"2026-09-14T07:49:28Z|null",
     "first_seen":"...Z","last_verified":"...Z",  // per job; last_verified frozen when its board fails

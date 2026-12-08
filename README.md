@@ -19,4 +19,4 @@ Run the tests: `pip install pytest && python -m pytest -q`.
 ## Limitations
 - Scheduled (cron) publication is UNVERIFIED until `gh run list --workflow=publish.yml --event schedule` shows a successful run; GitHub cron is best-effort.
 - The workflow, Pages artifact deploy and Render checks have not been run yet; they need the owner steps in `docs/DEPLOY.md`.
-- Live coverage is 20 companies; classification is heuristic. Actions are pinned to major versions, not SHAs. The Render free tier cold-starts.
+- Live coverage is 50 verified company boards (strict fresher-only feed); classification is heuristic. Actions are pinned to major versions, not SHAs. The Render free tier cold-starts.

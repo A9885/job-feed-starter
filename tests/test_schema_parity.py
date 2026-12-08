@@ -27,13 +27,15 @@ def snapshot(case):
         job.pop(k, None)
     src = job.get("source")
     src = src if src in vs.SOURCES else "lever"
-    d = {"schema": 2, "generated_at": FX["now"], "last_verified": FX["now"], "last_attempt": FX["now"],
-         "sources": [{"company": "Acme", "ats": src, "id": "acme",
+    bid = (str(job.get("id")).split(":") + ["acme", "acme"])[1] or "acme"  # the source row follows the record's own board id
+    d = {"schema": 2, "policy": "strict-2", "generated_at": FX["now"], "last_verified": FX["now"], "last_attempt": FX["now"],
+         "sources": [{"company": "Acme", "ats": src, "id": bid,
                       "status": "ok", "count": 1, "listed": 1, "skipped": 0, "error": None, "last_ok": FX["now"]}],
          "totals": {"jobs": 1, "fresher": 1, "ambiguous": 0, "sources_ok": 1, "sources_failed": 0,
-                    "by_source": {src: 1}},
+                    "by_source": {"greenhouse": 0, "lever": 0, "ashby": 0, src: 1}},
          "stats": {}, "jobs": [job]}
     d.update(case.get("top_set", {}))
+    d["jobs"] = [job if j == "__BASE__" else j for j in d["jobs"]]
     for k in case.get("top_unset", []):
         d.pop(k, None)
     return d
@@ -52,7 +54,7 @@ def frontend_results():
     js = (block + """
 const snaps = JSON.parse(require('fs').readFileSync(0, 'utf8')), now = Date.parse(%r);
 console.warn = () => {};
-console.log(JSON.stringify(snaps.map(d => { try { const r = validate('live', d, now); return r.skipped === 0 && r.jobs.length === d.jobs.length; } catch (e) { return false; } })));
+console.log(JSON.stringify(snaps.map(d => { try { const r = validateStrict(d, now); return r.skipped === 0 && r.jobs.length === d.jobs.length; } catch (e) { return false; } })));
 """ % FX["now"])
     out = subprocess.run(["node", "-e", js], input=json.dumps(SNAPS), capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr

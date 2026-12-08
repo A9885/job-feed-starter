@@ -179,7 +179,7 @@ def test_elastic_vacancy_pointing_to_airbnb_is_rejected_even_if_requisition_matc
     ("Analyst", "Freshers welcome. 4 years of experience required.", "years"),
     ("Analyst", "We are not looking for freshers. 0-1 years", "negated"),
     ("Internal Tools Engineer", "Internal transfer candidates welcome.", "nosignal"),
-    ("Operations Associate", "Open to internal transfer. Experience of 6 months.", "fresher"),
+    ("Operations Associate", "Open to internal transfer. Experience of 6 months.", "ambiguous"),
     ("Field Facilitator", "A 6 months contractual role for candidates from the community.", "nosignal"),
     ("Field Facilitator", "Candidates should have experience; contract duration is 6 months.", "nosignal"),
 ])
@@ -192,8 +192,7 @@ def test_mandatory_requirement_overrides_fresher_signals_and_ambiguity_is_flagge
                 lambda a, i: [lv("a1", "Analyst", "Freshers welcome; 18 months of experience required"),
                               lv("a2", "Data Intern", "3 years required"), lv("a3", "Data Intern", "")])
     by = {j["id"]: j for j in out["jobs"]}
-    assert set(by) == {"lever:acme:a1", "lever:acme:a3"}
-    assert by["lever:acme:a1"]["experience_ambiguous"] is True and by["lever:acme:a3"]["experience_ambiguous"] is False
+    assert set(by) == {"lever:acme:a3"}  # strict feed: the 18-month requirement is excluded, never published
 
 
 @pytest.mark.parametrize("text,want", [("1.5 years", 1), ("Internal transfer", None), ("refresher course", None),

@@ -60,7 +60,11 @@ jobs:
 
   refresh:
     needs: test
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    # Runs on every main event, but only DOES work (NEEDED) for schedule/manual runs, or for a push when the published snapshot is
+    # missing or fails the strict validator (legacy migration). See scripts/snapshot_gate.py and docs/DEPLOY.md.
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      ran: ${{ steps.gate.outputs.ran }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -70,7 +74,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Decide whether this run must (re)generate the snapshot
+        id: gate
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          P="$RUNNER_TEMP/probe.json"
+          if git fetch --no-tags origin live-data:refs/remotes/origin/live-data 2>/dev/null; then git show origin/live-data:live_jobs.json > "$P"; else rm -f "$P"; fi
+          NEEDED=$(python scripts/snapshot_gate.py --event "$GITHUB_EVENT_NAME" --file "$P")
+          echo "NEEDED=$NEEDED" >> "$GITHUB_ENV"
+          echo "ran=$NEEDED" >> "$GITHUB_OUTPUT"
       - name: Load previous snapshot (live-data branch, else seed)
+        if: env.NEEDED == 'true'
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/out"
@@ -88,14 +103,17 @@ jobs:
       # Time: the fetch has a soft 480 s budget (livefeed/fetch.py: no new request/retry after it; one in-flight socket
       # operation may overrun by <= 20 s). timeout-minutes 9 is the HARD stop; the job limit (10) leaves room for the rest.
       - name: Refresh snapshot
+        if: env.NEEDED == 'true'
         timeout-minutes: 9
         run: |
           set -euo pipefail
           RC=0
-          python -m livefeed --out "$RUNNER_TEMP/out/live_jobs.json" || RC=$?
+          mkdir -p "$RUNNER_TEMP/diag"   # AGGREGATE counts only (no titles/URLs). A run artifact: anyone with repository read access can download it; it is never part of the Pages artifact
+          python -m livefeed --out "$RUNNER_TEMP/out/live_jobs.json" --diagnostics "$RUNNER_TEMP/diag/diagnostics.json" || RC=$?
           echo "LIVEFEED_RC=$RC" >> "$GITHUB_ENV"
           [ "$RC" -eq 0 ] || [ "$RC" -eq 2 ] || exit 1
       - name: Validate snapshot
+        if: env.NEEDED == 'true'
         run: |
           set -euo pipefail
           if [ "$LIVEFEED_RC" = "0" ]; then
@@ -108,6 +126,7 @@ jobs:
       # bare force so we never clobber a branch somebody else moved meanwhile.
       # GITHUB_TOKEN pushes trigger no workflows, so this cannot loop.
       - name: Publish to live-data
+        if: env.NEEDED == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -120,18 +139,27 @@ jobs:
           git commit -q -m "live data $(date -u +%Y-%m-%dT%H:%MZ)"
           git push --force-with-lease="$LEASE" origin live-data-new:refs/heads/live-data
       - uses: actions/upload-artifact@v4
+        if: env.NEEDED == 'true'
         with:
           name: snapshot
           path: ${{ runner.temp }}/out/live_jobs.json
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: env.NEEDED == 'true'
+        with:
+          name: diagnostics
+          path: ${{ runner.temp }}/diag/diagnostics.json
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Fail a degraded run (every board was unavailable)
+        if: env.NEEDED == 'true'
         run: |
           set -euo pipefail
           [ "$LIVEFEED_RC" = "0" ] || { echo "::error::every source was unavailable; attempt metadata saved, data NOT refreshed"; exit 1; }
 
   deploy:
     needs: [test, refresh]
-    # refresh is skipped on push; a failed refresh blocks the deploy (stale data is not republished as fresh); we only
+    # on a push refresh does nothing unless the published snapshot is legacy/invalid (then it regenerates it); a failed refresh blocks the deploy (stale data is not republished as fresh); we only
     # deploy when it succeeded or was skipped. A failure of a previous RUN never gates this one.
     # Production Pages deploys come from main ONLY (workflow_dispatch from another branch must not publish). Mandatory
     # companion setting: Settings > Environments > github-pages > Deployment branches = main (docs/DEPLOY.md).
@@ -158,7 +186,7 @@ jobs:
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
-        if: needs.refresh.result == 'success'
+        if: needs.refresh.outputs.ran == 'true'
         with:
           name: snapshot
           path: ${{ runner.temp }}/snap
@@ -169,7 +197,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/snap"
           F="$RUNNER_TEMP/snap/live_jobs.json"
           AGE=""
-          if [ "${{ needs.refresh.result }}" = "success" ]; then
+          if [ "${{ needs.refresh.outputs.ran }}" = "true" ]; then
             AGE="--max-age-hours 1"
           elif git fetch --no-tags origin live-data:refs/remotes/origin/live-data 2>/dev/null; then
             git show origin/live-data:live_jobs.json > "$F"
