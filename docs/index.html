@@ -521,18 +521,19 @@ function validate(k, d, now = Date.now()) {
 function validateStrict(d, now = Date.now()) {
   const v = validate('live', d, now), n = d.jobs.length, bad = m => { throw new Error(m); };
   if (v.skipped) bad(v.skipped + ' malformed record' + (v.skipped === 1 ? '' : 's'));
+  if (!d.stats || typeof d.stats !== 'object' || Array.isArray(d.stats)) bad('malformed stats');
   if (new Set(d.jobs.map(j => j.id)).size !== n) bad('duplicate vacancy ids');
   if (!Array.isArray(d.sources) || v.sources.length !== d.sources.length) bad('malformed sources');
   const nn = x => x === undefined || (Number.isInteger(x) && x >= 0);
   const ids = new Set(), per = {};
   for (const j of d.jobs) { const q = j.id.split(':').slice(0, 2).join(':'); per[q] = (per[q] || 0) + 1; }
   for (const s of d.sources) {
+    if (!str(s.id) || !str(s.company) || !Object.hasOwn(SRC, s.ats) || !['count', 'listed', 'skipped', 'empty_streak'].every(k => nn(s[k])) || !(s.last_ok == null || isoOk(s.last_ok)) || !(s.error == null || typeof s.error === 'string')) bad('malformed source entry');
     const q = s.ats + ':' + s.id;
     if (ids.has(q)) bad('duplicate source ' + q);
     ids.add(q);
     if (!Number.isInteger(s.count)) bad('source ' + q + ' has no count');
     if (s.count !== (per[q] || 0)) bad('source ' + q + ' count ' + s.count + ' but ' + (per[q] || 0) + ' published jobs belong to it');
-    if (!str(s.id) || !str(s.company) || !Object.hasOwn(SRC, s.ats) || !['count', 'listed', 'skipped', 'empty_streak'].every(k => nn(s[k])) || !(s.last_ok == null || isoOk(s.last_ok))) bad('malformed source entry');
   }
   const t = d.totals, ok = d.sources.filter(s => s.status === 'ok').length, by = {};
   if (!t || typeof t !== 'object' || Array.isArray(t)) bad('missing totals');

@@ -1118,6 +1118,106 @@
      }
     }
    }
+  },
+  {
+   "name": "metadata: boolean vacancy total",
+   "valid": false,
+   "top_set": {
+    "totals": {
+     "jobs": true,
+     "fresher": 1,
+     "ambiguous": 0,
+     "sources_ok": 1,
+     "sources_failed": 0,
+     "by_source": {
+      "greenhouse": 0,
+      "lever": 1,
+      "ashby": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "metadata: boolean ATS total",
+   "valid": false,
+   "top_set": {
+    "totals": {
+     "jobs": 1,
+     "fresher": 1,
+     "ambiguous": 0,
+     "sources_ok": 1,
+     "sources_failed": 0,
+     "by_source": {
+      "greenhouse": false,
+      "lever": 1,
+      "ashby": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "metadata: source id is an array",
+   "valid": false,
+   "top_set": {
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": [
+       "acme"
+      ],
+      "status": "ok",
+      "count": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "metadata: source error is an object",
+   "valid": false,
+   "top_set": {
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "acme",
+      "status": "ok",
+      "count": 1,
+      "error": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "metadata: integral JSON float count",
+   "valid": true,
+   "top_set": {
+    "sources": [
+     {
+      "company": "Acme",
+      "ats": "lever",
+      "id": "acme",
+      "status": "ok",
+      "count": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "name": "metadata: stats must be an object",
+   "valid": false,
+   "top_set": {
+    "stats": []
+   }
+  },
+  {
+   "name": "metadata: non-object job is rejected",
+   "valid": false,
+   "top_set": {
+    "jobs": [
+     null
+    ]
+   }
   }
  ]
 }

@@ -10,7 +10,8 @@ HTML = (ROOT / "docs/index.html").read_text()
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 
 EXCLUDED = ["Prior professional experience is required for this project.", "Prior professional experience is a prerequisite.",
-            "Previous professional experience is mandatory.", "Professional experience is essential."]
+            "Previous professional experience is mandatory.", "Professional experience is essential.",
+            "Prior professional experience is required for the preferred project."]
 ELIGIBLE = ["Academic project experience is accepted instead of professional experience.", "Personal projects preferred.",
             "No prior professional experience required."]
 
@@ -28,7 +29,7 @@ def test_project_alternative_and_no_requirement_stay_eligible(title, desc):
 
 
 def test_conflicting_requirements_are_not_published():
-    assert classify("Data Intern", "Prior professional experience is required. No prior experience is needed.")[0] != "fresher"
+    assert classify("Data Intern", "Prior professional experience is required. No prior experience is needed.")[0] == "ambiguous"
 
 
 def test_genuine_zero_to_n_range_kept():

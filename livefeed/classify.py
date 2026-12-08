@@ -132,7 +132,7 @@ def normalize_numbers(text):
 ACADEMIC = re.compile(r"\b(?:academic|acadamic|college|university|school|classroom|course ?work|capstone|thesis|dissertation|personal|side|hobby|"
                       r"self[- ]?(?:taught|learn\w*|study)|open[- ]source|projects?|volunteer\w*|hackathons?|coding (?:contests?|competitions?))\b", re.I)
 PROFESSIONAL = re.compile(r"\b(?:professional|industry|work(?:ing)?|commercial|employment|full[- ]time|paid)\s+(?:\w+\s+)?experience\b|\bexperience\s+(?:in|at)\s+(?:a\s+)?(?:professional|industry|work)", re.I)
-ALTERNATIVE = re.compile(r"\b(?:instead of|in lieu of|rather than|in place of|as an alternative|or equivalent|accepted)\b", re.I)
+ALTERNATIVE = re.compile(r"\b(?:instead of|in lieu of|rather than|in place of|as an alternative|or equivalent)\b", re.I)
 NO_REQ = re.compile(r"\bno\b[^.;]{0,25}\bexperience\b[^.;]{0,20}\b(?:required|needed|necessary)\b|\bexperience\b[^.;]{0,20}\bnot\b[^.;]{0,10}\b(?:required|needed|necessary)\b", re.I)
 NO_EXP = re.compile(r"\b(?:no|without|not|neither|zero)\b[^.;]{0,25}\bexperience\b|\bexperience\b[^.;]{0,25}\b(?:not|n't)\b", re.I)
 PERSONA = re.compile(r"\b(?:freshers?|candidates?|applicants?|graduates?|you|those|individuals?|people|students?|someone|engineers?|developers?)\b"
@@ -149,14 +149,18 @@ def _clause_evidence(desc):
         if ORG.search(sent) and not REQ.search(sent):
             continue
         for c in CONNECTOR.split(sent):
-            if not re.search(r"\bexperience\b", c, re.I) or YEARS.search(c) or NO_EXP.search(c) or NOT_REQUIRED.search(c) or PREFERRED.search(c):
+            if not re.search(r"\bexperience\b", c, re.I) or YEARS.search(c) or NO_EXP.search(c) or NOT_REQUIRED.search(c):
+                continue
+            professional = PROFESSIONAL.search(c)
+            required = MANDATORY.search(c)
+            if PREFERRED.search(c) and not (professional and required):
                 continue
             # The word "project" never hides an explicit PROFESSIONAL-experience requirement ("... required for this project");
             # only an academic/personal-project clause WITHOUT professional wording, or one that offers the project as an
             # alternative ("project experience is accepted instead of professional experience"), is exempt.
-            if ACADEMIC.search(c) and (not PROFESSIONAL.search(c) or ALTERNATIVE.search(c)):
+            if ACADEMIC.search(c) and (not professional or ALTERNATIVE.search(c)):
                 continue
-            if MANDATORY.search(c):
+            if required:
                 mand = mand or c.strip()
             elif PERSONA.search(c):
                 unclear = unclear or c.strip()

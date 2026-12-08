@@ -41,6 +41,10 @@ def nstr(v, cap=None):
     return isinstance(v, str) and bool(v.strip()) and (cap is None or len(v) <= cap)
 
 
+def nonnegative_integer(v):
+    return type(v) is int and v >= 0 or type(v) is float and v >= 0 and v.is_integer()
+
+
 def ts(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc)
 
@@ -81,6 +85,7 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
             e.append(f"{w}: status {sc.get('status')!r} not in {STATUSES}")
         if sc.get("ats") not in SOURCES or not nstr(sc.get("id")) or not nstr(sc.get("company")):
             e.append(f"{w}: ats/id/company invalid")
+            continue
         key = (sc.get("ats"), sc.get("id"))
         if key in seen_src:
             e.append(f"{w}: duplicate source identity {key[0]}:{key[1]}")
@@ -89,8 +94,10 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
             e.append(f"{w}: count is required")
         for k in ("count", "listed", "skipped", "empty_streak"):
             v = sc.get(k, 0)
-            if not (isinstance(v, int) and not isinstance(v, bool) and v >= 0):
+            if not nonnegative_integer(v):
                 e.append(f"{w}: {k} must be a non-negative integer")
+        if sc.get("error") is not None and not isinstance(sc["error"], str):
+            e.append(f"{w}: error must be null or a string")
         if not iso_ok(sc.get("last_ok"), nullable=True):
             e.append(f"{w}: last_ok not a UTC timestamp")
     ok = sum(1 for sc in srcs if isinstance(sc, dict) and sc.get("status") == "ok")
@@ -166,21 +173,22 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
                 e.append(f"{w}: {k} in the future")
         if iso_ok(j["last_verified"]) and now - ts(j["last_verified"]) > timedelta(days=STALE_DAYS):
             e.append(f"{w}: last_verified older than {STALE_DAYS} days (expired vacancy must not be published)")
-    amb = sum(1 for j in jobs if j.get("experience_ambiguous"))
+    amb = sum(1 for j in jobs if isinstance(j, dict) and j.get("experience_ambiguous"))
     by = {}
     for j in jobs:
-        by[j.get("source")] = by.get(j.get("source"), 0) + 1
+        if isinstance(j, dict) and j.get("source") in SOURCES:
+            by[j["source"]] = by.get(j["source"], 0) + 1
     want = {"jobs": len(jobs), "ambiguous": amb, "fresher": len(jobs) - amb,
             "sources_ok": ok, "sources_failed": len(srcs) - ok}
     for k, v in want.items():
-        if t.get(k) != v:
+        if not nonnegative_integer(t.get(k)) or t[k] != v:
             e.append(f"totals.{k}={t.get(k)!r} but data says {v}")
     bs = t.get("by_source")
     if not isinstance(bs, dict):
         e.append("totals.by_source is required (an object with greenhouse/lever/ashby counts)")
     else:
         for k in SOURCES:  # contract: all three keys, zeros included, equal to the published records per ATS
-            if bs.get(k) != by.get(k, 0):
+            if not nonnegative_integer(bs.get(k)) or bs[k] != by.get(k, 0):
                 e.append(f"totals.by_source.{k}={bs.get(k)!r} but data says {by.get(k, 0)}")
         e += [f"totals.by_source.{k} is not a known source" for k in bs if k not in SOURCES]
     # source.count = published jobs whose id starts with '<ats>:<board>:' (the documented semantics); sources and records agree
@@ -190,12 +198,12 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
         if p:
             per[(p[0], p[1])] = per.get((p[0], p[1]), 0) + 1
     for i, sc in enumerate(srcs):
-        if isinstance(sc, dict) and isinstance(sc.get("count"), int) and not isinstance(sc.get("count"), bool):
-            want_c = per.get((sc.get("ats"), sc.get("id")), 0)
-            if sc["count"] != want_c:
-                e.append(f"sources[{i}]: count={sc['count']} but {want_c} published jobs belong to {sc.get('ats')}:{sc.get('id')}")
-    known = {(sc.get("ats"), sc.get("id")) for sc in srcs if isinstance(sc, dict)}
-    orphans = sum(n for k, n in per.items() if k not in known)
+        if not (isinstance(sc, dict) and sc.get("ats") in SOURCES and nstr(sc.get("id")) and nonnegative_integer(sc.get("count"))):
+            continue
+        want_c = per.get((sc["ats"], sc["id"]), 0)
+        if sc["count"] != want_c:
+            e.append(f"sources[{i}]: count={sc['count']} but {want_c} published jobs belong to {sc['ats']}:{sc['id']}")
+    orphans = sum(n for k, n in per.items() if k not in seen_src)
     if orphans:
         e.append(f"{orphans} published jobs belong to no listed source")
     return e
