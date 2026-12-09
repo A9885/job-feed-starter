@@ -170,11 +170,13 @@ jobs:
 
   deploy:
     needs: [test, refresh]
+    # A schedule/dispatch run whose refresh was SKIPPED by the 20-min freshness guard has nothing new to publish (the run that refreshed already
+    # deployed and verified it), so it skips deploy+verify instead of redeploying identical Pages. A push (code change) always deploys.
     # on a push refresh does nothing unless the published snapshot is legacy/invalid (then it regenerates it); a failed refresh blocks the deploy (stale data is not republished as fresh); we only
     # deploy when it succeeded or was skipped. A failure of a previous RUN never gates this one.
     # Production Pages deploys come from main ONLY (workflow_dispatch from another branch must not publish). Mandatory
     # companion setting: Settings > Environments > github-pages > Deployment branches = main (docs/DEPLOY.md).
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.result == 'success' && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped') }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.result == 'success' && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped') && !(github.event_name != 'push' && needs.refresh.outputs.ran == 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

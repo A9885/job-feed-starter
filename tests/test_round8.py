@@ -237,3 +237,11 @@ def test_gate_dedupes_scheduler_triggers_by_snapshot_age(tmp_path):
     f.write_text("{}")
     assert needs_refresh("schedule", f, 20, now=gen) is True                                 # invalid snapshot: refresh regardless of age
     assert needs_refresh("schedule", tmp_path / "missing.json", 20) is True
+
+
+def test_scheduler_runs_with_a_skipped_refresh_do_not_redeploy_but_pushes_always_do():
+    wf = (ROOT / ".github/workflows/publish.yml").read_text()
+    deploy = wf[wf.index("  deploy:"):wf.index("  verify:")]
+    assert "!(github.event_name != 'push' && needs.refresh.outputs.ran == 'false')" in deploy
+    assert "needs: deploy" in wf[wf.index("  verify:"):]          # verify is skipped together with deploy
+    assert "--min-age-min 20" in wf and "inputs.trigger" in wf and "concurrency:" in wf
