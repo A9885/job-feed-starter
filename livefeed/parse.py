@@ -176,6 +176,11 @@ def iso(v):
         return None
 
 
+_ETYPES = [(re.compile(p, re.I), n) for p, n in (
+    (r"^\s*(?:full[\s_-]*time)\b", "Full-time"), (r"^\s*part[\s_-]*time\b", "Part-time"), (r"^\s*(?:intern|internship)s?\b", "Internship"),
+    (r"^\s*(?:contract|contractor|fixed[\s_-]*term)\b", "Contract"), (r"^\s*(?:temp|temporary)\b", "Temporary"), (r"^\s*apprentice\w*", "Apprenticeship"))]
+
+
 def _job(native_id, title, cities, location, url, posted, desc, extra=None):
     try:  # urlsplit/.port raise ValueError on garbage like "https://[x" or ":abc"; that must not fail the whole board
         u = urlsplit(url) if isinstance(url, str) else None
@@ -192,6 +197,12 @@ def _job(native_id, title, cities, location, url, posted, desc, extra=None):
     if r["states"]:
         job["states"] = r["states"]
     job["work_mode"] = r["mode"] or "unknown"
+    et = x.get("employment_type")
+    if isinstance(et, str):  # spelling variants of the SAME stated type are unified; anything unrecognised stays as the source wrote it
+        for rx, name in _ETYPES:
+            if rx.search(et):
+                x = {**x, "employment_type": name}
+                break
     for k, cap in (("employment_type", 40), ("category", 60)):  # as the source states them; never derived or invented
         v = x.get(k)
         if isinstance(v, str) and v.strip() and "<" not in v:

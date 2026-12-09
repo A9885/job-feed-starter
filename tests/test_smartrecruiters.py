@@ -84,3 +84,10 @@ def test_fetch_paginates_and_fetches_details_only_for_promising_postings(monkeyp
 def test_bad_company_id_is_rejected_before_any_request():
     with pytest.raises(ValueError):
         F._fetch_sr("../evil")
+
+
+@pytest.mark.parametrize("raw,want", [("FullTime", "Full-time"), ("Full time", "Full-time"), ("Full-time Employment", "Full-time"), ("Intern", "Internship"),
+                                      ("Part Time", "Part-time"), ("Trainee", "Trainee"), ("Fixed Term", "Contract")])
+def test_employment_type_variants_unified_unknown_kept(raw, want):
+    p = posting(); p["typeOfEmployment"] = {"label": raw}
+    assert parse(p)[0]["employment_type"] == want

@@ -155,7 +155,7 @@ def test_frontend_applyok_matches_python_for_case_and_binding():
 
 # ================= 4. landing page structure (behaviour was verified in a real browser; see the report)
 def test_landing_page_sections_navigation_and_states_exist():
-    for s in ("Your first job. Your next chapter.", "Explore by category", "Latest fresher opportunities", "Connected companies",
+    for s in ("Your first job. Anywhere in India.", "Explore by category", "Latest fresher opportunities", "Connected companies",
               "Popular locations", "How it works", "Last refresh", "Data source", "<footer>"):
         assert s in HTML, s
     assert all(f'data-nav="{v}"' in HTML for v in ("home", "jobs", "saved", "companies"))
