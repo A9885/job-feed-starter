@@ -133,7 +133,7 @@ def build(companies, previous, now, fetch=fetch_json, diag=None):
                                  "reason": label, "apply_url": p["apply_url"], "seen": ts})
                 elif kind == "fresher":
                     old = prev_jobs.get(prefix + p["native_id"])
-                    extra = {k: p[k] for k in ("summary", "details", "details_truncated", "states", "work_mode", "employment_type", "category") if k in p}
+                    extra = {k: p[k] for k in ("summary", "details", "details_truncated", "states", "work_mode", "employment_type", "category", "graduation_batches", "deadline", "salary") if k in p}
                     qual = qualification(p["title"], p["desc"])
                     if qual:
                         extra["qualification"] = qual

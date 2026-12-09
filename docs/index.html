@@ -386,6 +386,12 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
         <h2 class="sr">Company directory</h2>
         <div class="cgrid" id="colist"></div>
       </section>
+      <section class="section" id="progsec" aria-labelledby="h-prog" hidden>
+        <div class="sh"><h2 class="ph" id="h-prog">Graduate and trainee programmes</h2><p id="prog-sum"></p></div>
+        <p class="note">Official career pages that describe early-careers hiring. These are programmes, not open vacancies: they are never counted in the job totals and may have no open role today.</p>
+        <div class="cgrid" id="proglist"></div>
+      </section>
+    </div>
     </div>
   </div>
 </main>
@@ -502,7 +508,9 @@ const WORK_MODES = ['remote', 'hybrid', 'onsite', 'unknown'];
 // v3 additive optional fields (absent = not disclosed): states, work_mode, employment_type, category
 const optPlain = (v, n) => v === undefined || (str(v) && [...v].length <= n && !/<\/?[a-zA-Z][^>]*>/.test(v));
 const v3Ok = j => (j.states === undefined || (Array.isArray(j.states) && j.states.length > 0 && new Set(j.states).size === j.states.length && j.states.every(x => REGIONS.includes(x))))
-  && (j.work_mode === undefined || WORK_MODES.includes(j.work_mode)) && optPlain(j.employment_type, 40) && optPlain(j.category, 60);
+  && (j.work_mode === undefined || WORK_MODES.includes(j.work_mode)) && optPlain(j.employment_type, 40) && optPlain(j.category, 60) && optPlain(j.salary, 80)
+  && (j.deadline === undefined || isoOk(j.deadline))
+  && (j.graduation_batches === undefined || (Array.isArray(j.graduation_batches) && j.graduation_batches.length > 0 && j.graduation_batches.every((y, i, a) => Number.isInteger(y) && y >= 2000 && y <= 2100 && (i === 0 || a[i - 1] < y))));
 function cleanDemo(j) {
   if (!j || ![j.title, j.company, j.city, j.experience, j.posted_on].every(str) || pt(j.posted_on) == null) return null;
   return {...j, cities: [j.city]};
@@ -791,6 +799,9 @@ function liveCard(j) {
   if (j.employment_type) chip(badges, '', j.employment_type);
   const meta = el('ul', 'meta', null, c);
   const loc = el('li', null, null, meta); icon('pin', loc); el('span', null, j.cities.join(', ') + (j.states && j.states.length ? ' (' + j.states.join(', ') + ')' : ''), loc);
+  if (str(j.salary)) { const sl = el('li', null, null, meta); icon('bag', sl); el('span', null, 'Pay: ' + j.salary, sl); }
+  if (Array.isArray(j.graduation_batches)) { const gb = el('li', null, null, meta); icon('bag', gb); el('span', null, 'Graduation batch: ' + j.graduation_batches.join(', '), gb); }
+  if (isoOk(j.deadline)) { const dl = el('li', null, null, meta); icon('bag', dl); el('span', null, 'Apply by ' + fmtDate(pt(j.deadline)), dl); }
   if (str(j.experience)) { const ex = el('li', null, null, meta); icon('bag', ex); el('span', null, 'Eligibility: ' + j.experience, ex); }
   const pa = pt(j.posted_at), sname = SRC[j.source];
   if (sname || pa != null) {
@@ -936,7 +947,27 @@ function renderCompanies() {
     if (n) { const v = el('button', 'btn', 'View jobs', c); v.type = 'button'; v.onclick = () => { src = 'live'; buildFilters(); goJobs({q: '', city: '', cat: '', co: s.company}); }; }
   }
 }
-function renderAll() { updateChrome(); renderHome(); if (view === 'jobs') renderJobs(); if (view === 'saved') renderSaved(); if (view === 'companies') renderCompanies(); }
+let PROG = [];  // optional directory (programmes.json); a missing or malformed file just hides the section
+function renderProgrammes() {
+  const box = $('proglist'); box.replaceChildren();
+  $('progsec').hidden = !PROG.length;
+  $('prog-sum').textContent = PROG.length ? plural(PROG.length, 'verified official programme page', 'verified official programme pages') : '';
+  for (const p of PROG) {
+    const c = el('article', 'card', null, box), hd = el('div', 'hd', null, c); avatar(hd, p.company);
+    const hb = el('div', null, null, hd); el('h3', 't', p.company, hb); el('div', 'co', p.geography, hb);
+    const b = el('div', 'badges', null, c); for (const k of p.categories) chip(b, '', k);
+    el('p', 'cnote', 'Page verified ' + rel(pt(p.last_verified)), c);
+    const a = el('a', 'btn', 'Official careers page', c); a.href = p.careers_url; a.rel = 'noopener noreferrer'; a.target = '_blank';
+    a.setAttribute('aria-label', 'Official careers page: ' + p.company + ' (opens in a new tab)');
+  }
+}
+function cleanProgrammes(d) {
+  if (!d || !Array.isArray(d.programmes)) return [];
+  return d.programmes.filter(p => p && str(p.company) && str(p.geography) && str(p.careers_url) && isoOk(p.last_verified) && Array.isArray(p.categories) && p.categories.length && p.categories.every(str)
+    && (() => { try { const u = new URL(p.careers_url); return u.protocol === 'https:' && !u.username && !u.password && u.port === ''; } catch { return false; } })());
+}
+fetch('programmes.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(d => { PROG = cleanProgrammes(d); if (view === 'companies') renderProgrammes(); }).catch(() => {});
+function renderAll() { updateChrome(); renderHome(); if (view === 'jobs') renderJobs(); if (view === 'saved') renderSaved(); if (view === 'companies') { renderCompanies(); renderProgrammes(); } }
 
 // ---- routing (hash): home, jobs, saved, companies. Moves focus to the new view heading, not on first load.
 const VIEWS = ['home', 'jobs', 'saved', 'companies'], TITLES = {home: 'Your first job. Anywhere in India.', jobs: 'Jobs', saved: 'Saved jobs', companies: 'Connected companies'};

@@ -133,6 +133,14 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
                 e.append(f"{w}: states must be a non-empty list of unique Indian state/UT names")
         if "work_mode" in j and j["work_mode"] not in WORK_MODES:
             e.append(f"{w}: work_mode must be one of {WORK_MODES}")
+        if "graduation_batches" in j:
+            gb = j["graduation_batches"]
+            if not (isinstance(gb, list) and gb and gb == sorted(set(gb)) and all(isinstance(y, int) and not isinstance(y, bool) and 2000 <= y <= 2100 for y in gb)):
+                e.append(f"{w}: graduation_batches must be a sorted list of unique years 2000-2100")
+        if "deadline" in j and not iso_ok(j["deadline"]):
+            e.append(f"{w}: deadline must be a UTC timestamp")
+        if "salary" in j and (not nstr(j["salary"], 80) or re.search(r"</?[a-zA-Z][^>]*>", j["salary"])):
+            e.append(f"{w}: salary must be a non-empty plain string of <= 80 chars")
         for k, cap in (("employment_type", 40), ("category", 60)):
             if k in j and (not nstr(j[k], cap) or re.search(r"</?[a-zA-Z][^>]*>", j[k])):
                 e.append(f"{w}: {k} must be a non-empty plain string of <= {cap} chars")

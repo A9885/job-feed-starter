@@ -1400,6 +1400,119 @@
      ]
     }
    }
+  },
+  {
+   "name": "v3 disclosed: batches, deadline and salary all disclosed",
+   "valid": true,
+   "job_set": {
+    "graduation_batches": [
+     2025,
+     2026
+    ],
+    "deadline": "2027-01-05T07:45:00Z",
+    "salary": "INR 300,000 - 500,000 per year"
+   }
+  },
+  {
+   "name": "v3 disclosed: single batch",
+   "valid": true,
+   "job_set": {
+    "graduation_batches": [
+     2026
+    ]
+   }
+  },
+  {
+   "name": "v3 disclosed: batches unsorted",
+   "valid": false,
+   "job_set": {
+    "graduation_batches": [
+     2026,
+     2025
+    ]
+   }
+  },
+  {
+   "name": "v3 disclosed: batches duplicated",
+   "valid": false,
+   "job_set": {
+    "graduation_batches": [
+     2025,
+     2025
+    ]
+   }
+  },
+  {
+   "name": "v3 disclosed: batches empty",
+   "valid": false,
+   "job_set": {
+    "graduation_batches": []
+   }
+  },
+  {
+   "name": "v3 disclosed: batch year out of range",
+   "valid": false,
+   "job_set": {
+    "graduation_batches": [
+     1999
+    ]
+   }
+  },
+  {
+   "name": "v3 disclosed: batch as string",
+   "valid": false,
+   "job_set": {
+    "graduation_batches": [
+     "2025"
+    ]
+   }
+  },
+  {
+   "name": "v3 disclosed: deadline not UTC Z",
+   "valid": false,
+   "job_set": {
+    "deadline": "2027-01-05T02:45:00-05:00"
+   }
+  },
+  {
+   "name": "v3 disclosed: deadline null",
+   "valid": false,
+   "job_set": {
+    "deadline": null
+   }
+  },
+  {
+   "name": "v3 disclosed: deadline impossible date",
+   "valid": false,
+   "job_set": {
+    "deadline": "2027-02-30T00:00:00Z"
+   }
+  },
+  {
+   "name": "v3 disclosed: salary empty",
+   "valid": false,
+   "job_set": {
+    "salary": ""
+   }
+  },
+  {
+   "name": "v3 disclosed: salary with html",
+   "valid": false,
+   "job_set": {
+    "salary": "<b>10 LPA</b>"
+   }
+  },
+  {
+   "name": "v3 disclosed: salary too long",
+   "valid": false,
+   "job_set": {
+    "salary": {
+     "$repeat": [
+      "x",
+      81
+     ]
+    }
+   }
   }
  ]
 }

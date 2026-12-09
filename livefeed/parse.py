@@ -181,6 +181,30 @@ _ETYPES = [(re.compile(p, re.I), n) for p, n in (
     (r"^\s*(?:contract|contractor|fixed[\s_-]*term)\b", "Contract"), (r"^\s*(?:temp|temporary)\b", "Temporary"), (r"^\s*apprentice\w*", "Apprenticeship"))]
 
 
+_BATCH = re.compile(r"\b(20\d\d)\s*(?:/\s*(20\d\d)\s*)?(?:batch|graduat\w*|pass[- ]?outs?)\b|\b(?:batch|class)\s+of\s+(20\d\d)\b|\b(?:graduat\w*|pass(?:ing|ed)?[- ]?out)\s+(?:in|of|year)?\s*(20\d\d)\b", re.I)
+
+
+def graduation_batches(text):
+    """Graduation years the posting EXPLICITLY names ('2025 batch', 'class of 2026', '2024/2025 pass-outs'); nothing is inferred."""
+    ys = set()
+    for m in _BATCH.finditer(text or ""):
+        ys |= {int(g) for g in m.groups() if g}
+    return sorted(y for y in ys if 2000 <= y <= 2100)
+
+
+def _salary(r):
+    """Lever salaryRange {min,max,currency,interval} -> display text, only when a positive amount is stated."""
+    if not isinstance(r, dict):
+        return None
+    lo, hi, cur = r.get("min"), r.get("max"), r.get("currency")
+    nums = [v for v in (lo, hi) if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0]
+    if not nums or not (isinstance(cur, str) and re.fullmatch(r"[A-Za-z]{3}", cur)):
+        return None
+    per = {"per-year-salary": "per year", "per-month-salary": "per month", "per-hour-wage": "per hour"}.get(r.get("interval"), "")
+    amt = f"{int(min(nums)):,}" if len(set(nums)) == 1 else f"{int(min(nums)):,} - {int(max(nums)):,}"
+    return f"{cur.upper()} {amt} {per}".strip()
+
+
 def _job(native_id, title, cities, location, url, posted, desc, extra=None):
     try:  # urlsplit/.port raise ValueError on garbage like "https://[x" or ":abc"; that must not fail the whole board
         u = urlsplit(url) if isinstance(url, str) else None
@@ -203,6 +227,15 @@ def _job(native_id, title, cities, location, url, posted, desc, extra=None):
             if rx.search(et):
                 x = {**x, "employment_type": name}
                 break
+    batches = graduation_batches(desc)
+    if batches:
+        job["graduation_batches"] = batches
+    dl = iso(x.get("deadline")) if x.get("deadline") else None
+    if dl and dl > datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"):
+        job["deadline"] = dl  # only a FUTURE deadline the source states; a passed one closes the vacancy elsewhere
+    sal = _salary(x.get("salary"))
+    if sal:
+        job["salary"] = sal
     for k, cap in (("employment_type", 40), ("category", 60)):  # as the source states them; never derived or invented
         v = x.get(k)
         if isinstance(v, str) and v.strip() and "<" not in v:
@@ -305,7 +338,8 @@ def parse_greenhouse(data):
         if cities:
             dep = next((d.get("name") for d in j.get("departments") or [] if isinstance(d, dict) and d.get("name")), None)
             _add(res, _job(j["id"], j["title"], cities, location, j["absolute_url"],
-                           j.get("first_published") or j.get("updated_at"), to_paragraphs(j.get("content")), {"category": dep}))
+                           j.get("first_published") or j.get("updated_at"), to_paragraphs(j.get("content")),
+                           {"category": dep, "deadline": j.get("application_deadline")}))
 
     _each(items, res, lambda j: _safe(lambda: _deadline_passed(j.get("application_deadline"))) or _text_closed(j, "title", ("content",)),
           lambda j: _valid(j, "id", "title", "absolute_url"), one)
@@ -339,7 +373,7 @@ def parse_lever(data):
             + [j.get("additionalPlain") or j.get("additional") or ""] if x)
         _add(res, _job(j["id"], j["text"], cities, location, j.get("hostedUrl") or j.get("applyUrl"), j.get("createdAt"), desc,
                        {"employment_type": cat.get("commitment"), "category": cat.get("team") or cat.get("department"),
-                        "workplace": j.get("workplaceType")}))
+                        "workplace": j.get("workplaceType"), "salary": j.get("salaryRange")}))
 
     _each(items, res, lambda j: _text_closed(j, "text", ("descriptionPlain", "description", "lists", "additionalPlain", "additional")),
           lambda j: _valid(j, "id", "text", "hostedUrl", "applyUrl"), one)
