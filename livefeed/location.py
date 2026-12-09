@@ -17,6 +17,8 @@ STATE_ALIASES = {"orissa": "Odisha", "pondicherry": "Puducherry", "nct of delhi"
                  "j&k": "Jammu and Kashmir", "jammu & kashmir": "Jammu and Kashmir", "andaman & nicobar islands": "Andaman and Nicobar Islands",
                  "uttaranchal": "Uttarakhand", "tamilnadu": "Tamil Nadu", "up": None, "mp": None}
 STATE_ALIASES.update({s.lower(): s for s in REGIONS})
+_DN = "Dadra and Nagar Haveli and Daman and Diu"
+STATE_ALIASES.update({"dadra & nagar haveli & daman & diu": _DN, "dadra & nagar haveli": _DN, "daman & diu": _DN, "diu": _DN})
 STATE_ALIASES = {k: v for k, v in STATE_ALIASES.items() if v}
 
 # canonical city -> (state/UT, [aliases]). Coverage spans metros plus Tier 2/3 cities in every region; unknown cities are simply not matched.
@@ -99,8 +101,13 @@ def work_mode(text, hint=None):
     return None
 
 
+# Region names that contain "and" (J&K, Andaman and Nicobar Islands, Dadra and Nagar Haveli and Daman and Diu) must not be split into
+# two places: "Jammu and Kashmir" is one UT, not the city Jammu plus an unknown "Kashmir".
+_PROTECT = re.compile(r"\b(Jammu|Andaman|Dadra|Haveli|Daman)\s+and\s+(?=Kashmir|Nicobar|Nagar|Daman|Diu)", re.I)
+
+
 def _segments(text):
-    return [s.strip() for s in SPLIT.split(text or "") if s.strip()]
+    return [s.strip() for s in SPLIT.split(_PROTECT.sub(r"\1 & ", text or "")) if s.strip()]
 
 
 def resolve(text, hint=None):

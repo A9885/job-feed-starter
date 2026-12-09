@@ -45,6 +45,8 @@ US_STATE = re.compile(rf"\b(?i:{CITIES})\b\s*,\s*(?:(?:{_STATES})\b|(?i:alabama|
                       r"pennsylvania|tennessee|texas|utah|virginia|washington|wisconsin|ontario|british columbia|quebec|alberta)\b)")
 CITY_COUNTRY = re.compile(rf"\b(?i:{CITIES})\b\s*,\s*(?i:{_COUNTRIES})\b")  # "Hyderabad, Pakistan"
 SPLIT_RE = re.compile(r"[;|\n]| / | or ")
+# UT names that contain a city name: "Jammu and Kashmir" is a region, not the city Jammu; "Daman and Diu" likewise.
+_UT_NAME = re.compile(r"\b(?:jammu\s*(?:and|&)\s*kashmir|dadra\s*(?:and|&)\s*nagar\s*haveli(?:\s*(?:and|&)\s*daman\s*(?:and|&)\s*diu)?|daman\s*(?:and|&)\s*diu)\b", re.I)
 MAXLEN = 200
 
 
@@ -143,7 +145,7 @@ def india_cities(pairs):
             texts.append(text)
             for x in SPLIT_RE.split(text):
                 if _seg_india(x, ov):
-                    for m in CITY_RE.finditer(x):
+                    for m in CITY_RE.finditer(_UT_NAME.sub(" ", x)):
                         c = _canon(m.group(1))
                         if c not in cities:
                             cities.append(c)
