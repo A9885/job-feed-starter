@@ -84,3 +84,29 @@ def test_frontend_labels_each_kind_and_stays_neutral_for_legacy_snapshots():
     html = open("docs/index.html").read()
     assert "preferred: 'Preferred'" in html and "required: 'Requires'" in html and "'Qualification: ' + j.qualification" in html
     assert "'Requires: ' + j.qualification" not in html
+
+
+@pytest.mark.parametrize("desc,want", [
+    ("MBA is not required.", {"unspecified": "MBA"}),
+    ("MBA is optional.", {"unspecified": "MBA"}),
+    ("No MBA required.", {"unspecified": "MBA"}),
+    ("MBA is not mandatory.", {"unspecified": "MBA"}),
+    ("MBA is preferred but not required.", {"preferred": "MBA"}),
+    ("MBA is not required but preferred.", {"preferred": "MBA"}),
+    ("Candidates without an MBA are welcome.", {}),
+    ("Bachelor's degree required; MBA not required.", {"required": "Bachelor's degree", "unspecified": "MBA"}),
+    ("Bachelor's degree required, MBA not required.", {"required": "Bachelor's degree", "unspecified": "MBA"}),
+    ("Qualified CA required, no MBA required.", {"required": "Qualified CA", "unspecified": "MBA"}),
+    ("Qualified CA required and an MBA isn't required.", {"required": "Qualified CA", "unspecified": "MBA"}),
+    ("Requirements: Bachelor's degree (MBA not required).", {"required": "Bachelor's degree", "unspecified": "MBA"}),
+    ("Qualified CA required.", {"required": "Qualified CA"}),
+    ("Bachelor's degree or equivalent qualification accepted.", {"alternative": "Bachelor's degree or equivalent qualification"}),
+    ("Without prior experience, Bachelor's degree required.", {"required": "Bachelor's degree"}),    # an unrelated 'without' must not suppress a real requirement
+])
+def test_negation_is_scoped_to_its_own_qualification_clause(desc, want):
+    assert by_kind("Analyst", desc) == want
+
+
+def test_negation_never_reaches_the_neutral_summary_as_a_requirement():
+    assert qualification("Intern", "MBA is not required.") == "Mentioned, not stated as a requirement: MBA"
+    assert "Requires" not in qualification("Intern", "No MBA required.")
