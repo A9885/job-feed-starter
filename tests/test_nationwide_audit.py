@@ -40,3 +40,35 @@ def test_region_names_containing_and_are_one_place_end_to_end(text, state):
 def test_two_real_cities_joined_by_and_are_still_split():
     assert L.resolve("Pune and Mumbai")["cities"] == ["Pune", "Mumbai"]
     assert L.resolve("Srinagar, Jammu and Kashmir")["cities"] == ["Srinagar"]
+
+
+def test_state_alone_never_infers_city():
+    from livefeed.location import resolve, REGIONS, CITY_STATE
+    for r in REGIONS:
+        for s in (r, r + ", India"):
+            x = resolve(s)
+            assert r in x["states"]
+            assert x["cities"] in ([], [r]) and (not x["cities"] or r in CITY_STATE)   # only a UT that is itself the city (Delhi, Chandigarh, Puducherry)
+    assert resolve("Goa, India")["cities"] == [] and resolve("Goa")["cities"] == []
+    x = resolve("Panaji, Goa")
+    assert x["cities"] == ["Panaji"] and x["states"] == ["Goa"]
+    assert resolve("Karnataka, India")["cities"] == [] and resolve("Jammu and Kashmir")["cities"] == []
+
+
+def test_state_only_vacancies_end_to_end_have_no_invented_city():
+    from datetime import datetime, timezone
+    from livefeed.run import build
+    from livefeed.location import REGIONS
+    def one(loc):
+        f = lambda ats, i: [{"id": "1", "text": "Data Intern", "country": "IN", "categories": {"location": loc}, "createdAt": 1790000000000,
+                              "hostedUrl": "https://jobs.lever.co/acme/1", "descriptionPlain": ""}] if ats == "lever" else {"jobs": []}
+        o = build([{"name": "Acme", "ats": "lever", "id": "acme"}], {"jobs": [], "sources": [], "last_verified": None},
+                  datetime(2026, 12, 9, tzinfo=timezone.utc), f)
+        return o["jobs"][0]
+    for r in REGIONS:
+        for loc in (r, r + ", India"):
+            j = one(loc)
+            assert r in j["states"], loc
+            assert j["cities"] in (["India"], [r], ["New Delhi"]), (loc, j["cities"])   # a UT that is itself the city (Delhi, Chandigarh, Puducherry)
+    assert one("Goa, India")["cities"] == ["India"] and one("Panaji, Goa")["cities"] == ["Panaji"]
+    assert one("Goa; Pune")["cities"] == ["Pune"]

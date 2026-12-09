@@ -58,7 +58,7 @@ _CITIES = {
     "Chandigarh": ("Chandigarh", []), "Mohali": ("Punjab", ["sahibzada ajit singh nagar", "sas nagar"]), "Panchkula": ("Haryana", []),
     "Ludhiana": ("Punjab", []), "Amritsar": ("Punjab", []), "Jalandhar": ("Punjab", []), "Patiala": ("Punjab", []),
     "Srinagar": ("Jammu and Kashmir", []), "Jammu": ("Jammu and Kashmir", []), "Leh": ("Ladakh", []),
-    "Panaji": ("Goa", ["panjim", "goa"]), "Margao": ("Goa", ["madgaon"]),
+    "Panaji": ("Goa", ["panjim"]), "Margao": ("Goa", ["madgaon"]),
     "Puducherry": ("Puducherry", ["pondicherry"]), "Port Blair": ("Andaman and Nicobar Islands", []),
     "Silvassa": ("Dadra and Nagar Haveli and Daman and Diu", []), "Daman": ("Dadra and Nagar Haveli and Daman and Diu", []),
     "Kavaratti": ("Lakshadweep", []),
@@ -69,7 +69,6 @@ for _c, (_s, _al) in _CITIES.items():
     CITY_ALIASES[_c.lower()] = _c
     for _a in _al:
         CITY_ALIASES.setdefault(_a, _c)  # first canonical wins: 'new delhi' -> Delhi, 'goa' -> Panaji only if no state match first
-CITY_ALIASES["goa"] = "Panaji"
 for _k in ("delhi ncr", "ncr", "nct of delhi"):
     CITY_ALIASES[_k] = "Delhi"
 

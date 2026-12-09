@@ -216,7 +216,7 @@ _ALT = re.compile(r"(?:(?!\.\s)[^;\n]){0,70}?\s+or\s+(?:an?\s+)?(?:equivalent|an
 # Negated / optional wording ("MBA is not required", "No MBA required", "MBA is optional"): a degree it governs is never mandatory.
 _NW = r"(?:required|mandatory|needed|necessary|essential|compulsory|obligatory|imperative|requirements?|pre-?requisites?|must|criteri(?:on|a)|conditions?)"
 _NOT = r"(?:\w*n['\u2019]t|not|never)"
-_NEG = re.compile(rf"\b(?:{_NOT}\s+(?:\w+\s+){{0,2}}?{_NW}|no\s+(?:\w+\s+){{0,2}}?{_NW}|{_NOT}\s+(?:\w+\s+)?(?:require[sd]?|need|expect(?:ed|s)?)|no need|optional|need not)\b", re.I)
+_NEG = re.compile(rf"\b(?:{_NOT}\s+(?!only\b)(?:[\w'\u2019-]+\s+){{0,6}}?{_NW}|no\s+(?:[\w'\u2019-]+\s+){{0,6}}?{_NW}|{_NOT}\s+(?:\w+\s+)?(?:require[sd]?|need|expect(?:ed|s)?)|no need|optional|need not|neither|nor)\b", re.I)
 _WITHOUT = re.compile(r"\bwithout\s+(?:an?\s+|any\s+|the\s+)?$", re.I)
 _CANON = {"ca": "CA", "chartered accountant": "CA", "chartered accountants": "CA"}
 KINDS = ("required", "alternative", "preferred", "unspecified")
@@ -239,7 +239,8 @@ def _nearest(scope, s, e):
     ("not required") are ignored, so a negation only ever governs its own qualification. Ties: pref, then neg, then req (never claim
     'required' when unsure). "preferred but not required" stays 'pref'."""
     negs = [m.span() for m in _NEG.finditer(scope)]
-    marks = [(m.start(), m.end(), "pref") for m in _PREFQ.finditer(scope)] + [(a, b, "neg") for a, b in negs]
+    marks = [(m.start(), m.end(), "pref") for m in _PREFQ.finditer(scope)
+             if not re.search(r"\b(?:nor|not|neither|never|no|isn['\u2019]t)\s+(?:\w+\s+)?$", scope[:m.start()], re.I)] + [(a, b, "neg") for a, b in negs]   # "nor preferred" is not a preference
     marks += [(m.start(), m.end(), "req") for m in MANDATORY.finditer(scope) if not any(a <= m.start() < b for a, b in negs)]
     best = None
     for ms, me, kind in marks:

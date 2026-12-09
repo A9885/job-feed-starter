@@ -22,11 +22,11 @@ CITIES = ("bengaluru|bangalore|mumbai|pune|hyderabad|gurugram|gurgaon|new delhi|
           "bhubaneswar|lucknow|nagpur|vadodara|navi mumbai|gandhinagar|visakhapatnam|surat|thane|nashik|aurangabad|"
           "rajkot|bhopal|patna|ranchi|raipur|guwahati|dehradun|mangaluru|mangalore|madurai|tiruchirappalli|trichy|"
           "kozhikode|mohali|panchkula|faridabad|ghaziabad|greater noida|kanpur|agra|varanasi|amritsar|ludhiana|jodhpur|"
-          "udaipur|vijayawada|trivandrum|goa|panaji")
+          "udaipur|vijayawada|trivandrum|panaji")
 # Nationwide: every city/alias in livefeed.location joins the legacy list. "Salem" stays out: bare it is far more often Salem, USA.
 _NEW = sorted({re.escape(a) for a in _loc.CITY_ALIASES if a not in ("salem", "ncr", "delhi ncr", "nct of delhi")} - set(CITIES.split("|")), key=len, reverse=True)
 CITIES = CITIES + "|" + "|".join(_NEW)
-STATE_RE = re.compile(r"(?<![\w-])(" + "|".join(sorted((re.escape(k) for k in _loc.STATE_ALIASES if k not in ("delhi", "goa")), key=len, reverse=True)) + r")(?![\w-])", re.I)
+STATE_RE = re.compile(r"(?<![\w-])(" + "|".join(sorted((re.escape(k) for k in _loc.STATE_ALIASES if k != "delhi"), key=len, reverse=True)) + r")(?![\w-])", re.I)
 INDIA_RE = re.compile(rf"\b(india|{CITIES})\b", re.I)
 CITY_RE = re.compile(rf"\b({CITIES})\b", re.I)
 WORD_INDIA = re.compile(r"\bindia\b", re.I)
