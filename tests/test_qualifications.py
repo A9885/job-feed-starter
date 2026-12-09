@@ -110,3 +110,29 @@ def test_negation_is_scoped_to_its_own_qualification_clause(desc, want):
 def test_negation_never_reaches_the_neutral_summary_as_a_requirement():
     assert qualification("Intern", "MBA is not required.") == "Mentioned, not stated as a requirement: MBA"
     assert "Requires" not in qualification("Intern", "No MBA required.")
+
+
+def _built(descs):
+    """Ingestion end to end: raw Lever postings -> build() -> published jobs, then the strict snapshot validator."""
+    import sys
+    from datetime import datetime, timezone
+    from pathlib import Path
+    from livefeed.run import build
+    sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+    import validate_snapshot as vs
+    items = [{"id": f"q{n}", "text": "Marketing Intern", "country": "IN", "categories": {"location": "Pune"}, "createdAt": 1790000000000 + n,
+              "hostedUrl": f"https://jobs.lever.co/acme/q{n}", "descriptionPlain": "Freshers welcome. " + d} for n, d in enumerate(descs)]
+    now = datetime(2026, 12, 9, 10, 0, tzinfo=timezone.utc)
+    out = build([{"name": "Acme", "ats": "lever", "id": "acme"}], {"jobs": [], "sources": [], "last_verified": None}, now, lambda a, i: items)
+    return out, vs.check(out, now=now)
+
+
+def test_ingestion_publishes_scoped_kinds_and_the_snapshot_validates():
+    out, errors = _built(["MBA is not required.", "Bachelor's degree required; MBA not required.", "MBA preferred.", "Qualified CA required."])
+    assert errors == []
+    got = {j["id"]: j["qualifications"] for j in out["jobs"]}
+    assert got["lever:acme:q0"] == [{"kind": "unspecified", "text": "MBA"}]
+    assert got["lever:acme:q1"] == [{"kind": "required", "text": "Bachelor's degree"}, {"kind": "unspecified", "text": "MBA"}]
+    assert got["lever:acme:q2"] == [{"kind": "preferred", "text": "MBA"}]
+    assert got["lever:acme:q3"] == [{"kind": "required", "text": "Qualified CA"}]
+    assert all("qualification" not in j for j in out["jobs"])
