@@ -212,7 +212,11 @@ _HEAD = re.compile(rf"(?P<pref>{_PREF_H})|(?P<req>{_REQ_H})|(?P<other>{_OTHER_H}
 _CAND = re.compile(r"\b(?:candidates?|applicants?|you|your|pursuing|completed|holding|holds?|graduat\w+|degree|fresher|freshers|pass[- ]?outs?|batch|persona|eligible)\b", re.I)
 _GAP = re.compile(r"\s*(?:/|,|&|\band/or\b|\bor\b)\s*", re.I)
 _ALT = re.compile(r"(?:(?!\.\s)[^;\n]){0,70}?\s+or\s+(?:an?\s+)?(?:equivalent|any other|other|comparable|similar)\b"
-                  r"(?:\s+(?!(?:from|in|at|with|who|and|to|for|is|are|of|a|the|on|as|by|preferred|will|can)\b)[A-Za-z'\u2019-]+){0,3}", re.I)
+                  r"(?:\s+(?!(?:from|in|at|with|who|and|to|for|is|are|of|a|the|on|as|by|preferred|will|can|accepted|acceptable|welcome|considered|also)\b)[A-Za-z'\u2019-]+){0,3}", re.I)
+# Negated / optional wording ("MBA is not required", "No MBA required", "MBA is optional"): a degree it governs is never mandatory.
+_NEG = re.compile(r"\b(?:(?:\w*n['\u2019]t|not|never)\s+(?:\w+\s+){0,2}?(?:required|mandatory|needed|necessary|essential|compulsory|a requirement|a must)|"
+                  r"no\s+(?:\w+\s+){0,2}?(?:required|needed|necessary|mandatory|compulsory)|optional|need not)\b", re.I)
+_WITHOUT = re.compile(r"\bwithout\s+(?:an?\s+|any\s+|the\s+)?$", re.I)
 _CANON = {"ca": "CA", "chartered accountant": "CA", "chartered accountants": "CA"}
 KINDS = ("required", "alternative", "preferred", "unspecified")
 
@@ -230,13 +234,20 @@ def _canon_deg(t):
 
 
 def _nearest(scope, s, e):
-    """'pref' or 'req' for the marker closest to [s, e) in scope (ties go to 'pref': never claim 'required' when unsure), else None."""
+    """'pref' | 'req' | 'neg' for the marker closest to [s, e) within the clause, else None. 'req' markers inside a negation
+    ("not required") are ignored, so a negation only ever governs its own qualification. Ties: pref, then neg, then req (never claim
+    'required' when unsure). "preferred but not required" stays 'pref'."""
+    negs = [m.span() for m in _NEG.finditer(scope)]
+    marks = [(m.start(), m.end(), "pref") for m in _PREFQ.finditer(scope)] + [(a, b, "neg") for a, b in negs]
+    marks += [(m.start(), m.end(), "req") for m in MANDATORY.finditer(scope) if not any(a <= m.start() < b for a, b in negs)]
     best = None
-    for kind, rx in (("pref", _PREFQ), ("req", MANDATORY)):
-        for m in rx.finditer(scope):
-            d = 0 if m.start() < e and m.end() > s else (s - m.end() if m.end() <= s else m.start() - e)
-            if best is None or d < best[0] or (d == best[0] and kind == "pref"):
-                best = (d, kind)
+    for ms, me, kind in marks:
+        d = 0 if ms < e and me > s else (s - me if me <= s else ms - e)
+        key = (d, ("pref", "neg", "req").index(kind))
+        if best is None or key < best[0]:
+            best = (key, kind, ms, me)
+    if best and best[1] == "neg" and any(k == "pref" and abs(ms - best[3]) <= 40 or k == "pref" and abs(me - best[2]) <= 40 for ms, me, k in marks):
+        return "pref"                                 # "MBA is not required but preferred"
     return best[1] if best else None
 
 
@@ -252,7 +263,7 @@ def qualifications(title, desc):
             found[kind].append(text)
 
     for m in _DEG.finditer(title):
-        if not _PREFQ.search(title):
+        if not _PREFQ.search(title) and not _NEG.search(title):
             add("required", m.group(0))          # the title itself names who the role is for ("Qualified CA - Fresher", "CA pass-out 2026")
     toks = [(m.start(), m.end()) for m in _DEG.finditer(desc)]
     spans = []
@@ -279,11 +290,15 @@ def qualifications(title, desc):
         inner = next(((m.start(), m.end()) for m in re.finditer(r"\(([^()]*)\)", sent) if m.start() + ss < s_ and e_ <= m.end() + ss), None)
         strength = _nearest(sent[inner[0] + 1:inner[1] - 1], s_ - ss - inner[0] - 1, e_ - ss - inner[0] - 1) if inner else None
         strength = strength or _nearest(masked, s_ - ss, e_ - ss)
+        if _WITHOUT.search(sent[:s_ - ss]):
+            continue                               # "candidates without an MBA are welcome": not a qualification at all
         h = None
         for h in _HEAD.finditer(desc, max(0, s_ - 500), s_):
             pass
         ctx = h and next(k for k in ("pref", "req", "other") if h.group(k))
-        if strength == "pref" or (strength is None and ctx == "pref"):
+        if strength == "neg":
+            kind = "unspecified"                   # explicitly optional / not required: mentioned, never mandatory
+        elif strength == "pref" or (strength is None and ctx == "pref"):
             kind = "preferred"
         elif strength == "req" or (strength is None and ctx == "req"):
             kind = "alternative" if (n > 1 or alt) else "required"
@@ -302,7 +317,7 @@ def qualifications(title, desc):
     return [{"kind": k, "text": "; ".join(found[k])[:80]} for k in KINDS if found[k]]
 
 
-QUAL_LABEL = {"required": "Requires", "alternative": "Requires (alternatives accepted)", "preferred": "Preferred", "unspecified": "Mentioned"}
+QUAL_LABEL = {"required": "Requires", "alternative": "Requires (alternatives accepted)", "preferred": "Preferred", "unspecified": "Mentioned, not stated as a requirement"}
 
 
 def qualification(title, desc):
