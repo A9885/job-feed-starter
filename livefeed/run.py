@@ -2,7 +2,7 @@
 import argparse, json, os, sys, tempfile
 from datetime import datetime, timezone
 from datetime import timedelta
-from livefeed.classify import classify, qualification
+from livefeed.classify import classify, qualifications
 from livefeed.dedupe import dedupe_live
 from livefeed.fetch import build_url, fetch_all, fetch_json
 from livefeed.parse import PARSERS
@@ -134,9 +134,9 @@ def build(companies, previous, now, fetch=fetch_json, diag=None):
                 elif kind == "fresher":
                     old = prev_jobs.get(prefix + p["native_id"])
                     extra = {k: p[k] for k in ("summary", "details", "details_truncated") if k in p}
-                    qual = qualification(p["title"], p["desc"])
-                    if qual:
-                        extra["qualification"] = qual
+                    quals = qualifications(p["title"], p["desc"])
+                    if quals:
+                        extra["qualifications"] = quals
                     new.append({**extra, "id": prefix + p["native_id"], "company": name, "title": p["title"],
                                 "city": p["city"], "cities": p["cities"], "country": "IN", "location": p["location"], "source": c["ats"],
                                 "experience": label, "experience_ambiguous": False,

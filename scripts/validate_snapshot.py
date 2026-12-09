@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit, urlunsplit
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from livefeed.classify import KINDS as QUAL_KINDS
 from livefeed.hosts import TRUSTED_HOSTS
 from livefeed.provenance import apply_url_ok, id_parts
 
@@ -125,6 +126,13 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
         for k in ("stale", "details_truncated"):  # optional booleans
             if k in j and not isinstance(j[k], bool):
                 e.append(f"{w}: {k} must be a boolean")
+        if "qualifications" in j:
+            q = j["qualifications"]
+            if not (isinstance(q, list) and 1 <= len(q) <= len(QUAL_KINDS)
+                    and all(isinstance(x, dict) and set(x) == {"kind", "text"} and x["kind"] in QUAL_KINDS and nstr(x["text"], 80)
+                            and not re.search(r"</?[a-zA-Z][^>]*>", x["text"]) for x in q)
+                    and len({x["kind"] for x in q}) == len(q)):
+                e.append(f"{w}: qualifications must be 1-4 unique-kind {{kind, text}} entries (kind in {', '.join(QUAL_KINDS)}; text <= 80 chars, plain)")
         if "qualification" in j and not nstr(j["qualification"], 120):
             e.append(f"{w}: qualification must be a non-empty string of <= 120 chars")
         for k in ("first_seen", "last_verified"):
