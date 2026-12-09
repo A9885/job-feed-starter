@@ -196,16 +196,119 @@ def _year_reqs(desc):
     return out
 
 
+# --- qualifications: required / preferred / alternative / unspecified -----------------------------------------------------------------------
+# A degree is only called REQUIRED when the posting says so (a requirement marker next to it, or a requirements heading above it);
+# "preferred" wording wins locally; "or equivalent" keeps its alternative; a degree that is merely mentioned is 'unspecified'
+# and a degree in company/team prose ("our team includes Chartered Accountants") is dropped. A bare list of degrees never becomes mandatory.
+_GENERIC_DEG = r"(?:bachelor|master)(?:['\u2019]?s\s+degree|['\u2019]?s\b|\s+degree)"
+_DEG = re.compile(QUAL.pattern.replace(r")\b|(?-i:\bCA\b)", r"|" + _GENERIC_DEG + r")\b|(?-i:\bCA\b)", 1), re.I)
+_PREFQ = re.compile(r"\b(?:prefer(?:red|ence|ably)?|nice[- ]to[- ]have|good[- ]to[- ]have|a plus|plus point|bonus|advantage|ideally|desirable|desired)\b", re.I)
+_REQ_H = (r"(?:required|minimum|basic|mandatory|essential)\s+(?:qualifications?|requirements?|skills|education)|\(?mandatory\)?|requirements?\b|"
+          r"what you(?:['\u2019]ll| will)? (?:need|bring)|you should have|you(?:['\u2019]ll| will) need|who you are|eligibility( criteria)?|must[- ]haves?")
+_PREF_H = r"(?:preferred|desired|desirable|good|nice)[- ](?:to[- ]have )?(?:qualifications?|requirements?|skills)|bonus points?|nice[- ]to[- ]haves?|good[- ]to[- ]haves?|plus points?"
+_OTHER_H = (r"about (?:us|the team|the company|the role|\w+)|benefits|what we offer|perks|why (?:join|you)|responsibilit\w+|what you(?:['\u2019]ll| will) (?:do|get)|"
+            r"job description|overview|our (?:team|culture|mission)|who we are|equal opportunity")
+_HEAD = re.compile(rf"(?P<pref>{_PREF_H})|(?P<req>{_REQ_H})|(?P<other>{_OTHER_H})", re.I)
+_CAND = re.compile(r"\b(?:candidates?|applicants?|you|your|pursuing|completed|holding|holds?|graduat\w+|degree|fresher|freshers|pass[- ]?outs?|batch|persona|eligible)\b", re.I)
+_GAP = re.compile(r"\s*(?:/|,|&|\band/or\b|\bor\b)\s*", re.I)
+_ALT = re.compile(r"(?:(?!\.\s)[^;\n]){0,70}?\s+or\s+(?:an?\s+)?(?:equivalent|any other|other|comparable|similar)\b"
+                  r"(?:\s+(?!(?:from|in|at|with|who|and|to|for|is|are|of|a|the|on|as|by|preferred|will|can)\b)[A-Za-z'\u2019-]+){0,3}", re.I)
+_CANON = {"ca": "CA", "chartered accountant": "CA", "chartered accountants": "CA"}
+KINDS = ("required", "alternative", "preferred", "unspecified")
+
+
+def _canon_deg(t):
+    t = re.sub(r"\s+", " ", t).strip()
+    low = re.sub(r"^(?:newly|recently) ", "", t.lower())
+    m = re.fullmatch(r"qualified (ca|chartered accountants?|cma|cs|company secretary)|(ca)[- ]qualified", low)
+    if m:
+        g = m.group(1) or m.group(2)
+        return "Qualified " + ("CA" if g.startswith(("ca", "chartered")) else "Company Secretary" if g == "company secretary" else g.upper())
+    if low in _CANON:
+        return _CANON[low]
+    return t.upper() if (t.isupper() or len(t) <= 4) else t[0].upper() + t[1:]
+
+
+def _nearest(scope, s, e):
+    """'pref' or 'req' for the marker closest to [s, e) in scope (ties go to 'pref': never claim 'required' when unsure), else None."""
+    best = None
+    for kind, rx in (("pref", _PREFQ), ("req", MANDATORY)):
+        for m in rx.finditer(scope):
+            d = 0 if m.start() < e and m.end() > s else (s - m.end() if m.end() <= s else m.start() - e)
+            if best is None or d < best[0] or (d == best[0] and kind == "pref"):
+                best = (d, kind)
+    return best[1] if best else None
+
+
+def qualifications(title, desc):
+    """[{'kind': required|alternative|preferred|unspecified, 'text': ...}], one entry per kind, strongest first, <= 80 chars each.
+    Nothing is invented: every text is the posting's own wording (degree names normalised)."""
+    found = {k: [] for k in KINDS}
+    title, desc = title or "", desc or ""
+
+    def add(kind, text):
+        text = _canon_deg(text)[:80]
+        if text and text not in found[kind]:
+            found[kind].append(text)
+
+    for m in _DEG.finditer(title):
+        if not _PREFQ.search(title):
+            add("required", m.group(0))          # the title itself names who the role is for ("Qualified CA - Fresher", "CA pass-out 2026")
+    toks = [(m.start(), m.end()) for m in _DEG.finditer(desc)]
+    spans = []
+    for s_, e_ in toks:
+        if spans and s_ < spans[-1][1]:
+            continue                           # "Bachelor's or Master's degree", "MBA/PGDM": one list, merged
+        if spans and spans[-1][1] <= s_ and _GAP.fullmatch(desc[spans[-1][1]:s_]) and ")" not in desc[spans[-1][1]:s_]:
+            spans[-1] = (spans[-1][0], e_, spans[-1][2] + 1)
+        else:
+            spans.append((s_, e_, 1))
+    covered = 0
+    for s_, e_, n in spans:
+        if s_ < covered:
+            continue                               # a token inside an alternative phrase already captured ("... (B.Tech) or any other graduation")
+        ss = max((i + len(x) for x in (". ", "! ", "? ", "\n", "; ") for i in [desc.rfind(x, 0, s_)] if i != -1), default=0)
+        ends = [i for i in (desc.find(x, e_) for x in (". ", "! ", "? ", "\n", "; ")) if i != -1]
+        se = min(ends) if ends else len(desc)
+        sent = desc[ss:se]
+        masked = re.sub(r"\([^()]*\)", lambda m: " " * len(m.group(0)), sent)
+        alt = _ALT.match(desc, e_)
+        alt = alt if alt and alt.end() <= se else None
+        end = alt.end() if alt else e_
+        covered = end
+        inner = next(((m.start(), m.end()) for m in re.finditer(r"\(([^()]*)\)", sent) if m.start() + ss < s_ and e_ <= m.end() + ss), None)
+        strength = _nearest(sent[inner[0] + 1:inner[1] - 1], s_ - ss - inner[0] - 1, e_ - ss - inner[0] - 1) if inner else None
+        strength = strength or _nearest(masked, s_ - ss, e_ - ss)
+        h = None
+        for h in _HEAD.finditer(desc, max(0, s_ - 500), s_):
+            pass
+        ctx = h and next(k for k in ("pref", "req", "other") if h.group(k))
+        if strength == "pref" or (strength is None and ctx == "pref"):
+            kind = "preferred"
+        elif strength == "req" or (strength is None and ctx == "req"):
+            kind = "alternative" if (n > 1 or alt) else "required"
+        elif alt:
+            kind = "alternative"
+        elif _CAND.search(masked):
+            kind = "unspecified"
+        else:
+            continue                               # company/team prose, not a statement about the candidate
+        add(kind, desc[s_:end] if kind != "preferred" else desc[s_:e_])      # a preferred degree keeps only its own words ("MBA/PGDM")
+    strong = {t for k in ("required", "alternative") for t in found[k]}
+    for k in ("preferred", "unspecified"):     # never list the same credential twice, and never at a weaker strength than a stronger one
+        found[k] = [t for t in found[k] if t not in strong and not (t == "CA" and "Qualified CA" in strong)]
+    if "Qualified CA" in found["required"]:
+        found["required"] = [t for t in found["required"] if t != "CA"]
+    return [{"kind": k, "text": "; ".join(found[k])[:80]} for k in KINDS if found[k]]
+
+
+QUAL_LABEL = {"required": "Requires", "alternative": "Requires (alternatives accepted)", "preferred": "Preferred", "unspecified": "Mentioned"}
+
+
 def qualification(title, desc):
-    """Qualification wording found in the text (e.g. 'Qualified CA, MBA'), or None. Shown on the card so an eligibility
-    decision keeps its requirement ('Fresher' + 'Qualified CA' is not 'any fresher')."""
-    found = []
-    for m in QUAL.finditer(f"{title}. {desc or ''}"):
-        t = re.sub(r"\s+", " ", m.group(0)).strip()
-        t = t.upper() if len(t) <= 4 else t.title().replace("Ca", "CA").replace("Icai", "ICAI")
-        if t not in found:
-            found.append(t)
-    return ", ".join(found[:3])[:120] or None
+    """Compact human-readable summary of qualifications(), e.g. 'Requires: Qualified CA; Preferred: MBA', or None."""
+    q = qualifications(title, desc)
+    return "; ".join(f"{QUAL_LABEL[x['kind']]}: {x['text']}" for x in q)[:120] or None
 
 
 def classify(title, desc):

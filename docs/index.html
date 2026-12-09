@@ -490,9 +490,15 @@ function cleanLive(j, now = Date.now()) {
   if (!Array.isArray(j.cities) || !j.cities.length || !j.cities.every(str) || j.cities[0] !== j.city || new Set(j.cities).size !== j.cities.length) return null;
   if (!isoOk(j.first_seen) || !isoOk(j.last_verified) || !(j.posted_at == null || isoOk(j.posted_at))) return null;
   if (pt(j.first_seen) - now > SKEW_MS || pt(j.last_verified) - now > SKEW_MS || !fresh(j, now)) return null;
-  if (!optText(j.summary, 220) || !optText(j.details, 1500) || !(j.qualification === undefined || (str(j.qualification) && [...j.qualification].length <= 120)) || !optBool(j.details_truncated) || !optBool(j.stale)) return null;
+  if (!optText(j.summary, 220) || !optText(j.details, 1500) || !(j.qualification === undefined || (str(j.qualification) && [...j.qualification].length <= 120)) || !optBool(j.details_truncated) || !optBool(j.stale) || !qualsOk(j)) return null;
   return applyOk(j.apply_url, j.source, p[1], p[2]) ? j : null;
 }
+// qualifications: 1-4 entries, one per kind, text is the posting's own plain wording (Python twin: validate_snapshot.py)
+const QUAL_KINDS = ['required', 'alternative', 'preferred', 'unspecified'];
+const optPlain = (v, n) => v === undefined || (str(v) && [...v].length <= n && !/<\/?[a-zA-Z][^>]*>/.test(v));
+const qualsOk = j => j.qualifications === undefined || (Array.isArray(j.qualifications) && j.qualifications.length >= 1 && j.qualifications.length <= QUAL_KINDS.length
+  && j.qualifications.every(x => x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).length === 2 && QUAL_KINDS.includes(x.kind) && optPlain(x.text, 80) && x.text !== undefined)
+  && new Set(j.qualifications.map(x => x.kind)).size === j.qualifications.length);
 function cleanDemo(j) {
   if (!j || ![j.title, j.company, j.city, j.experience, j.posted_on].every(str) || pt(j.posted_on) == null) return null;
   return {...j, cities: [j.city]};
@@ -797,7 +803,9 @@ function liveCard(j) {
     set(expanded.has(j.id));
     b.onclick = () => { const open = b.getAttribute('aria-expanded') !== 'true'; open ? expanded.add(j.id) : expanded.delete(j.id); set(open); };
   }
-  if (str(j.qualification)) el('div', 'co', 'Requires: ' + j.qualification, c);
+  const QL = {required: 'Requires', alternative: 'Requires (alternatives accepted)', preferred: 'Preferred', unspecified: 'Mentioned, not stated as a requirement'};
+  if (Array.isArray(j.qualifications)) for (const q of j.qualifications) el('div', 'co', QL[q.kind] + ': ' + q.text, c);
+  else if (str(j.qualification)) el('div', 'co', 'Qualification: ' + j.qualification, c);  // legacy snapshot: the kind was not recorded, so no claim is made
   const foot = el('div', 'foot', null, c);
   const left = el('span', null, null, foot);
   const lv = pt(j.last_verified);
