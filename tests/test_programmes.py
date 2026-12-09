@@ -36,3 +36,11 @@ def test_site_helper_and_published_file_is_separate_from_vacancies():
     assert d["programmes"] and all(p["careers_url"].startswith("https://") and p["categories"] for p in d["programmes"])
     live = json.loads((ROOT / "docs/live_jobs.json").read_text())
     assert "programmes" not in live and all(not j["id"].startswith("programme") for j in live["jobs"])
+
+
+def test_companies_route_always_renders_programmes():
+    """Regression: route() called only renderCompanies(), so the directory stayed hidden after Home/Jobs -> Companies once the fetch had finished."""
+    html = (ROOT / "docs/index.html").read_text()
+    body = html[html.index("function renderCompanies() {"):]
+    assert body[:body.index("\n  const d = DS.live")].count("renderProgrammes();") == 1       # first statement, before any early return
+    assert "else if (view === 'companies') renderCompanies();" in html                       # the only route entry point

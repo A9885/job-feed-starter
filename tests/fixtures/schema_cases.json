@@ -1513,6 +1513,193 @@
      ]
     }
    }
+  },
+  {
+   "name": "qualifications: all four kinds",
+   "valid": true,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "required",
+      "text": "Qualified CA"
+     },
+     {
+      "kind": "alternative",
+      "text": "Bachelor's degree or equivalent experience"
+     },
+     {
+      "kind": "preferred",
+      "text": "MBA"
+     },
+     {
+      "kind": "unspecified",
+      "text": "B.Tech"
+     }
+    ]
+   }
+  },
+  {
+   "name": "qualifications: single preferred",
+   "valid": true,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "preferred",
+      "text": "MBA"
+     }
+    ]
+   }
+  },
+  {
+   "name": "qualifications: legacy string still valid",
+   "valid": true,
+   "job_set": {
+    "qualification": "Qualified CA"
+   }
+  },
+  {
+   "name": "qualifications: empty list",
+   "valid": false,
+   "job_set": {
+    "qualifications": []
+   }
+  },
+  {
+   "name": "qualifications: not a list",
+   "valid": false,
+   "job_set": {
+    "qualifications": "MBA"
+   }
+  },
+  {
+   "name": "qualifications: unknown kind",
+   "valid": false,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "mandatory",
+      "text": "MBA"
+     }
+    ]
+   }
+  },
+  {
+   "name": "qualifications: duplicate kind",
+   "valid": false,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "required",
+      "text": "MBA"
+     },
+     {
+      "kind": "required",
+      "text": "CA"
+     }
+    ]
+   }
+  },
+  {
+   "name": "qualifications: empty text",
+   "valid": false,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "required",
+      "text": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "qualifications: text too long",
+   "valid": false,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "required",
+      "text": {
+       "$repeat": [
+        "x",
+        81
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "qualifications: text with html",
+   "valid": false,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "required",
+      "text": "<b>MBA</b>"
+     }
+    ]
+   }
+  },
+  {
+   "name": "qualifications: extra entry key",
+   "valid": false,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "required",
+      "text": "MBA",
+      "strict": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "qualifications: missing text",
+   "valid": false,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "required"
+     }
+    ]
+   }
+  },
+  {
+   "name": "qualifications: entry not an object",
+   "valid": false,
+   "job_set": {
+    "qualifications": [
+     "MBA"
+    ]
+   }
+  },
+  {
+   "name": "qualifications: five entries",
+   "valid": false,
+   "job_set": {
+    "qualifications": [
+     {
+      "kind": "required",
+      "text": "a"
+     },
+     {
+      "kind": "alternative",
+      "text": "b"
+     },
+     {
+      "kind": "preferred",
+      "text": "c"
+     },
+     {
+      "kind": "unspecified",
+      "text": "d"
+     },
+     {
+      "kind": "required",
+      "text": "e"
+     }
+    ]
+   }
   }
  ]
 }

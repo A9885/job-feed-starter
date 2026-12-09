@@ -500,11 +500,16 @@ function cleanLive(j, now = Date.now()) {
   if (!Array.isArray(j.cities) || !j.cities.length || !j.cities.every(str) || j.cities[0] !== j.city || new Set(j.cities).size !== j.cities.length) return null;
   if (!isoOk(j.first_seen) || !isoOk(j.last_verified) || !(j.posted_at == null || isoOk(j.posted_at))) return null;
   if (pt(j.first_seen) - now > SKEW_MS || pt(j.last_verified) - now > SKEW_MS || !fresh(j, now)) return null;
-  if (!optText(j.summary, 220) || !optText(j.details, 1500) || !(j.qualification === undefined || (str(j.qualification) && [...j.qualification].length <= 120)) || !optBool(j.details_truncated) || !optBool(j.stale) || !v3Ok(j)) return null;
+  if (!optText(j.summary, 220) || !optText(j.details, 1500) || !(j.qualification === undefined || (str(j.qualification) && [...j.qualification].length <= 120)) || !optBool(j.details_truncated) || !optBool(j.stale) || !v3Ok(j) || !qualsOk(j)) return null;
   return applyOk(j.apply_url, j.source, p[1], p[2]) ? j : null;
 }
 const REGIONS = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
 const WORK_MODES = ['remote', 'hybrid', 'onsite', 'unknown'];
+// qualifications: 1-4 entries, one per kind, text is the posting's own plain wording (Python twin: validate_snapshot.py)
+const QUAL_KINDS = ['required', 'alternative', 'preferred', 'unspecified'];
+const qualsOk = j => j.qualifications === undefined || (Array.isArray(j.qualifications) && j.qualifications.length >= 1 && j.qualifications.length <= QUAL_KINDS.length
+  && j.qualifications.every(x => x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).length === 2 && QUAL_KINDS.includes(x.kind) && optPlain(x.text, 80) && x.text !== undefined)
+  && new Set(j.qualifications.map(x => x.kind)).size === j.qualifications.length);
 // v3 additive optional fields (absent = not disclosed): states, work_mode, employment_type, category
 const optPlain = (v, n) => v === undefined || (str(v) && [...v].length <= n && !/<\/?[a-zA-Z][^>]*>/.test(v));
 const v3Ok = j => (j.states === undefined || (Array.isArray(j.states) && j.states.length > 0 && new Set(j.states).size === j.states.length && j.states.every(x => REGIONS.includes(x))))
@@ -826,7 +831,9 @@ function liveCard(j) {
     set(expanded.has(j.id));
     b.onclick = () => { const open = b.getAttribute('aria-expanded') !== 'true'; open ? expanded.add(j.id) : expanded.delete(j.id); set(open); };
   }
-  if (str(j.qualification)) el('div', 'co', 'Requires: ' + j.qualification, c);
+  const QL = {required: 'Requires', alternative: 'Requires (alternatives accepted)', preferred: 'Preferred', unspecified: 'Mentioned, not stated as a requirement'};
+  if (Array.isArray(j.qualifications)) for (const q of j.qualifications) el('div', 'co', QL[q.kind] + ': ' + q.text, c);
+  else if (str(j.qualification)) el('div', 'co', 'Qualification: ' + j.qualification, c);  // legacy snapshot: the kind was not recorded, so no claim is made
   const foot = el('div', 'foot', null, c);
   const left = el('span', null, null, foot);
   const lv = pt(j.last_verified);
@@ -930,6 +937,7 @@ function renderSaved() {
   });
 }
 function renderCompanies() {
+  renderProgrammes();  // independent of the live snapshot: every path into the view (route, refresh, back/forward) goes through here
   const d = DS.live, box = $('colist');
   box.replaceChildren();
   if (d.state === 'loading') { $('co-sum').textContent = ''; return skeletons(box, 6); }
@@ -967,7 +975,7 @@ function cleanProgrammes(d) {
     && (() => { try { const u = new URL(p.careers_url); return u.protocol === 'https:' && !u.username && !u.password && u.port === ''; } catch { return false; } })());
 }
 fetch('programmes.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(d => { PROG = cleanProgrammes(d); if (view === 'companies') renderProgrammes(); }).catch(() => {});
-function renderAll() { updateChrome(); renderHome(); if (view === 'jobs') renderJobs(); if (view === 'saved') renderSaved(); if (view === 'companies') { renderCompanies(); renderProgrammes(); } }
+function renderAll() { updateChrome(); renderHome(); if (view === 'jobs') renderJobs(); if (view === 'saved') renderSaved(); if (view === 'companies') renderCompanies(); }
 
 // ---- routing (hash): home, jobs, saved, companies. Moves focus to the new view heading, not on first load.
 const VIEWS = ['home', 'jobs', 'saved', 'companies'], TITLES = {home: 'Your first job. Anywhere in India.', jobs: 'Jobs', saved: 'Saved jobs', companies: 'Connected companies'};
