@@ -3,10 +3,16 @@
 # would deadlock the deploy it is waiting for. This workflow runs on its own clock (hourly + manual), makes ONE fast
 # request, and treats a commit younger than the grace window as "pending", never as a failure.
 name: verify-render
+run-name: verify-render (${{ github.event_name }}${{ github.event_name == 'workflow_dispatch' && format(' / {0}', inputs.trigger) || '' }})
 on:
   schedule:
     - cron: '17 * * * *'   # best-effort, like all GitHub cron
   workflow_dispatch:
+    inputs:
+      trigger:
+        type: choice
+        options: [manual, external]
+        default: manual
 permissions:
   contents: read
 concurrency:

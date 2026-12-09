@@ -4,11 +4,19 @@
 # (single force-pushed commit holding only live_jobs.json), Pages is deployed from an
 # artifact, so bot data never lands on main and never triggers a Render redeploy.
 name: publish
+# Run title shows WHO started it: 'schedule' = GitHub-native cron; 'workflow_dispatch / external' = the external scheduler; 'workflow_dispatch / manual' = a person.
+run-name: publish (${{ github.event_name }}${{ github.event_name == 'workflow_dispatch' && format(' / {0}', inputs.trigger) || '' }})
 
 on:
   schedule:
     - cron: '7,37 * * * *'    # every 30 min, off the :00/:30 peaks where GitHub drops/delays cron; best-effort, see docs/DEPLOY.md (UNVERIFIED until a schedule run shows up)
   workflow_dispatch:
+    inputs:
+      trigger:
+        description: 'Who triggers this run: manual (default) or external (the cron-job.org fallback; skips a refresh if the snapshot is younger than 20 min)'
+        type: choice
+        options: [manual, external]
+        default: manual
   push:
     branches: [main]         # no paths filter: every main push republishes site + docs
   # deliberately NO pull_request trigger: PRs are covered by ci.yml and must never reach refresh/deploy.
@@ -81,7 +89,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out"
           P="$RUNNER_TEMP/probe.json"
           if git fetch --no-tags origin live-data:refs/remotes/origin/live-data 2>/dev/null; then git show origin/live-data:live_jobs.json > "$P"; else rm -f "$P"; fi
-          NEEDED=$(python scripts/snapshot_gate.py --event "$GITHUB_EVENT_NAME" --file "$P")
+          # Native cron and the external scheduler can both fire: they dedupe by snapshot age. A manual dispatch always refreshes.
+          AGE=""
+          if [ "$GITHUB_EVENT_NAME" = schedule ] || [ "${{ inputs.trigger }}" = external ]; then AGE="--min-age-min 20"; fi
+          NEEDED=$(python scripts/snapshot_gate.py --event "$GITHUB_EVENT_NAME" --file "$P" $AGE)
           echo "NEEDED=$NEEDED" >> "$GITHUB_ENV"
           echo "ran=$NEEDED" >> "$GITHUB_OUTPUT"
       - name: Load previous snapshot (live-data branch, else seed)

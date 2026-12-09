@@ -223,3 +223,17 @@ def test_headings_drawer_and_polling_contracts_in_the_page():
     assert "inert" in HTML and "BACKGROUND" in HTML and "drawerOpen() ? $('city') : $('q')" in HTML
     assert "validateStrict(raw)" in HTML and "d.updateWarning" in HTML and "legacy snapshot" in HTML
     assert HTML.index("validateStrict(raw)") < HTML.index("Object.assign(d, v, {meta: raw})")   # validate first, swap last
+
+
+def test_gate_dedupes_scheduler_triggers_by_snapshot_age(tmp_path):
+    """Native cron + external scheduler: refresh only when the published snapshot is older than the window; manual dispatch (no window) always refreshes."""
+    d = json.loads((ROOT / "docs/live_jobs.json").read_text())
+    f = tmp_path / "s.json"; f.write_text(json.dumps(d))
+    gen = datetime.fromisoformat(d["generated_at"].replace("Z", "+00:00"))
+    assert needs_refresh("schedule", f, 20, now=gen + timedelta(minutes=5)) is False       # fresh: the other trigger already refreshed
+    assert needs_refresh("workflow_dispatch", f, 20, now=gen + timedelta(minutes=5)) is False
+    assert needs_refresh("schedule", f, 20, now=gen + timedelta(minutes=25)) is True       # stale: refresh
+    assert needs_refresh("workflow_dispatch", f, None, now=gen + timedelta(minutes=5)) is True   # manual: always
+    f.write_text("{}")
+    assert needs_refresh("schedule", f, 20, now=gen) is True                                 # invalid snapshot: refresh regardless of age
+    assert needs_refresh("schedule", tmp_path / "missing.json", 20) is True
