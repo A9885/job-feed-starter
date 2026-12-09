@@ -98,22 +98,23 @@ def test_committed_seed_is_strict_and_valid():
 
 
 # ================= 2. 50 verified boards
-def test_directory_has_exactly_50_unique_valid_boards_and_keeps_the_original_20():
+def test_directory_has_unique_valid_boards_and_keeps_the_original_20():
     cos = json.loads((ROOT / "livefeed/companies.json").read_text())
-    assert len(cos) == 50 and len({(c["ats"], c["id"]) for c in cos}) == 50 and len({c["name"] for c in cos}) == 50
+    n = len(cos)
+    assert n >= 50 and len({(c["ats"], c["id"]) for c in cos}) == n and len({c["name"] for c in cos}) == n  # count is configuration, identities must be unique
     for c in cos:
         build_url(c["ats"], c["id"])                                      # allow-listed ATS + valid id, raises otherwise
     original = ["databricks", "okta", "gitlab", "elastic", "twilio", "newrelic", "sumologic", "groww", "inmobi", "airbnb",
                 "coinbase", "datadog", "paytm", "meesho", "cred", "mindtickle", "zeta", "sarvam", "openai", "notion"]
     assert [c["id"] for c in cos[:20]] == original
-    assert {c["ats"] for c in cos} == {"greenhouse", "lever", "ashby"}
+    assert {"greenhouse", "lever", "ashby"} <= {c["ats"] for c in cos} <= {"greenhouse", "lever", "ashby", "smartrecruiters"}
 
 
 def test_seed_reports_real_configured_and_connected_counts():
     d = json.loads((ROOT / "docs/live_jobs.json").read_text())
     cos = json.loads((ROOT / "livefeed/companies.json").read_text())
     assert [(s["ats"], s["id"]) for s in d["sources"]] == [(c["ats"], c["id"]) for c in cos]
-    assert len(d["sources"]) == 50
+    assert len(d["sources"]) == len(cos) and d["totals"]["sources_ok"] + d["totals"]["sources_failed"] == len(cos)
 
 
 def test_fifty_boards_fetch_concurrently_and_one_outage_does_not_stop_the_rest():
@@ -154,7 +155,7 @@ def test_frontend_applyok_matches_python_for_case_and_binding():
 
 # ================= 4. landing page structure (behaviour was verified in a real browser; see the report)
 def test_landing_page_sections_navigation_and_states_exist():
-    for s in ("Your first job. Your next chapter.", "Explore by category", "Latest fresher opportunities", "Connected companies",
+    for s in ("Your first job. Anywhere in India.", "Explore by category", "Latest fresher opportunities", "Connected companies",
               "Popular locations", "How it works", "Last refresh", "Data source", "<footer>"):
         assert s in HTML, s
     assert all(f'data-nav="{v}"' in HTML for v in ("home", "jobs", "saved", "companies"))

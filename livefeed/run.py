@@ -133,7 +133,7 @@ def build(companies, previous, now, fetch=fetch_json, diag=None):
                                  "reason": label, "apply_url": p["apply_url"], "seen": ts})
                 elif kind == "fresher":
                     old = prev_jobs.get(prefix + p["native_id"])
-                    extra = {k: p[k] for k in ("summary", "details", "details_truncated") if k in p}
+                    extra = {k: p[k] for k in ("summary", "details", "details_truncated", "states", "work_mode", "employment_type", "category", "graduation_batches", "deadline", "salary") if k in p}
                     quals = qualifications(p["title"], p["desc"])
                     if quals:
                         extra["qualifications"] = quals
@@ -171,7 +171,7 @@ def build(companies, previous, now, fetch=fetch_json, diag=None):
     jobs.sort(key=lambda j: j.get("posted_at") is None)  # stable: nulls last
     final, merged = dedupe_live(jobs)  # same requisition id or canonical URL; same title+city alone is NOT a duplicate
     stats["duplicates_merged"] = merged
-    counts = {a: 0 for a in ("greenhouse", "lever", "ashby")}
+    counts = {a: 0 for a in ("greenhouse", "lever", "ashby") + (("smartrecruiters",) if any(c["ats"] == "smartrecruiters" for c in companies) else ())}
     for j in final:
         counts[j["source"]] += 1
     for s in sources:  # count = jobs actually listed after dedupe

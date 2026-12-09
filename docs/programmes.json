@@ -1,0 +1,147 @@
+{
+ "schema": 1,
+ "generated_at": "2026-12-09T07:02:46Z",
+ "note": "Career programmes, NOT vacancies: never counted in the vacancy totals.",
+ "programmes": [
+  {
+   "company": "Wipro",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://careers.wipro.com/",
+   "categories": [
+    "early careers"
+   ],
+   "geography": "Not disclosed (global careers page)",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "Cognizant",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://careers.cognizant.com/india-en/",
+   "categories": [
+    "freshers"
+   ],
+   "geography": "India",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "Accenture",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://www.accenture.com/in-en/careers",
+   "categories": [
+    "internship",
+    "early careers"
+   ],
+   "geography": "India",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "Capgemini",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://www.capgemini.com/in-en/careers/",
+   "categories": [
+    "students"
+   ],
+   "geography": "India",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "KPMG India",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://kpmg.com/in/en/careers.html",
+   "categories": [
+    "campus"
+   ],
+   "geography": "India",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "PwC India",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://www.pwc.in/careers.html",
+   "categories": [
+    "graduate",
+    "campus",
+    "early careers",
+    "apprenticeship",
+    "freshers"
+   ],
+   "geography": "India",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "Larsen & Toubro",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://www.larsentoubro.com/corporate/careers/",
+   "categories": [
+    "graduate",
+    "trainee"
+   ],
+   "geography": "Not disclosed (global careers page)",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "Tata Motors",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://www.tatamotors.com/careers/",
+   "categories": [
+    "early careers"
+   ],
+   "geography": "Not disclosed (global careers page)",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "ITC",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://www.itcportal.com/careers/",
+   "categories": [
+    "trainee",
+    "internship"
+   ],
+   "geography": "Not disclosed (global careers page)",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "Siemens India",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://www.siemens.com/in/en/company/jobs.html",
+   "categories": [
+    "graduate"
+   ],
+   "geography": "India",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "Bosch India",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://www.bosch.in/careers/",
+   "categories": [
+    "internship",
+    "students"
+   ],
+   "geography": "India",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "SAP",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://jobs.sap.com/",
+   "categories": [
+    "internship",
+    "early careers",
+    "students"
+   ],
+   "geography": "Not disclosed (global careers page)",
+   "last_verified": "2026-12-09T07:02:46Z"
+  },
+  {
+   "company": "IBM India",
+   "programme": "Early-careers and graduate hiring (as described on the official page)",
+   "careers_url": "https://www.ibm.com/in-en/employment/",
+   "categories": [
+    "internship"
+   ],
+   "geography": "India",
+   "last_verified": "2026-12-09T07:02:46Z"
+  }
+ ]
+}

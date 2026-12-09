@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Confirmed fresher-only jobs from official company career pages (Greenhouse, Lever, Ashby), with official Apply links.">
 <link rel="icon" href="data:,">
-<title>FresherFeed - Your first job. Your next chapter.</title>
+<title>FresherFeed - Your first job. Anywhere in India.</title>
 <script>
 // Apply the saved theme before first paint (no flash). No saved value = follow the system (prefers-color-scheme).
 try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
@@ -300,8 +300,8 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
     <!-- HOME -->
     <div id="v-home" data-view="home">
       <section class="hero" aria-labelledby="h-home">
-        <h1 id="h-home" tabindex="-1">Your first job. Your next chapter.</h1>
-        <p class="lead">Confirmed fresher-only vacancies from official company career pages. Every Apply button goes to the employer's own application page.</p>
+        <h1 id="h-home" tabindex="-1">Your first job. Anywhere in India.</h1>
+        <p class="lead">Discover verified fresher opportunities across India's leading companies, from your first internship to your first full-time role. Every Apply button goes to the employer's own application page.</p>
         <form class="search" id="hform" role="search" aria-label="Search jobs">
           <div class="field" id="hqf"><label class="sr" for="hq">Search by job title</label><input id="hq" type="search" placeholder="Search job title, e.g. analyst" autocomplete="off"></div>
           <div class="field sel"><label class="sr" for="hcity">City</label><select id="hcity"><option value="">All cities</option></select></div>
@@ -346,6 +346,9 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
           <div id="fpanel">
             <div class="fh"><h2 id="h-filters">Filters</h2><button type="button" class="btn link" id="fclose">Close</button></div>
             <div><label class="lb" for="city">Location</label><div class="field sel"><select id="city"><option value="">All cities</option></select></div></div>
+            <div><label class="lb" for="state">State / UT</label><div class="field sel"><select id="state"><option value="">All states and UTs</option></select></div></div>
+            <div><label class="lb" for="mode">Work mode</label><div class="field sel"><select id="mode"><option value="">Any work mode</option></select></div></div>
+            <div><label class="lb" for="etype">Employment type</label><div class="field sel"><select id="etype"><option value="">Any employment type</option></select></div></div>
             <div><label class="lb" for="cat">Category</label><div class="field sel"><select id="cat"><option value="">All categories</option></select></div></div>
             <div><label class="lb" for="co">Company</label><div class="field sel"><select id="co"><option value="">All companies</option></select></div></div>
             <div><label class="lb" for="sort">Sort by</label><div class="field sel"><select id="sort"><option value="verified">Newest verified</option><option value="posted">Newest posted</option></select></div></div>
@@ -383,6 +386,12 @@ try { var t = localStorage.getItem('ff-theme'); if (t === 'light' || t === 'dark
         <h2 class="sr">Company directory</h2>
         <div class="cgrid" id="colist"></div>
       </section>
+      <section class="section" id="progsec" aria-labelledby="h-prog" hidden>
+        <div class="sh"><h2 class="ph" id="h-prog">Graduate and trainee programmes</h2><p id="prog-sum"></p></div>
+        <p class="note">Official career pages that describe early-careers hiring. These are programmes, not open vacancies: they are never counted in the job totals and may have no open role today.</p>
+        <div class="cgrid" id="proglist"></div>
+      </section>
+    </div>
     </div>
   </div>
 </main>
@@ -447,10 +456,10 @@ setTheme(document.documentElement.dataset.theme || 'system', false);
 const STALE_MS = 2 * 3600e3, TICK_MS = 60e3, FETCH_TIMEOUT_MS = 10e3, POLL_MS = 5 * 60e3, PAGE = 12;
 // VALIDATION-BEGIN: pure functions (no DOM). tests/test_schema_parity.py runs this block under node against the SAME
 // fixtures as scripts/validate_snapshot.py. Host tables must equal livefeed/hosts.py (tests/test_frontend_static.py).
-const TRUSTED_HOSTS = ["jobs.lever.co", "boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io", "jobs.ashbyhq.com", "www.okta.com", "databricks.com", "jobs.elastic.co", "careers.airbnb.com", "www.coinbase.com", "careers.datadoghq.com"];
-const ATS_HOSTS = {lever: ["jobs.lever.co"], ashby: ["jobs.ashbyhq.com"], greenhouse: ["boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io"]};
+const TRUSTED_HOSTS = ["jobs.lever.co", "boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io", "jobs.ashbyhq.com", "jobs.smartrecruiters.com", "www.okta.com", "databricks.com", "jobs.elastic.co", "careers.airbnb.com", "www.coinbase.com", "careers.datadoghq.com"];
+const ATS_HOSTS = {lever: ["jobs.lever.co"], ashby: ["jobs.ashbyhq.com"], smartrecruiters: ["jobs.smartrecruiters.com"], greenhouse: ["boards.greenhouse.io", "job-boards.greenhouse.io", "job-boards.eu.greenhouse.io"]};
 const EMPLOYER_HOSTS = {databricks: ["databricks.com"], okta: ["www.okta.com"], elastic: ["jobs.elastic.co"], airbnb: ["careers.airbnb.com"], coinbase: ["www.coinbase.com"], datadog: ["careers.datadoghq.com"]};
-const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby'};
+const SRC = {greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', smartrecruiters: 'SmartRecruiters'};
 const STALE_DAYS = 7, SKEW_MS = 5 * 60e3, POLICY = 'strict-2';
 const pt = s => { if (typeof s !== 'string') return null; const t = Date.parse(s); return isNaN(t) ? null : t; };
 const str = v => typeof v === 'string' && v.trim() !== '';
@@ -466,6 +475,7 @@ function applyOk(u, source, board, native) {
   if (typeof u !== 'string' || /\\/.test(u) || /\/\.{1,2}(?:[\/?#]|$)/.test(u) || u.split(/[?#]/)[0].includes('%')) return false;
   let x; try { x = new URL(u); } catch { return false; }
   if (x.protocol !== 'https:' || x.username || x.password || x.port !== '' || !TRUSTED_HOSTS.includes(x.hostname)) return false;
+  if (source === 'smartrecruiters') return ATS_HOSTS.smartrecruiters.includes(x.hostname) && new RegExp('^' + ('/' + board + '/' + native).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:-[a-z0-9_-]*)?$', 'i').test(x.pathname);
   if (source === 'lever' || source === 'ashby') return ATS_HOSTS[source].includes(x.hostname) && pathIs(x.pathname, board, native);
   if (source === 'greenhouse') {
     if (ATS_HOSTS.greenhouse.includes(x.hostname)) return pathIs(x.pathname, board, native, 'jobs/');
@@ -490,15 +500,22 @@ function cleanLive(j, now = Date.now()) {
   if (!Array.isArray(j.cities) || !j.cities.length || !j.cities.every(str) || j.cities[0] !== j.city || new Set(j.cities).size !== j.cities.length) return null;
   if (!isoOk(j.first_seen) || !isoOk(j.last_verified) || !(j.posted_at == null || isoOk(j.posted_at))) return null;
   if (pt(j.first_seen) - now > SKEW_MS || pt(j.last_verified) - now > SKEW_MS || !fresh(j, now)) return null;
-  if (!optText(j.summary, 220) || !optText(j.details, 1500) || !(j.qualification === undefined || (str(j.qualification) && [...j.qualification].length <= 120)) || !optBool(j.details_truncated) || !optBool(j.stale) || !qualsOk(j)) return null;
+  if (!optText(j.summary, 220) || !optText(j.details, 1500) || !(j.qualification === undefined || (str(j.qualification) && [...j.qualification].length <= 120)) || !optBool(j.details_truncated) || !optBool(j.stale) || !v3Ok(j) || !qualsOk(j)) return null;
   return applyOk(j.apply_url, j.source, p[1], p[2]) ? j : null;
 }
+const REGIONS = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
+const WORK_MODES = ['remote', 'hybrid', 'onsite', 'unknown'];
 // qualifications: 1-4 entries, one per kind, text is the posting's own plain wording (Python twin: validate_snapshot.py)
 const QUAL_KINDS = ['required', 'alternative', 'preferred', 'unspecified'];
-const optPlain = (v, n) => v === undefined || (str(v) && [...v].length <= n && !/<\/?[a-zA-Z][^>]*>/.test(v));
 const qualsOk = j => j.qualifications === undefined || (Array.isArray(j.qualifications) && j.qualifications.length >= 1 && j.qualifications.length <= QUAL_KINDS.length
   && j.qualifications.every(x => x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).length === 2 && QUAL_KINDS.includes(x.kind) && optPlain(x.text, 80) && x.text !== undefined)
   && new Set(j.qualifications.map(x => x.kind)).size === j.qualifications.length);
+// v3 additive optional fields (absent = not disclosed): states, work_mode, employment_type, category
+const optPlain = (v, n) => v === undefined || (str(v) && [...v].length <= n && !/<\/?[a-zA-Z][^>]*>/.test(v));
+const v3Ok = j => (j.states === undefined || (Array.isArray(j.states) && j.states.length > 0 && new Set(j.states).size === j.states.length && j.states.every(x => REGIONS.includes(x))))
+  && (j.work_mode === undefined || WORK_MODES.includes(j.work_mode)) && optPlain(j.employment_type, 40) && optPlain(j.category, 60) && optPlain(j.salary, 80)
+  && (j.deadline === undefined || isoOk(j.deadline))
+  && (j.graduation_batches === undefined || (Array.isArray(j.graduation_batches) && j.graduation_batches.length > 0 && j.graduation_batches.every((y, i, a) => Number.isInteger(y) && y >= 2000 && y <= 2100 && (i === 0 || a[i - 1] < y))));
 function cleanDemo(j) {
   if (!j || ![j.title, j.company, j.city, j.experience, j.posted_on].every(str) || pt(j.posted_on) == null) return null;
   return {...j, cities: [j.city]};
@@ -547,7 +564,8 @@ function validateStrict(d, now = Date.now()) {
   const want = {jobs: n, ambiguous: 0, fresher: n, sources_ok: ok, sources_failed: d.sources.length - ok};
   for (const k of Object.keys(want)) if (t[k] !== want[k]) bad('totals.' + k + ' is ' + t[k] + ' but the data says ' + want[k]);
   if (!t.by_source || typeof t.by_source !== 'object' || Array.isArray(t.by_source)) bad('totals.by_source is required');
-  for (const k of Object.keys(SRC)) if (t.by_source[k] !== (by[k] || 0)) bad('totals.by_source.' + k + ' does not match the data');
+  const usedSrc = new Set(d.sources.map(s => s.ats));
+  for (const k of Object.keys(SRC)) if (['greenhouse', 'lever', 'ashby'].includes(k) || usedSrc.has(k) || k in t.by_source) if (t.by_source[k] !== (by[k] || 0)) bad('totals.by_source.' + k + ' does not match the data');
   for (const k of Object.keys(t.by_source)) if (!Object.hasOwn(SRC, k)) bad('totals.by_source.' + k + ' is not a known source');
   for (const q of Object.keys(per)) if (!ids.has(q)) bad('published jobs belong to unlisted source ' + q);
   return v;
@@ -561,7 +579,7 @@ const DS = {
   demo: {file: 'jobs.json', name: 'Demo jobs', state: 'loading', jobs: [], skipped: 0, meta: null, err: ''},
 };
 let src = 'live', view = 'home', shown = PAGE;
-const F = {q: '', city: '', cat: '', co: '', sort: 'verified'};   // active filters: survive data refreshes and view changes
+const F = {q: '', city: '', state: '', mode: '', etype: '', cat: '', co: '', sort: 'verified'};   // active filters: survive data refreshes and view changes
 
 // Categories are derived from the job TITLE only (keyword rules, first match wins); nothing here is stored in the data file.
 const CATS = [
@@ -665,6 +683,10 @@ function buildFilters() {
   const cities = [...countBy(jobs, j => j.cities).keys()].sort();
   F.city = fillSelect($('city'), 'All cities', cities.map(c => [c, c]), F.city);
   fillSelect($('hcity'), 'All cities', cities.map(c => [c, c]), $('hcity').value);
+  const MODE = {remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site', unknown: 'Not stated'};
+  F.state = fillSelect($('state'), 'All states and UTs', [...countBy(jobs, j => j.states || []).entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([c, n]) => [c, c + ' (' + n + ')']), F.state);
+  F.mode = fillSelect($('mode'), 'Any work mode', [...countBy(jobs, j => j.work_mode || 'unknown').entries()].sort().map(([c, n]) => [c, (MODE[c] || c) + ' (' + n + ')']), F.mode);
+  F.etype = fillSelect($('etype'), 'Any employment type', [...countBy(jobs, j => j.employment_type || []).entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([c, n]) => [c, c + ' (' + n + ')']), F.etype);
   const cats = [...countBy(jobs, jobCat)].sort((a, b) => b[1] - a[1]);
   F.cat = fillSelect($('cat'), 'All categories', cats.map(([c, n]) => [c, c + ' (' + n + ')']), F.cat);
   const cos = [...countBy(jobs, j => j.company)].sort((a, b) => a[0].localeCompare(b[0]));
@@ -678,16 +700,17 @@ function sortJobs(rows) {
     : j => [pt(j.last_verified) || 0, posted(j) == null ? -Infinity : posted(j)];
   return rows.slice().sort((a, b) => { const x = k(a), y = k(b); return (y[0] - x[0]) || (y[1] - x[1]) || a.title.localeCompare(b.title); });
 }
-const activeFilters = () => !!(F.q || F.city || F.cat || F.co);
+const activeFilters = () => !!(F.q || F.city || F.state || F.mode || F.etype || F.cat || F.co);
 function filtered() {
   const q = F.q.trim().toLowerCase();
-  return sortJobs(cur().jobs.filter(j => (!F.city || j.cities.includes(F.city)) && (!F.cat || jobCat(j) === F.cat) &&
+  return sortJobs(cur().jobs.filter(j => (!F.city || j.cities.includes(F.city)) && (!F.state || (j.states || []).includes(F.state)) &&
+    (!F.mode || (j.work_mode || 'unknown') === F.mode) && (!F.etype || j.employment_type === F.etype) && (!F.cat || jobCat(j) === F.cat) &&
     (!F.co || j.company === F.co) && (!q || j.title.toLowerCase().includes(q))));
 }
-function syncInputs() { $('q').value = F.q; $('hq').value = F.q; $('city').value = F.city; $('hcity').value = F.city; $('cat').value = F.cat; $('co').value = F.co; $('sort').value = F.sort; }
+function syncInputs() { $('q').value = F.q; $('hq').value = F.q; $('city').value = F.city; $('state').value = F.state; $('mode').value = F.mode; $('etype').value = F.etype; $('hcity').value = F.city; $('cat').value = F.cat; $('co').value = F.co; $('sort').value = F.sort; }
 const drawerOpen = () => $('fpanel').classList.contains('open');
 function clearFilters() {
-  Object.assign(F, {q: '', city: '', cat: '', co: ''}); shown = PAGE; buildFilters(); syncInputs(); renderJobs();
+  Object.assign(F, {q: '', city: '', state: '', mode: '', etype: '', cat: '', co: ''}); shown = PAGE; buildFilters(); syncInputs(); renderJobs();
   // The Clear button becomes disabled once nothing is selected, so focus must move on explicitly: stay inside an open drawer
   // (first filter), otherwise go to the search box.
   (drawerOpen() ? $('city') : $('q')).focus();
@@ -777,8 +800,13 @@ function liveCard(j) {
   else if (url) chip(badges, 'ok', 'Open', 'check');
   else chip(badges, 'warn', 'Verification expired', 'alert');
   chip(badges, '', jobCat(j));
+  if (j.work_mode && j.work_mode !== 'unknown') chip(badges, '', {remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site'}[j.work_mode]);
+  if (j.employment_type) chip(badges, '', j.employment_type);
   const meta = el('ul', 'meta', null, c);
-  const loc = el('li', null, null, meta); icon('pin', loc); el('span', null, j.cities.join(', '), loc);
+  const loc = el('li', null, null, meta); icon('pin', loc); el('span', null, j.cities.join(', ') + (j.states && j.states.length ? ' (' + j.states.join(', ') + ')' : ''), loc);
+  if (str(j.salary)) { const sl = el('li', null, null, meta); icon('bag', sl); el('span', null, 'Pay: ' + j.salary, sl); }
+  if (Array.isArray(j.graduation_batches)) { const gb = el('li', null, null, meta); icon('bag', gb); el('span', null, 'Graduation batch: ' + j.graduation_batches.join(', '), gb); }
+  if (isoOk(j.deadline)) { const dl = el('li', null, null, meta); icon('bag', dl); el('span', null, 'Apply by ' + fmtDate(pt(j.deadline)), dl); }
   if (str(j.experience)) { const ex = el('li', null, null, meta); icon('bag', ex); el('span', null, 'Eligibility: ' + j.experience, ex); }
   const pa = pt(j.posted_at), sname = SRC[j.source];
   if (sname || pa != null) {
@@ -856,7 +884,7 @@ function renderJobs() {
   for (const b of document.querySelectorAll('[role=tab]')) { const sel = b.dataset.tab === src; b.setAttribute('aria-selected', sel); b.tabIndex = sel ? 0 : -1; }
   $('tab-live').textContent = 'Live jobs' + (DS.live.state === 'ok' ? ' (' + DS.live.jobs.length + ')' : '');
   $('jobpanel').setAttribute('aria-labelledby', 'tab-' + src); $('jobpanel').setAttribute('aria-busy', d.state === 'loading');
-  const nf = ['city', 'cat', 'co'].filter(k => F[k]).length;
+  const nf = ['city', 'state', 'mode', 'etype', 'cat', 'co'].filter(k => F[k]).length;
   $('fbtn').textContent = 'Filters' + (nf ? ' (' + nf + ')' : '');
   $('clr').hidden = !$('q').value; $('clearf').disabled = !activeFilters();
   const bn = $('banners'), failed = $('failed'), list = $('list'), more = $('loadmore');
@@ -909,6 +937,7 @@ function renderSaved() {
   });
 }
 function renderCompanies() {
+  renderProgrammes();  // independent of the live snapshot: every path into the view (route, refresh, back/forward) goes through here
   const d = DS.live, box = $('colist');
   box.replaceChildren();
   if (d.state === 'loading') { $('co-sum').textContent = ''; return skeletons(box, 6); }
@@ -926,10 +955,30 @@ function renderCompanies() {
     if (n) { const v = el('button', 'btn', 'View jobs', c); v.type = 'button'; v.onclick = () => { src = 'live'; buildFilters(); goJobs({q: '', city: '', cat: '', co: s.company}); }; }
   }
 }
+let PROG = [];  // optional directory (programmes.json); a missing or malformed file just hides the section
+function renderProgrammes() {
+  const box = $('proglist'); box.replaceChildren();
+  $('progsec').hidden = !PROG.length;
+  $('prog-sum').textContent = PROG.length ? plural(PROG.length, 'verified official programme page', 'verified official programme pages') : '';
+  for (const p of PROG) {
+    const c = el('article', 'card', null, box), hd = el('div', 'hd', null, c); avatar(hd, p.company);
+    const hb = el('div', null, null, hd); el('h3', 't', p.company, hb); el('div', 'co', p.geography, hb);
+    const b = el('div', 'badges', null, c); for (const k of p.categories) chip(b, '', k);
+    el('p', 'cnote', 'Page verified ' + rel(pt(p.last_verified)), c);
+    const a = el('a', 'btn', 'Official careers page', c); a.href = p.careers_url; a.rel = 'noopener noreferrer'; a.target = '_blank';
+    a.setAttribute('aria-label', 'Official careers page: ' + p.company + ' (opens in a new tab)');
+  }
+}
+function cleanProgrammes(d) {
+  if (!d || !Array.isArray(d.programmes)) return [];
+  return d.programmes.filter(p => p && str(p.company) && str(p.geography) && str(p.careers_url) && isoOk(p.last_verified) && Array.isArray(p.categories) && p.categories.length && p.categories.every(str)
+    && (() => { try { const u = new URL(p.careers_url); return u.protocol === 'https:' && !u.username && !u.password && u.port === ''; } catch { return false; } })());
+}
+fetch('programmes.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(d => { PROG = cleanProgrammes(d); if (view === 'companies') renderProgrammes(); }).catch(() => {});
 function renderAll() { updateChrome(); renderHome(); if (view === 'jobs') renderJobs(); if (view === 'saved') renderSaved(); if (view === 'companies') renderCompanies(); }
 
 // ---- routing (hash): home, jobs, saved, companies. Moves focus to the new view heading, not on first load.
-const VIEWS = ['home', 'jobs', 'saved', 'companies'], TITLES = {home: 'Your first job. Your next chapter.', jobs: 'Jobs', saved: 'Saved jobs', companies: 'Connected companies'};
+const VIEWS = ['home', 'jobs', 'saved', 'companies'], TITLES = {home: 'Your first job. Anywhere in India.', jobs: 'Jobs', saved: 'Saved jobs', companies: 'Connected companies'};
 let routed = false;
 function route() {
   const m = /^#\/(jobs|saved|companies)?$/.exec(location.hash); view = m ? m[1] || 'home' : 'home';
@@ -994,7 +1043,7 @@ const clr = el('button', 'clr', null, $('qf')); clr.id = 'clr'; clr.type = 'butt
 clr.onclick = () => { F.q = ''; shown = PAGE; syncInputs(); renderJobs(); $('q').focus(); };
 $('clearf').onclick = clearFilters;
 $('q').addEventListener('input', () => { F.q = $('q').value; shown = PAGE; renderJobs(); });
-for (const k of ['city', 'cat', 'co']) $(k).addEventListener('change', () => { F[k] = $(k).value; shown = PAGE; renderJobs(); });
+for (const k of ['city', 'state', 'mode', 'etype', 'cat', 'co']) $(k).addEventListener('change', () => { F[k] = $(k).value; shown = PAGE; renderJobs(); });
 $('sort').addEventListener('change', () => { F.sort = $('sort').value; renderJobs(); });
 $('loadmore').onclick = () => { shown += PAGE; renderJobs(); };
 $('hform').addEventListener('submit', e => { e.preventDefault(); goJobs({q: $('hq').value, city: $('hcity').value, cat: '', co: ''}); });

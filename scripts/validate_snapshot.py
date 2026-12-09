@@ -7,6 +7,7 @@ from urllib.parse import urlsplit, urlunsplit
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from livefeed.classify import KINDS as QUAL_KINDS
 from livefeed.hosts import TRUSTED_HOSTS
+from livefeed.location import REGIONS as STATE_NAMES
 from livefeed.provenance import apply_url_ok, id_parts
 
 try:
@@ -24,8 +25,11 @@ JOB = ("id", "company", "title", "city", "cities", "country", "location", "sourc
 
 
 ISO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
-SOURCES = ("greenhouse", "lever", "ashby")
+LEGACY_SOURCES = ("greenhouse", "lever", "ashby")
+SOURCES = LEGACY_SOURCES + ("smartrecruiters",)
 STATUSES = ("ok", "failed", "incomplete")
+WORK_MODES = ("remote", "hybrid", "onsite", "unknown")
+REGIONS = frozenset(STATE_NAMES)
 
 
 def iso_ok(v, nullable=False):
@@ -123,6 +127,24 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
             e.append(f"{w}: experience_ambiguous must be a boolean")
         elif j["experience_ambiguous"]:
             e.append(f"{w}: unconfirmed eligibility is never published (experience_ambiguous must be false)")
+        # v3 additive optional fields (absent = not disclosed; null is NOT allowed): states, work_mode, employment_type, category
+        if "states" in j:
+            st = j["states"]
+            if not (isinstance(st, list) and st and len(set(st)) == len(st) and all(x in REGIONS for x in st)):
+                e.append(f"{w}: states must be a non-empty list of unique Indian state/UT names")
+        if "work_mode" in j and j["work_mode"] not in WORK_MODES:
+            e.append(f"{w}: work_mode must be one of {WORK_MODES}")
+        if "graduation_batches" in j:
+            gb = j["graduation_batches"]
+            if not (isinstance(gb, list) and gb and gb == sorted(set(gb)) and all(isinstance(y, int) and not isinstance(y, bool) and 2000 <= y <= 2100 for y in gb)):
+                e.append(f"{w}: graduation_batches must be a sorted list of unique years 2000-2100")
+        if "deadline" in j and not iso_ok(j["deadline"]):
+            e.append(f"{w}: deadline must be a UTC timestamp")
+        if "salary" in j and (not nstr(j["salary"], 80) or re.search(r"</?[a-zA-Z][^>]*>", j["salary"])):
+            e.append(f"{w}: salary must be a non-empty plain string of <= 80 chars")
+        for k, cap in (("employment_type", 40), ("category", 60)):
+            if k in j and (not nstr(j[k], cap) or re.search(r"</?[a-zA-Z][^>]*>", j[k])):
+                e.append(f"{w}: {k} must be a non-empty plain string of <= {cap} chars")
         for k in ("stale", "details_truncated"):  # optional booleans
             if k in j and not isinstance(j[k], bool):
                 e.append(f"{w}: {k} must be a boolean")
@@ -195,7 +217,10 @@ def check(d, max_age_hours=None, min_sources_ok=None, now=None):
     if not isinstance(bs, dict):
         e.append("totals.by_source is required (an object with greenhouse/lever/ashby counts)")
     else:
-        for k in SOURCES:  # contract: all three keys, zeros included, equal to the published records per ATS
+        used = {sc.get("ats") for sc in srcs if isinstance(sc, dict)}
+        for k in SOURCES:  # contract: the three original keys always (zeros included); later providers only when a source uses them
+            if k not in LEGACY_SOURCES and k not in used and k not in bs:
+                continue
             if not nonnegative_integer(bs.get(k)) or bs[k] != by.get(k, 0):
                 e.append(f"totals.by_source.{k}={bs.get(k)!r} but data says {by.get(k, 0)}")
         e += [f"totals.by_source.{k} is not a known source" for k in bs if k not in SOURCES]

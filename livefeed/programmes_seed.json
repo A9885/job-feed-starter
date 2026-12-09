@@ -1,0 +1,21 @@
+[
+ {"company": "Wipro", "url": "https://careers.wipro.com/"},
+ {"company": "Tech Mahindra", "url": "https://careers.techmahindra.com/"},
+ {"company": "Cognizant", "url": "https://careers.cognizant.com/india-en/"},
+ {"company": "Accenture", "url": "https://www.accenture.com/in-en/careers"},
+ {"company": "Capgemini", "url": "https://www.capgemini.com/in-en/careers/"},
+ {"company": "Google", "url": "https://www.google.com/about/careers/applications/students/"},
+ {"company": "KPMG India", "url": "https://kpmg.com/in/en/careers.html"},
+ {"company": "PwC India", "url": "https://www.pwc.in/careers.html"},
+ {"company": "Deloitte India", "url": "https://www2.deloitte.com/in/en/careers.html"},
+ {"company": "Larsen & Toubro", "url": "https://www.larsentoubro.com/corporate/careers/"},
+ {"company": "Tata Motors", "url": "https://www.tatamotors.com/careers/"},
+ {"company": "Mahindra", "url": "https://www.mahindra.com/careers"},
+ {"company": "ITC", "url": "https://www.itcportal.com/careers/"},
+ {"company": "HDFC Bank", "url": "https://www.hdfcbank.com/personal/about-us/careers"},
+ {"company": "Airtel", "url": "https://www.airtel.in/careers/"},
+ {"company": "Siemens India", "url": "https://www.siemens.com/in/en/company/jobs.html"},
+ {"company": "Bosch India", "url": "https://www.bosch.in/careers/"},
+ {"company": "SAP", "url": "https://jobs.sap.com/"},
+ {"company": "IBM India", "url": "https://www.ibm.com/in-en/employment/"}
+]
