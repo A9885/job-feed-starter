@@ -214,8 +214,9 @@ _GAP = re.compile(r"\s*(?:/|,|&|\band/or\b|\bor\b)\s*", re.I)
 _ALT = re.compile(r"(?:(?!\.\s)[^;\n]){0,70}?\s+or\s+(?:an?\s+)?(?:equivalent|any other|other|comparable|similar)\b"
                   r"(?:\s+(?!(?:from|in|at|with|who|and|to|for|is|are|of|a|the|on|as|by|preferred|will|can|accepted|acceptable|welcome|considered|also)\b)[A-Za-z'\u2019-]+){0,3}", re.I)
 # Negated / optional wording ("MBA is not required", "No MBA required", "MBA is optional"): a degree it governs is never mandatory.
-_NEG = re.compile(r"\b(?:(?:\w*n['\u2019]t|not|never)\s+(?:\w+\s+){0,2}?(?:required|mandatory|needed|necessary|essential|compulsory|a requirement|a must)|"
-                  r"no\s+(?:\w+\s+){0,2}?(?:required|needed|necessary|mandatory|compulsory)|optional|need not)\b", re.I)
+_NW = r"(?:required|mandatory|needed|necessary|essential|compulsory|obligatory|imperative|requirements?|pre-?requisites?|must|criteri(?:on|a)|conditions?)"
+_NOT = r"(?:\w*n['\u2019]t|not|never)"
+_NEG = re.compile(rf"\b(?:{_NOT}\s+(?:\w+\s+){{0,2}}?{_NW}|no\s+(?:\w+\s+){{0,2}}?{_NW}|{_NOT}\s+(?:\w+\s+)?(?:require[sd]?|need|expect(?:ed|s)?)|no need|optional|need not)\b", re.I)
 _WITHOUT = re.compile(r"\bwithout\s+(?:an?\s+|any\s+|the\s+)?$", re.I)
 _CANON = {"ca": "CA", "chartered accountant": "CA", "chartered accountants": "CA"}
 KINDS = ("required", "alternative", "preferred", "unspecified")
@@ -282,14 +283,19 @@ def qualifications(title, desc):
         ends = [i for i in (desc.find(x, e_) for x in (". ", "! ", "? ", "\n", "; ")) if i != -1]
         se = min(ends) if ends else len(desc)
         sent = desc[ss:se]
-        masked = re.sub(r"\([^()]*\)", lambda m: " " * len(m.group(0)), sent)
+        masked = re.sub(r"\([^()]*\)", lambda m: m.group(0) if 0 <= m.start() + ss - e_ <= 2 and not _DEG.search(m.group(0)) else " " * len(m.group(0)), sent)  # "MBA (not required)": a parenthetical right after the span belongs to it
         alt = _ALT.match(desc, e_)
         alt = alt if alt and alt.end() <= se else None
         end = alt.end() if alt else e_
         covered = end
         inner = next(((m.start(), m.end()) for m in re.finditer(r"\(([^()]*)\)", sent) if m.start() + ss < s_ and e_ <= m.end() + ss), None)
         strength = _nearest(sent[inner[0] + 1:inner[1] - 1], s_ - ss - inner[0] - 1, e_ - ss - inner[0] - 1) if inner else None
-        strength = strength or _nearest(masked, s_ - ss, e_ - ss)
+        rs, re_ = s_ - ss, e_ - ss
+        ls = max((i + 2 for i in [masked.rfind(", ", 0, rs)] if i != -1), default=0)      # the comma-delimited clause the degree sits in speaks first
+        j = masked.find(", ", re_)
+        strength = strength or _nearest(masked[ls:j if j != -1 else len(masked)], rs - ls, re_ - ls)
+        if strength is None and _nearest(masked, rs, re_):
+            strength = "neg"                       # another clause carries the marker and this one is unclear: show it neutrally, never as required
         if _WITHOUT.search(sent[:s_ - ss]):
             continue                               # "candidates without an MBA are welcome": not a qualification at all
         h = None

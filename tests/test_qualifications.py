@@ -136,3 +136,27 @@ def test_ingestion_publishes_scoped_kinds_and_the_snapshot_validates():
     assert got["lever:acme:q2"] == [{"kind": "preferred", "text": "MBA"}]
     assert got["lever:acme:q3"] == [{"kind": "required", "text": "Qualified CA"}]
     assert all("qualification" not in j for j in out["jobs"])
+
+
+@pytest.mark.parametrize("desc,want", [
+    ("MBA is not a prerequisite.", {"unspecified": "MBA"}),
+    ("An MBA is not a pre-requisite.", {"unspecified": "MBA"}),
+    ("No MBA prerequisite.", {"unspecified": "MBA"}),
+    ("MBA is not a must.", {"unspecified": "MBA"}),
+    ("MBA isn't a requirement.", {"unspecified": "MBA"}),
+    ("MBA is not necessary.", {"unspecified": "MBA"}),
+    ("MBA is not an eligibility criterion.", {"unspecified": "MBA"}),
+    ("Does not require an MBA.", {"unspecified": "MBA"}),
+    ("There is no requirement for an MBA.", {"unspecified": "MBA"}),
+    ("No MBA is required.", {"unspecified": "MBA"}),
+    ("MBA (not required)", {"unspecified": "MBA"}),
+    ("An MBA is not strictly necessary but preferred.", {"preferred": "MBA"}),
+    ("Bachelor's degree required, MBA is not a prerequisite.", {"required": "Bachelor's degree", "unspecified": "MBA"}),
+    ("Qualified CA is a prerequisite; MBA is not a prerequisite.", {"required": "Qualified CA", "unspecified": "MBA"}),
+    ("Qualified CA required, MBA doesn't matter.", {"required": "Qualified CA", "unspecified": "MBA"}),      # unclear clause: neutral, never required
+    ("Bachelor's degree required, MBA preferred.", {"required": "Bachelor's degree", "preferred": "MBA"}),
+    ("MBA is a prerequisite.", {"required": "MBA"}),                                                          # a real prerequisite still counts
+    ("Pre-requisite: Bachelor's degree.", {"required": "Bachelor's degree"}),
+])
+def test_prerequisite_and_other_negation_phrasings(desc, want):
+    assert by_kind("Analyst", desc) == want
