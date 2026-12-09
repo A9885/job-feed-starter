@@ -160,3 +160,19 @@ def test_ingestion_publishes_scoped_kinds_and_the_snapshot_validates():
 ])
 def test_prerequisite_and_other_negation_phrasings(desc, want):
     assert by_kind("Analyst", desc) == want
+
+
+@pytest.mark.parametrize("text,want", [
+    ("An MBA is neither required nor preferred.", [("unspecified", "MBA")]),
+    ("An MBA is not a formal eligibility prerequisite.", [("unspecified", "MBA")]),
+    ("MBA is not an absolute requirement.", [("unspecified", "MBA")]),
+    ("MBA is not strictly necessary.", [("unspecified", "MBA")]),
+    ("An MBA is not a mandatory qualification.", [("unspecified", "MBA")]),
+    ("Bachelor's degree required; MBA is neither required nor preferred.", [("required", "Bachelor's degree"), ("unspecified", "MBA")]),
+    ("Qualified CA is mandatory.", [("required", "Qualified CA")]),
+    ("MBA is preferred but not required.", [("preferred", "MBA")]),
+    ("MBA is neither mandatory nor a formal requirement.", [("unspecified", "MBA")]),
+])
+def test_conservative_negation_release_blockers(text, want):
+    from livefeed.classify import qualifications
+    assert [(x["kind"], x["text"]) for x in qualifications("Analyst", text)] == want
