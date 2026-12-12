@@ -1,0 +1,1172 @@
+{
+ "schema": 2,
+ "policy": "strict-2",
+ "generated_at": "2026-12-12T13:12:40Z",
+ "last_verified": "2026-12-12T13:12:40Z",
+ "last_attempt": "2026-12-12T13:12:40Z",
+ "sources": [
+  {
+   "company": "Databricks",
+   "ats": "greenhouse",
+   "id": "databricks",
+   "status": "ok",
+   "count": 0,
+   "listed": 802,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Okta",
+   "ats": "greenhouse",
+   "id": "okta",
+   "status": "ok",
+   "count": 0,
+   "listed": 344,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "GitLab",
+   "ats": "greenhouse",
+   "id": "gitlab",
+   "status": "ok",
+   "count": 0,
+   "listed": 229,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Elastic",
+   "ats": "greenhouse",
+   "id": "elastic",
+   "status": "ok",
+   "count": 0,
+   "listed": 347,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Twilio",
+   "ats": "greenhouse",
+   "id": "twilio",
+   "status": "ok",
+   "count": 0,
+   "listed": 109,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "New Relic",
+   "ats": "greenhouse",
+   "id": "newrelic",
+   "status": "ok",
+   "count": 0,
+   "listed": 42,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Sumo Logic",
+   "ats": "greenhouse",
+   "id": "sumologic",
+   "status": "ok",
+   "count": 0,
+   "listed": 25,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Groww",
+   "ats": "greenhouse",
+   "id": "groww",
+   "status": "ok",
+   "count": 1,
+   "listed": 11,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "InMobi",
+   "ats": "greenhouse",
+   "id": "inmobi",
+   "status": "ok",
+   "count": 0,
+   "listed": 68,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Airbnb",
+   "ats": "greenhouse",
+   "id": "airbnb",
+   "status": "ok",
+   "count": 0,
+   "listed": 179,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Coinbase",
+   "ats": "greenhouse",
+   "id": "coinbase",
+   "status": "ok",
+   "count": 0,
+   "listed": 243,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Datadog",
+   "ats": "greenhouse",
+   "id": "datadog",
+   "status": "ok",
+   "count": 0,
+   "listed": 405,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Paytm",
+   "ats": "lever",
+   "id": "paytm",
+   "status": "ok",
+   "count": 7,
+   "listed": 190,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Meesho",
+   "ats": "lever",
+   "id": "meesho",
+   "status": "ok",
+   "count": 2,
+   "listed": 62,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "CRED",
+   "ats": "lever",
+   "id": "cred",
+   "status": "ok",
+   "count": 0,
+   "listed": 6,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Mindtickle",
+   "ats": "lever",
+   "id": "mindtickle",
+   "status": "ok",
+   "count": 0,
+   "listed": 17,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Zeta",
+   "ats": "lever",
+   "id": "zeta",
+   "status": "ok",
+   "count": 1,
+   "listed": 33,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Sarvam",
+   "ats": "ashby",
+   "id": "sarvam",
+   "status": "ok",
+   "count": 0,
+   "listed": 48,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "OpenAI",
+   "ats": "ashby",
+   "id": "openai",
+   "status": "ok",
+   "count": 0,
+   "listed": 905,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Notion",
+   "ats": "ashby",
+   "id": "notion",
+   "status": "ok",
+   "count": 0,
+   "listed": 172,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Tekion",
+   "ats": "ashby",
+   "id": "tekion",
+   "status": "ok",
+   "count": 0,
+   "listed": 81,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Sigmoid",
+   "ats": "greenhouse",
+   "id": "sigmoid",
+   "status": "ok",
+   "count": 0,
+   "listed": 47,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Hevo Data",
+   "ats": "lever",
+   "id": "hevodata",
+   "status": "ok",
+   "count": 1,
+   "listed": 41,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Airwallex",
+   "ats": "ashby",
+   "id": "airwallex",
+   "status": "ok",
+   "count": 0,
+   "listed": 526,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "CloudSEK",
+   "ats": "greenhouse",
+   "id": "cloudsek",
+   "status": "ok",
+   "count": 3,
+   "listed": 16,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Glance",
+   "ats": "greenhouse",
+   "id": "glance",
+   "status": "ok",
+   "count": 0,
+   "listed": 25,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Commvault",
+   "ats": "greenhouse",
+   "id": "commvault",
+   "status": "ok",
+   "count": 0,
+   "listed": 62,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "FamPay",
+   "ats": "lever",
+   "id": "fampay",
+   "status": "ok",
+   "count": 3,
+   "listed": 10,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Atlan",
+   "ats": "ashby",
+   "id": "atlan",
+   "status": "ok",
+   "count": 0,
+   "listed": 9,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "YugabyteDB",
+   "ats": "greenhouse",
+   "id": "yugabyte",
+   "status": "ok",
+   "count": 0,
+   "listed": 19,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Gainsight",
+   "ats": "ashby",
+   "id": "gainsight",
+   "status": "ok",
+   "count": 0,
+   "listed": 22,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Zscaler",
+   "ats": "greenhouse",
+   "id": "zscaler",
+   "status": "ok",
+   "count": 0,
+   "listed": 347,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Anaplan",
+   "ats": "greenhouse",
+   "id": "anaplan",
+   "status": "ok",
+   "count": 0,
+   "listed": 120,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Cloudflare",
+   "ats": "greenhouse",
+   "id": "cloudflare",
+   "status": "ok",
+   "count": 0,
+   "listed": 552,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Veeva Systems",
+   "ats": "lever",
+   "id": "veeva",
+   "status": "ok",
+   "count": 0,
+   "listed": 872,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "HackerRank Careers",
+   "ats": "greenhouse",
+   "id": "hackerrank",
+   "status": "ok",
+   "count": 0,
+   "listed": 30,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Snowflake",
+   "ats": "ashby",
+   "id": "snowflake",
+   "status": "ok",
+   "count": 0,
+   "listed": 411,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "ClickHouse",
+   "ats": "ashby",
+   "id": "clickhouse",
+   "status": "ok",
+   "count": 0,
+   "listed": 213,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Coupa",
+   "ats": "lever",
+   "id": "coupa",
+   "status": "ok",
+   "count": 0,
+   "listed": 35,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "ElevenLabs",
+   "ats": "ashby",
+   "id": "elevenlabs",
+   "status": "ok",
+   "count": 0,
+   "listed": 84,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Anthropic",
+   "ats": "greenhouse",
+   "id": "anthropic",
+   "status": "ok",
+   "count": 0,
+   "listed": 718,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Outreach",
+   "ats": "lever",
+   "id": "outreach",
+   "status": "ok",
+   "count": 0,
+   "listed": 15,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Mixpanel",
+   "ats": "greenhouse",
+   "id": "mixpanel",
+   "status": "ok",
+   "count": 0,
+   "listed": 43,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Turing",
+   "ats": "greenhouse",
+   "id": "turing",
+   "status": "ok",
+   "count": 0,
+   "listed": 30,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Coursera",
+   "ats": "greenhouse",
+   "id": "coursera",
+   "status": "ok",
+   "count": 0,
+   "listed": 44,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Adyen",
+   "ats": "greenhouse",
+   "id": "adyen",
+   "status": "ok",
+   "count": 0,
+   "listed": 239,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Amplitude",
+   "ats": "ashby",
+   "id": "amplitude",
+   "status": "ok",
+   "count": 0,
+   "listed": 48,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Figma",
+   "ats": "greenhouse",
+   "id": "figma",
+   "status": "ok",
+   "count": 0,
+   "listed": 147,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Scale AI",
+   "ats": "greenhouse",
+   "id": "scaleai",
+   "status": "ok",
+   "count": 0,
+   "listed": 162,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  },
+  {
+   "company": "Spotify",
+   "ats": "lever",
+   "id": "spotify",
+   "status": "ok",
+   "count": 0,
+   "listed": 0,
+   "skipped": 0,
+   "error": null,
+   "last_ok": "2026-12-12T13:12:40Z",
+   "empty_streak": 0
+  }
+ ],
+ "totals": {
+  "jobs": 18,
+  "fresher": 18,
+  "ambiguous": 0,
+  "sources_ok": 50,
+  "sources_failed": 0,
+  "by_source": {
+   "greenhouse": 4,
+   "lever": 14,
+   "ashby": 0
+  }
+ },
+ "stats": {
+  "india_jobs": 1111,
+  "excluded_senior_title": 771,
+  "excluded_years": 244,
+  "excluded_no_signal": 50,
+  "excluded_closed": 1,
+  "excluded_not_fresher": 0,
+  "excluded_location_conflict": 0,
+  "skipped_malformed": 0,
+  "skipped_provenance": 0,
+  "expired_unverified": 0,
+  "duplicates_merged": 0,
+  "excluded_ambiguous": 28
+ },
+ "jobs": [
+  {
+   "summary": "About US: - Paytm is India’s leading mobile payments and financial services distribution company. A pioneer of the mobile QR payments revolution, Paytm builds technology that enables small businesses and consumers to…",
+   "details": "About US: -\n\nPaytm is India’s leading mobile payments and financial services distribution company. A pioneer of the mobile QR payments revolution, Paytm builds technology that enables small businesses and consumers to participate in the digital economy. Our mission is to serve half a billion Indians and bring them into the mainstream economy through technology.\n\nAbout The Role:-\n\nDesign how Paytm looks and talks to users across the app. You'll work directly with product/Growth to design pages, sharpen in-app creatives and messaging, and learn to measure whether design changes move the numbers.\n\nRoles & Responsibilities:-\n\n-Design and improve key app pages and journeys: layout, visual hierarchy, and clarity of the value proposition.\n\n-Design and review in-app creatives (banners, offer cards, nudges, push visuals) for consistency, clarity and impact.\n\n-Create design and copy variants for A/B tests, then work with analytics to read the results.\n\n-Help build creative guidelines and a simple scorecard for judging what works.\n\n-Benchmark other consumer and fintech apps and bring back patterns worth testing.\n\nWhat success looks like (first 90 days)\n\n-At least one redesigned page shipped or in test.\n\n-A creative guideline or evaluation framework the team actually uses.\n\n-At least 3 design tests run, with a clear readout on each.\n\nRequirement:-\n\n-A degree or ongoing program in Design (Communication, Visual, Interaction, UI/UX or Product Design) from NID, IDC, NIFT, Srishti, MIT-ID…",
+   "details_truncated": true,
+   "states": [
+    "Uttar Pradesh"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Internship",
+   "category": "Consumer Growth",
+   "id": "lever:paytm:c8082bf7-3201-492a-ac9e-dee0d1af7ed7",
+   "company": "Paytm",
+   "title": "Product Design Intern - Growth & Communication",
+   "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
+   "location": "Noida, Uttar Pradesh",
+   "source": "lever",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/paytm/c8082bf7-3201-492a-ac9e-dee0d1af7ed7",
+   "posted_at": "2026-12-09T06:29:32Z",
+   "first_seen": "2026-12-09T09:09:55Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. As a pioneer of the mobile QR payments revolution, Paytm enables small businesses and consumers through innovative…",
+   "details": "About Paytm\n\nPaytm is India's leading mobile payments and financial services distribution company. As a pioneer of the mobile QR payments revolution, Paytm enables small businesses and consumers through innovative technology and digital\n\nsolutions.\n\nRole Overview\n\nWe are looking for enthusiastic and detail-oriented candidates to join our Content Team. The role involves content onboarding, partner coordination, content acquisition, research, and operational support. The ideal candidate should have excellent communication skills, strong follow-up capabilities, and the ability to manage multiple activities efficiently.\n\nKey Responsibilities\n\n• Identify and acquire new content partners through research and outreach.\n\n• Coordinate with content partners for onboarding and content-related requirements.\n\n• Manage content databases, trackers, reports, and presentations.\n\n• Conduct market research to identify potential content sources and partnership opportunities.\n\n• Follow up with internal stakeholders and external partners to ensure timely execution.\n\n• Support content management and coordination activities.\n\n• Maintain accurate records of partner interactions, onboarding progress, and deliverables.\n\n• Assist the team in streamlining content acquisition and operational processes.\n\nCandidate Requirements\n\n• Fresh graduates (UG/PG) are welcome to apply.\n\n• Excellent verbal and written communication skills.\n\n• Strong research, coordination, and follow-up abilities.\n\n• Good working…",
+   "details_truncated": true,
+   "states": [
+    "Uttar Pradesh"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Full-time",
+   "category": "Telco - Service Operations",
+   "id": "lever:paytm:c42f8700-4d2f-4278-9046-328c1a5ae923",
+   "company": "Paytm",
+   "title": "Content - Telco (Business Development)",
+   "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
+   "location": "Noida, Uttar Pradesh",
+   "source": "lever",
+   "experience": "Entry level (stated in description)",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/paytm/c42f8700-4d2f-4278-9046-328c1a5ae923",
+   "posted_at": "2026-12-07T10:15:56Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Paytm Group: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with…",
+   "details": "About Paytm Group:\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm’s mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the Team:\n\nOur Key Offerings are divided into 5 broad categories as follows:\n\n• Entertainment\n\n• Digital Platforms\n\n• CVM Solutions\n\n• Enterprise Services\n\n• Financial Platforms\n\nExpectations/ Requirements:\n\n-The basic idea of the Telecom industry.\n\n-The candidate would have good knowledge of Microsoft Office.\n\n-Knowledge of SQL would be an advantage.\n\n-The candidate should be self-motivated and a team player.\n\n-Basic Knowledge of Networking would be an advantage.\n\n-Need to deliver the task on time.\n\nSuperpowers/ Skills that will help you succeed in this role:\n\n-0 to 2 Years in MSQL\n\n-B.Tech, BCA &MCA freshers can apply\n\n-Decent knowledge of Linux and MSQL Required.\n\nWhy join us 1.⁠ ⁠A collaborative, output-driven program that brings cohesiveness across businesses through technology.\n\n2.⁠ ⁠Improve the average revenue per user by increasing cross-sell opportunities.\n\n3.⁠ ⁠A solid 360 feedback from your peer teams on your support of their goals.\n\n4.⁠ ⁠Respect that is earned, not demanded, from your peers and manager.",
+   "details_truncated": false,
+   "states": [
+    "Uttar Pradesh"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Full-time",
+   "category": "Telco Operations",
+   "qualifications": [
+    {
+     "kind": "alternative",
+     "text": "B.Tech, BCA &MCA"
+    }
+   ],
+   "id": "lever:paytm:21b116ee-3e3b-4abe-a104-31f2a456ca4d",
+   "company": "Paytm",
+   "title": "Service Operation - Associate",
+   "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
+   "location": "Noida, Uttar Pradesh",
+   "source": "lever",
+   "experience": "0 to 2 Years (stated)",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/paytm/21b116ee-3e3b-4abe-a104-31f2a456ca4d",
+   "posted_at": "2026-12-04T06:05:04Z",
+   "first_seen": "2026-12-10T05:42:38Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About the Team Our Human Resources team operates as a strategic partner to the business, focused on cultivating a high-performance culture where exceptional talent thrives. Our work is fundamentally guided by the DICE…",
+   "details": "About the Team\n\nOur Human Resources team operates as a strategic partner to the business, focused on cultivating a high-performance culture where exceptional talent thrives. Our work is fundamentally guided by the DICE (Democratize Internet Commerce for Everyone) mission, which underpins our approach to all people strategies. Our core mandate centers on two critical pillars: driving world-class Talent Density and continuously elevating Employee Experience. We achieve this by relentlessly attracting, developing, and retaining the highest caliber of professionals, ensuring that every individual contributes significantly to our success. Concurrently, we are committed to shaping an unparalleled employee experience—one defined by transparent communication, meaningful development, and a deeply engaging, inclusive culture. As stewards of the company's most valuable asset—its people—we design, implement, and champion people strategies that directly translate into sustained business growth and a position as one of India’s most sought-after e-commerce destinations.\n\nAbout the Role\n\nAs Talent Acquisition Trainee, you’ll work closely with the TA team and will help in handling the hiring process for our multiple vacancies. You’ll work on numbers, and get an idea of what a metrics-driven team looks like. You'll also support the team in preparing reports and dashboards.\n\nWhat you will do\n\nCollaborate with all stakeholders through strong candidate/employee/alumni orientation.\n\nScheduling…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Trainee",
+   "category": "Talent Acquisition",
+   "id": "lever:meesho:4699e2bb-8067-46dd-8be7-e8f94e5b476c",
+   "company": "Meesho",
+   "title": "Trainee - Recruitment Coordinator",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bangalore, Karnataka",
+   "source": "lever",
+   "experience": "Trainee (stated in title)",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/meesho/4699e2bb-8067-46dd-8be7-e8f94e5b476c",
+   "posted_at": "2026-12-02T06:00:36Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "WHO ARE WE? We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy! CloudSEK…",
+   "details": "WHO ARE WE?\n\nWe are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy!\n\nCloudSEK , one of India’s most trusted Cyber security product companies, is on a mission to build the world’s fastest and most reliable AI technology that identifies and resolves digital threats in real-time. The central proposition is leveraging Artificial Intelligence and Machine Learning to create a quick and reliable analysis and alert system that provides rapid detection across multiple internet sources, precise threat analysis, and prompt resolution with minimal human intervention.\n\nFounded in 2015, headquartered at Singapore, we are proud to say that we’ve grown at a frenetic pace and have been able to achieve some accolades along the way, including:\n\nCloudSEK’s Product Suite:\n\nCloudSEK XVigil constantly maps a customer’s digital assets, identifies threats and enriches them with cyber intelligence, and then provides workflows to manage and remediate all identified threats including takedown support.\n\nA powerful Attack Surface Monitoring tool that gives visibility and intelligence on customers’ attack surfaces. CloudSEK's BeVigil uses a combination of Mobile, Web, Network and Encryption Scanners to map and protect known and unknown assets.\n\nCloudSEK’s Contextual AI SVigil identifies software supply chain risks by monitoring Software, Cloud Services, and…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "unknown",
+   "category": "Customer Success",
+   "id": "greenhouse:cloudsek:6272366004",
+   "company": "CloudSEK",
+   "title": "Customer Threat Advisor - Intern (Offensive)",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru, Karnataka, India",
+   "source": "greenhouse",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://job-boards.greenhouse.io/cloudsek/jobs/6272366004",
+   "posted_at": "2026-11-27T11:01:58Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "WHO ARE WE? We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy! CloudSEK…",
+   "details": "WHO ARE WE?\n\nWe are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy!\n\nCloudSEK , one of India’s most trusted Cyber security product companies, is on a mission to build the world’s fastest and most reliable AI technology that identifies and resolves digital threats in real-time. The central proposition is leveraging Artificial Intelligence and Machine Learning to create a quick and reliable analysis and alert system that provides rapid detection across multiple internet sources, precise threat analysis, and prompt resolution with minimal human intervention.\n\nFounded in 2015, headquartered at Singapore, we are proud to say that we’ve grown at a frenetic pace and have been able to achieve some accolades along the way, including:\n\nCloudSEK’s Product Suite:\n\nCloudSEK XVigil constantly maps a customer’s digital assets, identifies threats and enriches them with cyber intelligence, and then provides workflows to manage and remediate all identified threats including takedown support.\n\nA powerful Attack Surface Monitoring tool that gives visibility and intelligence on customers’ attack surfaces. CloudSEK's BeVigil uses a combination of Mobile, Web, Network and Encryption Scanners to map and protect known and unknown assets.\n\nCloudSEK’s Contextual AI SVigil identifies software supply chain risks by monitoring Software, Cloud Services, and…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "unknown",
+   "category": "Customer Success",
+   "qualifications": [
+    {
+     "kind": "alternative",
+     "text": "Bachelors degree in Technology (B.Tech) or any other graduation"
+    }
+   ],
+   "id": "greenhouse:cloudsek:6272361004",
+   "company": "CloudSEK",
+   "title": "Product Specialist - Intern",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru, Karnataka, India",
+   "source": "greenhouse",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://job-boards.greenhouse.io/cloudsek/jobs/6272361004",
+   "posted_at": "2026-11-27T10:48:38Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Us: Paytm is India's leading financial services company that offers full-stack payments & financial solutions to consumers, offline merchants and online platforms. The company is on a mission to bring half a…",
+   "details": "About Us:\n\nPaytm is India's leading financial services company that offers full-stack payments & financial\n\nsolutions to consumers, offline merchants and online platforms. The company is on a mission to bring half a\n\nbillion Indians into the mainstream economy through payments, commerce, banking, investments, and\n\nfinancial services. One97 Communications Limited that owns the brand Paytm is founded by Vijay Shekhar\n\nSharma.\n\nAbout the role:\n\nA Talent Acquisition (TA) Intern supports the recruitment team by sourcing and screening candidates, coordinating interviews, and maintaining recruitment trackers. They assist with job postings, initial candidate communication, and documentation like offer letters and onboarding forms. The role also involves helping with employer branding activities and ensuring smooth coordination between candidates and hiring managers.\n\nSkills Required\n\n-Strong communication and interpersonal skills\n\n-Basic understanding of recruitment and hiring processes, candidate sourcing and screening skills\n\n-Good stakeholder and candidate coordination abilities\n\n-Proficiency in MS Excel, Google Sheets, and Microsoft Office\n\n-Strong organizational and time-management skills\n\n-Attention to detail and accuracy in documentation\n\n-Ability to maintain recruitment trackers and reports\n\n-Professional email writing and verbal communication skills\n\n-Ability to work in a fast-paced environment and manage multiple tasks\n\n-Positive attitude, willingness to learn, and…",
+   "details_truncated": true,
+   "states": [
+    "Haryana"
+   ],
+   "work_mode": "hybrid",
+   "employment_type": "Internship",
+   "category": "HR",
+   "id": "lever:paytm:c6b86cd8-7f07-4469-992b-8968ed92739e",
+   "company": "Paytm",
+   "title": "Talent Acquisition Internship",
+   "city": "Gurugram",
+   "cities": [
+    "Gurugram"
+   ],
+   "country": "IN",
+   "location": "Gurugram, Haryana",
+   "source": "lever",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/paytm/c6b86cd8-7f07-4469-992b-8968ed92739e",
+   "posted_at": "2026-11-26T12:25:25Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Groww: We are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial…",
+   "details": "About Groww:\n\nWe are a passionate group of people focused on making financial services accessible to every Indian through a multi-product platform. Each day, we help millions of customers take charge of their financial journey. Customer obsession is in our DNA. Every product, every design, every algorithm down to the tiniest detail is executed keeping the customers’ needs and convenience in mind. Our people are our greatest strength. Everyone at Groww is driven by ownership, customer-centricity, integrity and the passion to constantly challenge the status quo.\n\nAre you as passionate about defying conventions and creating something extraordinary as we are? Let’s chat.\n\nOur Vision\n\nEvery individual deserves the knowledge, tools, and confidence to make informed financial decisions. At Groww, we are making sure every Indian feels empowered to do so through a cutting-edge multi-product platform offering a variety of financial services. Our long-term vision is to become the trusted financial partner for millions of Indians.\n\nOur Values\n\nOur culture enables us to be what we are — India’s fastest-growing financial services company. It fosters an environment where collaboration, transparency, and open communication take center-stage and hierarchies fade away. There is space for every individual to be themselves and feel motivated to bring their best to the table, as well as craft a promising career for themselves.\n\nThe values that form our foundation are:\n\nRadical customer centricity…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "unknown",
+   "category": "Growth",
+   "id": "greenhouse:groww:5049076101",
+   "company": "Groww",
+   "title": "Content - Intern",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru, India; Bengaluru-VTP, India",
+   "source": "greenhouse",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://job-boards.eu.greenhouse.io/groww/jobs/5049076101",
+   "posted_at": "2026-11-26T12:19:15Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Zeta Zeta is a Next-Gen Banking Tech company that empowers banks and fintechs to launch banking products for the future. It was founded by Bhavin Turakhia and Ramki Gaddipati in 2015. Our flagship processing…",
+   "details": "About Zeta\n\nZeta is a Next-Gen Banking Tech company that empowers banks and fintechs to launch banking products for the future. It was founded by Bhavin Turakhia and Ramki Gaddipati in 2015.\n\nOur flagship processing platform - Zeta Tachyon - is the industry’s first modern, cloud-native, and fully API-enabled stack that brings together issuance, processing, lending, core banking, fraud & risk, and many more capabilities as a single-vendor stack. 20M+ cards have been issued on our platform globally.\n\nZeta is actively working with the largest Banks and Fintechs in multiple global markets transforming customer experience for multi-million card portfolios.\n\nZeta has over 1700+ employees - with over 70% roles in R&D - across locations in the US, EMEA, and Asia. We raised $280 million at a $1.5 billion valuation from Softbank, Mastercard, and other investors in 2021.\n\nLearn more @ www.zeta.tech, careers.zeta.tech, Linkedin, Twitter\n\nResponsibilities\n\nSupport the People Partner team with key projects and BAU's\n\nHelp set up and improve HR processes\n\nTrack team goals and keep project updates organized\n\nReview policies and suggest ways to make them clearer\n\nConduct external benchmarking to bring in relevant industry practices.\n\nMust be familiar with designing user guides/product documents\n\nResponsible for research and analysis of zeta products\n\nCreate and curate content based on requirements\n\nDeliver product training\n\nSkills\n\nInterest in setting HR processes\n\nGood at organizing…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Internship",
+   "category": "People Success",
+   "qualifications": [
+    {
+     "kind": "preferred",
+     "text": "Masters/MBA"
+    }
+   ],
+   "id": "lever:zeta:331526ff-cb2d-4b93-a812-ff37ebb7edc2",
+   "company": "Zeta",
+   "title": "Intern - People Partner",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bangalore - DD",
+   "source": "lever",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/zeta/331526ff-cb2d-4b93-a812-ff37ebb7edc2",
+   "posted_at": "2026-11-26T06:40:13Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Paytm Paytm is India's leading digital payments and financial services company, serving millions of consumers and merchants across the country. Our Product teams build the experiences that power payments…",
+   "details": "About Paytm\n\nPaytm is India's leading digital payments and financial services company, serving millions of consumers and merchants across the country. Our Product teams build the experiences that power payments, commerce, and financial services at scale. Hiring great product talent is central to that mission, and this internship puts you right at the center of it.\n\nAbout the Role\n\nWe are looking for a driven and curious Talent Acquisition Intern to support end-to-end hiring for our Product function. You will work closely with the Talent Acquisition team and hiring managers to source, screen, and engage candidates. This is a hands-on role with real ownership, ideal for someone who wants to build a career in recruitment or HR.\n\nRoles and Responsibilities\n\nSourcing candidates: Identify and build pipelines of product talent using LinkedIn, job portals, internal databases, referrals, and social platforms.\n\nJob description support: Work with recruiters and hiring managers to draft and refine job descriptions for product roles.\n\nResume screening: Review applications, shortlist candidates against role requirements, and maintain a quality pipeline.\n\nCandidate outreach: Reach out to prospects through email, LinkedIn, and calls to pitch opportunities and gauge interest.\n\nInitial screening calls: Conduct preliminary conversations to assess experience, expectations, notice period, and cultural fit.\n\nInterview coordination: Schedule interviews across candidates, interviewers, and hiring…",
+   "details_truncated": true,
+   "states": [
+    "Uttar Pradesh"
+   ],
+   "work_mode": "onsite",
+   "category": "Recruitment",
+   "qualifications": [
+    {
+     "kind": "alternative",
+     "text": "Bachelor's or Master's degree"
+    },
+    {
+     "kind": "preferred",
+     "text": "MBA/PGDM"
+    }
+   ],
+   "id": "lever:paytm:088a2cf3-101d-4ce8-91a7-880551d9cfd1",
+   "company": "Paytm",
+   "title": "Talent Acquisition Intern- Product hiring",
+   "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
+   "location": "Noida, Uttar Pradesh",
+   "source": "lever",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/paytm/088a2cf3-101d-4ce8-91a7-880551d9cfd1",
+   "posted_at": "2026-11-25T07:07:37Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Fam (previously FamPay) Fam is India’s first payments app for everyone above 11. FamApp helps make online and offline payments through UPI and FamCard. We are on a mission to raise a new, financially aware…",
+   "details": "About Fam (previously FamPay)\n\nFam is India’s first payments app for everyone above 11. FamApp helps make online and offline payments through UPI and FamCard. We are on a mission to raise a new, financially aware generation, and drive 250 million+ young users in India to kickstart their financial journey super early in their life.\n\nWe’re reimagining how the next generation experiences fintech—going beyond payments to build a lifestyle brand that blends money, identity, and everyday experiences into one seamless, intuitive journey.\n\nFounded in 2019 by IIT Roorkee alumni, Fam is backed by some of the most respected investors around the world like Elevation Capital, Y-Combinator, Peak XV (Sequoia Capital) India, Venture Highway, Global Founder’s Capital and the likes of Kunal Shah, Amrish Rao as angel investors.\n\nOn the Job\n\nOnboarding & Offboarding: Assist with employee documentation, access requests, coordination, and exit formalities to ensure a smooth experience for every team member.\n\nDatabase & Tracker Upkeep: Maintain accurate, up-to-date HR records, attendance/leave logs, and internal operation trackers in Google Sheets/Excel.\n\nEmployee Queries: Help address everyday employee queries regarding company policies, leave balances, and documentation.\n\nEngagement & Events: Assist in planning and executing team celebrations, in-person engagement activities, and cultural events.\n\nCross-Functional Follow-Ups: Proactively follow up with internal teams and stakeholders to ensure…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Internship",
+   "category": "People",
+   "id": "lever:fampay:213870db-ddfd-4519-9a57-54691d89cca5",
+   "company": "FamPay",
+   "title": "People Operations Intern",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru",
+   "source": "lever",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/fampay/213870db-ddfd-4519-9a57-54691d89cca5",
+   "posted_at": "2026-10-27T10:14:48Z",
+   "first_seen": "2026-12-11T14:12:51Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Paytm Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments…",
+   "details": "About Paytm\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce.Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nJob Title\n\nTalent Acquisition Intern – Non-Tech Recruitment\n\nAbout the Role\n\nAs a Talent Acquisition Intern (Non-Tech), you will play an active role in driving talent identification and engagement across Paytm’s business, sales, operations, and corporate functions. Working closely with recruiters and business stakeholders, you will help source, screen, and coordinate candidates to fuel Paytm’s fast-paced growth.\n\nThis role is ideal for a proactive, energetic individual with strong communication skills, high learning agility, and an interest in modern, technology-enabled hiring practices. You will gain hands-on experience in end-to-end recruitment operations and candidate management in a high-volume fintech ecosystem.\n\nKey Responsibilities\n\nCandidate Sourcing: Leverage job boards, social channels, campus databases, and internal platforms to source qualified candidates for business, sales, and enabling function roles.\n\nScreening & Assessment: Conduct initial resume screening and phone evaluations to assess candidate suitability, communication skills, and role alignment.\n\nInterview Coordination: Manage end-to-end scheduling of…",
+   "details_truncated": true,
+   "states": [
+    "Haryana",
+    "Uttar Pradesh"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Internship",
+   "category": "Recruitment",
+   "qualifications": [
+    {
+     "kind": "alternative",
+     "text": "Bachelor’s or Master’s degree"
+    },
+    {
+     "kind": "preferred",
+     "text": "MBA/PGDM"
+    }
+   ],
+   "id": "lever:paytm:426a6834-1397-4e65-94af-69874c790805",
+   "company": "Paytm",
+   "title": "Intern - Talent Acquisition",
+   "city": "Gurugram",
+   "cities": [
+    "Gurugram",
+    "Noida"
+   ],
+   "country": "IN",
+   "location": "Gurugram, Haryana; Noida, Uttar Pradesh",
+   "source": "lever",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/paytm/426a6834-1397-4e65-94af-69874c790805",
+   "posted_at": "2026-10-07T12:58:47Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Fam (previously FamPay) Fam is India's first payments app for everyone above 11. FamApp helps make online and offline payments through UPI and FamCard. We are on a mission to raise a new, financially aware…",
+   "details": "About Fam (previously FamPay)\n\nFam is India's first payments app for everyone above 11. FamApp helps make online and offline payments through UPI and FamCard. We are on a mission to raise a new, financially aware generation, and drive 250 million+ youngest users in India to kickstart their financial journey super early in their life.\n\nFounded in 2019 by IIT Roorkee alumni, Fam is backed by some of the most respected investors around the world like Elevation Capital, Y-Combinator, Peak XV (Sequoia Capital) India, Venture Highway, Global Founder’s Capital and the likes of Kunal Shah, Amrish Rao as angel investors.\n\nAbout the Role\n\nWe are looking for a Security Enthusiast who thinks like a hacker but works for the good guys. You shouldn't just find bugs; you should be obsessed with understanding why they exist and how to fix them for good.\n\nAs an Application Security Engineer Intern, you will be the first line of defense for the Fam. You will break things before the bad guys do, automate security checks, and work side-by-side with our engineering team to build a fortress around our users' hard-earned money.\n\nIf you get a rush from finding an RCE, live on r/netsec, or spend your weekends capturing flags or bounties, this role is for you.\n\nNote: This is an onsite internship at Fam HQ, Bangalore.\n\nCurious to know about FamPay's tech stack? Click here to know what makes and keeps Fam running!\n\nOn the Job\n\nBreak the App: Perform vulnerability assessments and penetration testing…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Full-time",
+   "category": "Engineering",
+   "id": "lever:fampay:bbbbbfd2-1855-4991-82d5-84ef57607c24",
+   "company": "FamPay",
+   "title": "Security Engineer Intern",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru",
+   "source": "lever",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/fampay/bbbbbfd2-1855-4991-82d5-84ef57607c24",
+   "posted_at": "2026-09-23T12:29:36Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "Location: Noida Duration: 3-6 months Working days: 5 days work from office About Paytm: Paytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution…",
+   "details": "Location: Noida\n\nDuration: 3-6 months\n\nWorking days: 5 days work from office\n\nAbout Paytm:\n\nPaytm is India's leading mobile payments and financial services distribution company. Pioneer of the mobile QR payments revolution in India, Paytm builds technologies that help small businesses with payments and commerce. Paytm's mission is to serve half a billion Indians and bring them to the mainstream economy with the help of technology.\n\nAbout the role:\n\nA Talent Acquisition (TA) Intern will support the recruitment team in sourcing and screening candidates for active roles. The role will involve working on real-time tech hiring requirements, coordinating interviews, candidate communication, maintaining recruitment trackers, and supporting hiring drives.\n\nKey Responsibilities:\n\n1. Candidate Sourcing\n\nSource relevant candidate profiles through job portals, LinkedIn, referrals, and other recruitment channels.\n\nIdentify potential candidates based on the job requirements and hiring needs.\n\nBuild and maintain a database of relevant candidate profiles.\n\n2. Profile Screening\n\nReview resumes and shortlist candidates based on the required skills, experience, and qualifications.\n\nConduct initial screening calls to understand candidates' interest, availability, notice period, and salary expectations.\n\nShare suitable profiles with the recruitment team for further evaluation.\n\n3. Interview Coordination\n\nCoordinate interview schedules between candidates and interview panels.\n\nShare interview…",
+   "details_truncated": true,
+   "states": [
+    "Uttar Pradesh"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Internship",
+   "category": "Recruitment",
+   "id": "lever:paytm:36f0fe45-a771-4f97-aac1-0a9ca1d73f18",
+   "company": "Paytm",
+   "title": "Talent Acquisition Intern - Noida",
+   "city": "Noida",
+   "cities": [
+    "Noida"
+   ],
+   "country": "IN",
+   "location": "Noida, Uttar Pradesh",
+   "source": "lever",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/paytm/36f0fe45-a771-4f97-aac1-0a9ca1d73f18",
+   "posted_at": "2026-09-09T05:46:39Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "What you’ll own as SDE I at Hevo: . Implement SaaS connectors for assigned applications, learning application specific nuances like basic auth and data extraction. . Assist in building simple REST API components…",
+   "details": "What you’ll own as SDE I at Hevo:\n\n. Implement SaaS connectors for assigned applications, learning application specific nuances like basic auth and data extraction.\n\n. Assist in building simple REST API components, focusing on clean implementation and testing.\n\n. Debug and optimize code for data pipeline efficiency under mentorship.\n\n. Contribute to feature breakdown, coding, and documentation for smaller tasks.\n\n. Apply logical thinking to solve integration issues and improve component quality.\n\nWhat you’ll bring to the table:\n\n. Basic object-oriented programming skills and familiarity with design principles.\n\n. Exposure to data pipelines or APIs; eagerness to learn concurrency and performance basics.\n\n. Foundational knowledge of REST APIs (e.g., making calls, handling JSON) – no deep expertise needed.\n\n. Proficiency in Java/TypeScript/Python, good problem-solving with data structures and algorithms.\n\n. Strong analytical and logical thinking for real-world challenges.\n\nCandidate Persona:\n\n. 0-1 years in software development, ideally with internships in integrations or data tools.\n\n. B Tech in Computer Science or equivalent from a reputed college.",
+   "details_truncated": false,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "onsite",
+   "employment_type": "Full-time",
+   "category": "Backend",
+   "qualifications": [
+    {
+     "kind": "alternative",
+     "text": "B Tech in Computer Science or equivalent"
+    }
+   ],
+   "id": "lever:hevodata:6cbbe304-e065-4711-bf3e-756795d2bc2a",
+   "company": "Hevo Data",
+   "title": "SDE I",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bangalore, India",
+   "source": "lever",
+   "experience": "0-1 years (stated)",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/hevodata/6cbbe304-e065-4711-bf3e-756795d2bc2a",
+   "posted_at": "2026-07-27T06:58:22Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "WHO ARE WE? We are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy! CloudSEK…",
+   "details": "WHO ARE WE?\n\nWe are a bunch of super enthusiastic, passionate, and highly driven people, working to achieve a common goal! We believe that work and the workplace should be joyful and always buzzing with energy!\n\nCloudSEK , one of India’s most trusted Cyber security product companies, is on a mission to build the world’s fastest and most reliable AI technology that identifies and resolves digital threats in real-time. The central proposition is leveraging Artificial Intelligence and Machine Learning to create a quick and reliable analysis and alert system that provides rapid detection across multiple internet sources, precise threat analysis, and prompt resolution with minimal human intervention.\n\nFounded in 2015, headquartered at Singapore, we are proud to say that we’ve grown at a frenetic pace and have been able to achieve some accolades along the way, including:\n\nCloudSEK’s Product Suite:\n\nCloudSEK XVigil constantly maps a customer’s digital assets, identifies threats and enriches them with cyber intelligence, and then provides workflows to manage and remediate all identified threats including takedown support.\n\nA powerful Attack Surface Monitoring tool that gives visibility and intelligence on customers’ attack surfaces. CloudSEK's BeVigil uses a combination of Mobile, Web, Network and Encryption Scanners to map and protect known and unknown assets.\n\nCloudSEK’s Contextual AI SVigil identifies software supply chain risks by monitoring Software, Cloud Services, and…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "unknown",
+   "category": "Security Research",
+   "id": "greenhouse:cloudsek:6115382004",
+   "company": "CloudSEK",
+   "title": "Security Consultant Intern",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru, Karnataka, India",
+   "source": "greenhouse",
+   "experience": "Internship",
+   "experience_ambiguous": false,
+   "apply_url": "https://job-boards.greenhouse.io/cloudsek/jobs/6115382004",
+   "posted_at": "2026-07-14T13:46:45Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About the Team The BizFin team at Meesho is a close-knit and high-performing team comprising professionals from Big 4 consulting firms, FMCG companies, and leading investment firms. The team includes Chartered…",
+   "details": "About the Team\n\nThe BizFin team at Meesho is a close-knit and high-performing team comprising professionals from Big 4 consulting firms, FMCG companies, and leading investment firms. The team includes Chartered Accountants, business specialists, and former investment bankers, each bringing diverse expertise and perspectives to the table.\n\nThe team focuses on solving complex and high-impact business problems across Meesho’s ecosystem. From driving growth strategies to improving financial operations, BizFin plays a crucial role in influencing key business decisions and contributing to the company’s success.\n\nThe team also emphasizes cross-functional exposure, enabling members to work across multiple business areas and gain broader learning opportunities. At its core, the team values excellence, collaboration, and strong team relationships, fostering a culture that celebrates both individual growth and collective impact.\n\nAbout the Role\n\nAs AM - Finance, you will be responsible for developing and maintaining robust financial plans and ensuring effective execution. You will play a key role in driving financial planning, budgeting, and analysis to support evolving business requirements.\n\nYou will also be expected to adapt financial plans and budgets in line with changing business strategies and priorities. On a day-to-day basis, the role involves providing financial support and strategic advice to management while assisting in closing business deals.\n\nThis role offers an…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "onsite",
+   "category": "Business Finance",
+   "graduation_batches": [
+    2025,
+    2026
+   ],
+   "qualifications": [
+    {
+     "kind": "required",
+     "text": "Qualified CA"
+    }
+   ],
+   "id": "lever:meesho:22c4a7a0-43be-439e-9473-2f8074b3e8d5",
+   "company": "Meesho",
+   "title": "Assistant Manager - Business Finance | CA pass -out 2026",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bangalore, Karnataka",
+   "source": "lever",
+   "experience": "Entry level (stated in description)",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/meesho/22c4a7a0-43be-439e-9473-2f8074b3e8d5",
+   "posted_at": "2026-05-21T13:58:00Z",
+   "first_seen": "2026-12-08T18:52:00Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  },
+  {
+   "summary": "About Fam (previously FamPay) Fam is India’s first payments app for everyone above 11. FamApp helps make online and offline payments through UPI and FamCard. We are on a mission to raise a new, financially aware…",
+   "details": "About Fam (previously FamPay)\n\nFam is India’s first payments app for everyone above 11. FamApp helps make online and offline payments through UPI and FamCard. We are on a mission to raise a new, financially aware generation, and drive 250 million+ young users in India to kickstart their financial journey super early in their life.\n\nWe’re reimagining how the next generation experiences fintech—going beyond payments to build a lifestyle brand that blends money, identity, and everyday experiences into one seamless, intuitive journey.\n\nFounded in 2019 by IIT Roorkee alumni, Fam is backed by some of the most respected investors around the world like Elevation Capital, Y-Combinator, Peak XV (Sequoia Capital) India, Venture Highway, Global Founder’s Capital and the likes of Kunal Shah, Amrish Rao as angel investors.\n\nAbout this Role\n\nOur team is looking for builders of the 1st order, who are detail oriented and passionate about the quality and is enthusiastic about the new cutting edge technologies offered to users. An anti-OK approach. You hate good enough. You understand that an OK service and an OK experience may lead to customer satisfaction, but that’s never enough. Instead, you focus on exceeding expectations and delivering experiences that breed customer loyalty. When it breaks, they cannot sleep without finding that pesky little condition in some forgotten corner.\n\nLet's get on the ship together?\n\nOn the Job\n\nDesign and execution of clear, concise and comprehensive test…",
+   "details_truncated": true,
+   "states": [
+    "Karnataka"
+   ],
+   "work_mode": "onsite",
+   "category": "Product",
+   "id": "lever:fampay:8b4517b2-b038-4f57-b7ef-d2cc8ee588f7",
+   "company": "FamPay",
+   "title": "QA Engineer- 1",
+   "city": "Bengaluru",
+   "cities": [
+    "Bengaluru"
+   ],
+   "country": "IN",
+   "location": "Bengaluru",
+   "source": "lever",
+   "experience": "0-4 Years (stated)",
+   "experience_ambiguous": false,
+   "apply_url": "https://jobs.lever.co/fampay/8b4517b2-b038-4f57-b7ef-d2cc8ee588f7",
+   "posted_at": "2026-01-14T15:18:30Z",
+   "first_seen": "2026-12-11T08:42:37Z",
+   "last_verified": "2026-12-12T13:12:40Z"
+  }
+ ]
+}
